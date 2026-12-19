@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## callit architecture
+
+- The product is the phone app in `expo/`; the web app at the root is only its backend (routes under `src/routes/api/public/`, called through the generated `expo/lib/api.gen.ts`). Why: the phone cannot hold Hub88's private key.
+- All Hub88 calls go through `src/lib/hub88.server.ts`, which signs each request body with RSA-SHA256 (`X-Hub88-Signature`) from secrets `HUB88_OPERATOR_ID`, `HUB88_PRIVATE_KEY`, optional `HUB88_API_URL` (defaults to Hub88 staging) and `HUB88_SPORTSBOOK_GAME_CODE`. Why: one place for signing and environment choice.
+- The betting screens (matches, odds, bet slip) are Hub88's sportsbook shown in an in-app browser (`expo/components/sportsbook-frame`), not native screens. Why: Hub88's Operator API hands out a launch URL, not an odds feed.
+- The phone app is dark in both appearances (`userInterfaceStyle: "dark"`, one palette in `expo/global.css` and `expo/lib/theme.ts`). Why: the brand mark sits on black.

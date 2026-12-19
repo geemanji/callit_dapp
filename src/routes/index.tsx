@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// No head() here: the home route inherits its meta from __root.tsx and ships no
-// og:image, so serve-time hosting can inject the project's social preview.
+// No og:image here, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "callit: the server behind the phone app" },
+      { name: "description", content: "This address serves the callit phone app. Open callit on your phone to bet on sports." },
+      { property: "og:title", content: "callit: the server behind the phone app" },
+      { property: "og:description", content: "This address serves the callit phone app. Open callit on your phone to bet on sports." },
+    ],
+  }),
   component: Index,
 });
 
