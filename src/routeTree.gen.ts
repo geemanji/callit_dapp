@@ -10,12 +10,55 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
+import { Route as ApiPublicMarketsRouteImport } from './routes/api/public/markets'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicRoundsRouteImport } from './routes/api/public/rounds'
+import { Route as ApiPublicSessionsRouteImport } from './routes/api/public/sessions'
 import { Route as ApiPublicSportsbookRouteImport } from './routes/api/public/sportsbook'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
+import { Route as ApiPublicSessionsIdRouteImport } from './routes/api/public/sessions.$id'
+import { Route as ApiPublicSessionsJoinRouteImport } from './routes/api/public/sessions.join'
+import { Route as ApiPublicSessionsPreviewRouteImport } from './routes/api/public/sessions.preview'
+import { Route as ApiPublicWalletDepositRouteImport } from './routes/api/public/wallet.deposit'
+import { Route as ApiPublicWalletWithdrawRouteImport } from './routes/api/public/wallet.withdraw'
+import { Route as ApiPublicMarketsIdSettleRouteImport } from './routes/api/public/markets.$id.settle'
+import { Route as ApiPublicMarketsIdStakeRouteImport } from './routes/api/public/markets.$id.stake'
+import { Route as ApiPublicRoundsIdAnswerRouteImport } from './routes/api/public/rounds.$id.answer'
+import { Route as ApiPublicSessionsIdAnswerRouteImport } from './routes/api/public/sessions.$id.answer'
+import { Route as ApiPublicSessionsIdInvitesRouteImport } from './routes/api/public/sessions.$id.invites'
+import { Route as ApiPublicSessionsIdLeaveRouteImport } from './routes/api/public/sessions.$id.leave'
+import { Route as ApiPublicSessionsIdStartRouteImport } from './routes/api/public/sessions.$id.start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLeaderboardRoute = ApiPublicLeaderboardRouteImport.update({
+  id: '/api/public/leaderboard',
+  path: '/api/public/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMarketsRoute = ApiPublicMarketsRouteImport.update({
+  id: '/api/public/markets',
+  path: '/api/public/markets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRoundsRoute = ApiPublicRoundsRouteImport.update({
+  id: '/api/public/rounds',
+  path: '/api/public/rounds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSessionsRoute = ApiPublicSessionsRouteImport.update({
+  id: '/api/public/sessions',
+  path: '/api/public/sessions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSportsbookRoute = ApiPublicSportsbookRouteImport.update({
@@ -28,35 +71,230 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
+  id: '/api/public/wallet',
+  path: '/api/public/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSessionsIdRoute = ApiPublicSessionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicSessionsRoute,
+} as any)
+const ApiPublicSessionsJoinRoute = ApiPublicSessionsJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => ApiPublicSessionsRoute,
+} as any)
+const ApiPublicSessionsPreviewRoute =
+  ApiPublicSessionsPreviewRouteImport.update({
+    id: '/preview',
+    path: '/preview',
+    getParentRoute: () => ApiPublicSessionsRoute,
+  } as any)
+const ApiPublicWalletDepositRoute = ApiPublicWalletDepositRouteImport.update({
+  id: '/deposit',
+  path: '/deposit',
+  getParentRoute: () => ApiPublicWalletRoute,
+} as any)
+const ApiPublicWalletWithdrawRoute = ApiPublicWalletWithdrawRouteImport.update({
+  id: '/withdraw',
+  path: '/withdraw',
+  getParentRoute: () => ApiPublicWalletRoute,
+} as any)
+const ApiPublicMarketsIdSettleRoute =
+  ApiPublicMarketsIdSettleRouteImport.update({
+    id: '/$id/settle',
+    path: '/$id/settle',
+    getParentRoute: () => ApiPublicMarketsRoute,
+  } as any)
+const ApiPublicMarketsIdStakeRoute = ApiPublicMarketsIdStakeRouteImport.update({
+  id: '/$id/stake',
+  path: '/$id/stake',
+  getParentRoute: () => ApiPublicMarketsRoute,
+} as any)
+const ApiPublicRoundsIdAnswerRoute = ApiPublicRoundsIdAnswerRouteImport.update({
+  id: '/$id/answer',
+  path: '/$id/answer',
+  getParentRoute: () => ApiPublicRoundsRoute,
+} as any)
+const ApiPublicSessionsIdAnswerRoute =
+  ApiPublicSessionsIdAnswerRouteImport.update({
+    id: '/answer',
+    path: '/answer',
+    getParentRoute: () => ApiPublicSessionsIdRoute,
+  } as any)
+const ApiPublicSessionsIdInvitesRoute =
+  ApiPublicSessionsIdInvitesRouteImport.update({
+    id: '/invites',
+    path: '/invites',
+    getParentRoute: () => ApiPublicSessionsIdRoute,
+  } as any)
+const ApiPublicSessionsIdLeaveRoute =
+  ApiPublicSessionsIdLeaveRouteImport.update({
+    id: '/leave',
+    path: '/leave',
+    getParentRoute: () => ApiPublicSessionsIdRoute,
+  } as any)
+const ApiPublicSessionsIdStartRoute =
+  ApiPublicSessionsIdStartRouteImport.update({
+    id: '/start',
+    path: '/start',
+    getParentRoute: () => ApiPublicSessionsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
+  '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
+  '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
+  '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
+  '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
+  '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
+  '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
+  '/api/public/markets/$id/stake': typeof ApiPublicMarketsIdStakeRoute
+  '/api/public/rounds/$id/answer': typeof ApiPublicRoundsIdAnswerRoute
+  '/api/public/sessions/$id/answer': typeof ApiPublicSessionsIdAnswerRoute
+  '/api/public/sessions/$id/invites': typeof ApiPublicSessionsIdInvitesRoute
+  '/api/public/sessions/$id/leave': typeof ApiPublicSessionsIdLeaveRoute
+  '/api/public/sessions/$id/start': typeof ApiPublicSessionsIdStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
+  '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
+  '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
+  '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
+  '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
+  '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
+  '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
+  '/api/public/markets/$id/stake': typeof ApiPublicMarketsIdStakeRoute
+  '/api/public/rounds/$id/answer': typeof ApiPublicRoundsIdAnswerRoute
+  '/api/public/sessions/$id/answer': typeof ApiPublicSessionsIdAnswerRoute
+  '/api/public/sessions/$id/invites': typeof ApiPublicSessionsIdInvitesRoute
+  '/api/public/sessions/$id/leave': typeof ApiPublicSessionsIdLeaveRoute
+  '/api/public/sessions/$id/start': typeof ApiPublicSessionsIdStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
+  '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
+  '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
+  '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
+  '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
+  '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
+  '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
+  '/api/public/markets/$id/stake': typeof ApiPublicMarketsIdStakeRoute
+  '/api/public/rounds/$id/answer': typeof ApiPublicRoundsIdAnswerRoute
+  '/api/public/sessions/$id/answer': typeof ApiPublicSessionsIdAnswerRoute
+  '/api/public/sessions/$id/invites': typeof ApiPublicSessionsIdInvitesRoute
+  '/api/public/sessions/$id/leave': typeof ApiPublicSessionsIdLeaveRoute
+  '/api/public/sessions/$id/start': typeof ApiPublicSessionsIdStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/sportsbook' | '/api/public/version'
+  fullPaths:
+    | '/'
+    | '/api/public/leaderboard'
+    | '/api/public/markets'
+    | '/api/public/me'
+    | '/api/public/rounds'
+    | '/api/public/sessions'
+    | '/api/public/sportsbook'
+    | '/api/public/version'
+    | '/api/public/wallet'
+    | '/api/public/sessions/$id'
+    | '/api/public/sessions/join'
+    | '/api/public/sessions/preview'
+    | '/api/public/wallet/deposit'
+    | '/api/public/wallet/withdraw'
+    | '/api/public/markets/$id/settle'
+    | '/api/public/markets/$id/stake'
+    | '/api/public/rounds/$id/answer'
+    | '/api/public/sessions/$id/answer'
+    | '/api/public/sessions/$id/invites'
+    | '/api/public/sessions/$id/leave'
+    | '/api/public/sessions/$id/start'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/sportsbook' | '/api/public/version'
-  id: '__root__' | '/' | '/api/public/sportsbook' | '/api/public/version'
+  to:
+    | '/'
+    | '/api/public/leaderboard'
+    | '/api/public/markets'
+    | '/api/public/me'
+    | '/api/public/rounds'
+    | '/api/public/sessions'
+    | '/api/public/sportsbook'
+    | '/api/public/version'
+    | '/api/public/wallet'
+    | '/api/public/sessions/$id'
+    | '/api/public/sessions/join'
+    | '/api/public/sessions/preview'
+    | '/api/public/wallet/deposit'
+    | '/api/public/wallet/withdraw'
+    | '/api/public/markets/$id/settle'
+    | '/api/public/markets/$id/stake'
+    | '/api/public/rounds/$id/answer'
+    | '/api/public/sessions/$id/answer'
+    | '/api/public/sessions/$id/invites'
+    | '/api/public/sessions/$id/leave'
+    | '/api/public/sessions/$id/start'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/leaderboard'
+    | '/api/public/markets'
+    | '/api/public/me'
+    | '/api/public/rounds'
+    | '/api/public/sessions'
+    | '/api/public/sportsbook'
+    | '/api/public/version'
+    | '/api/public/wallet'
+    | '/api/public/sessions/$id'
+    | '/api/public/sessions/join'
+    | '/api/public/sessions/preview'
+    | '/api/public/wallet/deposit'
+    | '/api/public/wallet/withdraw'
+    | '/api/public/markets/$id/settle'
+    | '/api/public/markets/$id/stake'
+    | '/api/public/rounds/$id/answer'
+    | '/api/public/sessions/$id/answer'
+    | '/api/public/sessions/$id/invites'
+    | '/api/public/sessions/$id/leave'
+    | '/api/public/sessions/$id/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
+  ApiPublicMarketsRoute: typeof ApiPublicMarketsRouteWithChildren
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicRoundsRoute: typeof ApiPublicRoundsRouteWithChildren
+  ApiPublicSessionsRoute: typeof ApiPublicSessionsRouteWithChildren
   ApiPublicSportsbookRoute: typeof ApiPublicSportsbookRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWalletRoute: typeof ApiPublicWalletRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -66,6 +304,41 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/leaderboard': {
+      id: '/api/public/leaderboard'
+      path: '/api/public/leaderboard'
+      fullPath: '/api/public/leaderboard'
+      preLoaderRoute: typeof ApiPublicLeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/markets': {
+      id: '/api/public/markets'
+      path: '/api/public/markets'
+      fullPath: '/api/public/markets'
+      preLoaderRoute: typeof ApiPublicMarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/rounds': {
+      id: '/api/public/rounds'
+      path: '/api/public/rounds'
+      fullPath: '/api/public/rounds'
+      preLoaderRoute: typeof ApiPublicRoundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sessions': {
+      id: '/api/public/sessions'
+      path: '/api/public/sessions'
+      fullPath: '/api/public/sessions'
+      preLoaderRoute: typeof ApiPublicSessionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sportsbook': {
@@ -82,13 +355,181 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wallet': {
+      id: '/api/public/wallet'
+      path: '/api/public/wallet'
+      fullPath: '/api/public/wallet'
+      preLoaderRoute: typeof ApiPublicWalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sessions/$id': {
+      id: '/api/public/sessions/$id'
+      path: '/$id'
+      fullPath: '/api/public/sessions/$id'
+      preLoaderRoute: typeof ApiPublicSessionsIdRouteImport
+      parentRoute: typeof ApiPublicSessionsRoute
+    }
+    '/api/public/sessions/join': {
+      id: '/api/public/sessions/join'
+      path: '/join'
+      fullPath: '/api/public/sessions/join'
+      preLoaderRoute: typeof ApiPublicSessionsJoinRouteImport
+      parentRoute: typeof ApiPublicSessionsRoute
+    }
+    '/api/public/sessions/preview': {
+      id: '/api/public/sessions/preview'
+      path: '/preview'
+      fullPath: '/api/public/sessions/preview'
+      preLoaderRoute: typeof ApiPublicSessionsPreviewRouteImport
+      parentRoute: typeof ApiPublicSessionsRoute
+    }
+    '/api/public/wallet/deposit': {
+      id: '/api/public/wallet/deposit'
+      path: '/deposit'
+      fullPath: '/api/public/wallet/deposit'
+      preLoaderRoute: typeof ApiPublicWalletDepositRouteImport
+      parentRoute: typeof ApiPublicWalletRoute
+    }
+    '/api/public/wallet/withdraw': {
+      id: '/api/public/wallet/withdraw'
+      path: '/withdraw'
+      fullPath: '/api/public/wallet/withdraw'
+      preLoaderRoute: typeof ApiPublicWalletWithdrawRouteImport
+      parentRoute: typeof ApiPublicWalletRoute
+    }
+    '/api/public/markets/$id/settle': {
+      id: '/api/public/markets/$id/settle'
+      path: '/$id/settle'
+      fullPath: '/api/public/markets/$id/settle'
+      preLoaderRoute: typeof ApiPublicMarketsIdSettleRouteImport
+      parentRoute: typeof ApiPublicMarketsRoute
+    }
+    '/api/public/markets/$id/stake': {
+      id: '/api/public/markets/$id/stake'
+      path: '/$id/stake'
+      fullPath: '/api/public/markets/$id/stake'
+      preLoaderRoute: typeof ApiPublicMarketsIdStakeRouteImport
+      parentRoute: typeof ApiPublicMarketsRoute
+    }
+    '/api/public/rounds/$id/answer': {
+      id: '/api/public/rounds/$id/answer'
+      path: '/$id/answer'
+      fullPath: '/api/public/rounds/$id/answer'
+      preLoaderRoute: typeof ApiPublicRoundsIdAnswerRouteImport
+      parentRoute: typeof ApiPublicRoundsRoute
+    }
+    '/api/public/sessions/$id/answer': {
+      id: '/api/public/sessions/$id/answer'
+      path: '/answer'
+      fullPath: '/api/public/sessions/$id/answer'
+      preLoaderRoute: typeof ApiPublicSessionsIdAnswerRouteImport
+      parentRoute: typeof ApiPublicSessionsIdRoute
+    }
+    '/api/public/sessions/$id/invites': {
+      id: '/api/public/sessions/$id/invites'
+      path: '/invites'
+      fullPath: '/api/public/sessions/$id/invites'
+      preLoaderRoute: typeof ApiPublicSessionsIdInvitesRouteImport
+      parentRoute: typeof ApiPublicSessionsIdRoute
+    }
+    '/api/public/sessions/$id/leave': {
+      id: '/api/public/sessions/$id/leave'
+      path: '/leave'
+      fullPath: '/api/public/sessions/$id/leave'
+      preLoaderRoute: typeof ApiPublicSessionsIdLeaveRouteImport
+      parentRoute: typeof ApiPublicSessionsIdRoute
+    }
+    '/api/public/sessions/$id/start': {
+      id: '/api/public/sessions/$id/start'
+      path: '/start'
+      fullPath: '/api/public/sessions/$id/start'
+      preLoaderRoute: typeof ApiPublicSessionsIdStartRouteImport
+      parentRoute: typeof ApiPublicSessionsIdRoute
+    }
   }
 }
 
+interface ApiPublicMarketsRouteChildren {
+  ApiPublicMarketsIdSettleRoute: typeof ApiPublicMarketsIdSettleRoute
+  ApiPublicMarketsIdStakeRoute: typeof ApiPublicMarketsIdStakeRoute
+}
+
+const ApiPublicMarketsRouteChildren: ApiPublicMarketsRouteChildren = {
+  ApiPublicMarketsIdSettleRoute: ApiPublicMarketsIdSettleRoute,
+  ApiPublicMarketsIdStakeRoute: ApiPublicMarketsIdStakeRoute,
+}
+
+const ApiPublicMarketsRouteWithChildren =
+  ApiPublicMarketsRoute._addFileChildren(ApiPublicMarketsRouteChildren)
+
+interface ApiPublicRoundsRouteChildren {
+  ApiPublicRoundsIdAnswerRoute: typeof ApiPublicRoundsIdAnswerRoute
+}
+
+const ApiPublicRoundsRouteChildren: ApiPublicRoundsRouteChildren = {
+  ApiPublicRoundsIdAnswerRoute: ApiPublicRoundsIdAnswerRoute,
+}
+
+const ApiPublicRoundsRouteWithChildren = ApiPublicRoundsRoute._addFileChildren(
+  ApiPublicRoundsRouteChildren,
+)
+
+interface ApiPublicSessionsIdRouteChildren {
+  ApiPublicSessionsIdAnswerRoute: typeof ApiPublicSessionsIdAnswerRoute
+  ApiPublicSessionsIdInvitesRoute: typeof ApiPublicSessionsIdInvitesRoute
+  ApiPublicSessionsIdLeaveRoute: typeof ApiPublicSessionsIdLeaveRoute
+  ApiPublicSessionsIdStartRoute: typeof ApiPublicSessionsIdStartRoute
+}
+
+const ApiPublicSessionsIdRouteChildren: ApiPublicSessionsIdRouteChildren = {
+  ApiPublicSessionsIdAnswerRoute: ApiPublicSessionsIdAnswerRoute,
+  ApiPublicSessionsIdInvitesRoute: ApiPublicSessionsIdInvitesRoute,
+  ApiPublicSessionsIdLeaveRoute: ApiPublicSessionsIdLeaveRoute,
+  ApiPublicSessionsIdStartRoute: ApiPublicSessionsIdStartRoute,
+}
+
+const ApiPublicSessionsIdRouteWithChildren =
+  ApiPublicSessionsIdRoute._addFileChildren(ApiPublicSessionsIdRouteChildren)
+
+interface ApiPublicSessionsRouteChildren {
+  ApiPublicSessionsIdRoute: typeof ApiPublicSessionsIdRouteWithChildren
+  ApiPublicSessionsJoinRoute: typeof ApiPublicSessionsJoinRoute
+  ApiPublicSessionsPreviewRoute: typeof ApiPublicSessionsPreviewRoute
+}
+
+const ApiPublicSessionsRouteChildren: ApiPublicSessionsRouteChildren = {
+  ApiPublicSessionsIdRoute: ApiPublicSessionsIdRouteWithChildren,
+  ApiPublicSessionsJoinRoute: ApiPublicSessionsJoinRoute,
+  ApiPublicSessionsPreviewRoute: ApiPublicSessionsPreviewRoute,
+}
+
+const ApiPublicSessionsRouteWithChildren =
+  ApiPublicSessionsRoute._addFileChildren(ApiPublicSessionsRouteChildren)
+
+interface ApiPublicWalletRouteChildren {
+  ApiPublicWalletDepositRoute: typeof ApiPublicWalletDepositRoute
+  ApiPublicWalletWithdrawRoute: typeof ApiPublicWalletWithdrawRoute
+}
+
+const ApiPublicWalletRouteChildren: ApiPublicWalletRouteChildren = {
+  ApiPublicWalletDepositRoute: ApiPublicWalletDepositRoute,
+  ApiPublicWalletWithdrawRoute: ApiPublicWalletWithdrawRoute,
+}
+
+const ApiPublicWalletRouteWithChildren = ApiPublicWalletRoute._addFileChildren(
+  ApiPublicWalletRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
+  ApiPublicMarketsRoute: ApiPublicMarketsRouteWithChildren,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicRoundsRoute: ApiPublicRoundsRouteWithChildren,
+  ApiPublicSessionsRoute: ApiPublicSessionsRouteWithChildren,
   ApiPublicSportsbookRoute: ApiPublicSportsbookRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWalletRoute: ApiPublicWalletRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

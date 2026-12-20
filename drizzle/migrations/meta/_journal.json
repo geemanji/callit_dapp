@@ -1,5 +1,34 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797728849523,
+      "tag": "0000_callit_game_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797729049594,
+      "tag": "0001_callit_markets_and_naira",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797729067271,
+      "tag": "0002_callit_staff_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797729146986,
+      "tag": "0003_callit_session_preview",
+      "breakpoints": true
+    }
+  ]
 }

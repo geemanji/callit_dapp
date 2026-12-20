@@ -3,6 +3,1054 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "answerRound",
+      "method": "POST",
+      "path": "/api/public/rounds/$id/answer",
+      "file": "src/routes/api/public/rounds.$id.answer.ts",
+      "summary": "Settles a quiz call. A null pick means the clock ran out.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "pickedIndex": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "pickedIndex"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost"
+            ]
+          },
+          "correctIndex": {
+            "type": "number"
+          },
+          "payoutCents": {
+            "type": "number"
+          },
+          "balanceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "correctIndex",
+          "payoutCents",
+          "balanceCents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "answerSessionQuestion",
+      "method": "POST",
+      "path": "/api/public/sessions/$id/answer",
+      "file": "src/routes/api/public/sessions.$id.answer.ts",
+      "summary": "Answers the player's current session question. A null pick means the clock ran out.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pickedIndex": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "pickedIndex"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "correctIndex": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "correct",
+          "correctIndex"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createMarket",
+      "method": "POST",
+      "path": "/api/public/markets",
+      "file": "src/routes/api/public/markets.ts",
+      "summary": "Staff add a future-event question.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "football",
+              "basketball",
+              "music",
+              "movies",
+              "science",
+              "history",
+              "geography",
+              "tech",
+              "crypto",
+              "general"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "options": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "topic",
+          "question",
+          "options",
+          "closesAt"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createSession",
+      "method": "POST",
+      "path": "/api/public/sessions",
+      "file": "src/routes/api/public/sessions.ts",
+      "summary": "Opens a session and takes the stake from the creator's wallet.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "stakeCents": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 10000000
+          },
+          "funding": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "each"
+            ]
+          }
+        },
+        "required": [
+          "topic",
+          "stakeCents",
+          "funding"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "depositFunds",
+      "method": "POST",
+      "path": "/api/public/wallet/deposit",
+      "file": "src/routes/api/public/wallet.deposit.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amountCents": {
+            "type": "integer",
+            "minimum": 50000,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "amountCents"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "balanceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "balanceCents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getLeaderboard",
+      "method": "GET",
+      "path": "/api/public/leaderboard",
+      "file": "src/routes/api/public/leaderboard.ts",
+      "summary": "Players ranked by what their calls have won, this week or all time.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "week",
+              "all"
+            ]
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "wonCents": {
+                  "type": "number"
+                },
+                "correct": {
+                  "type": "number"
+                },
+                "played": {
+                  "type": "number"
+                },
+                "isMe": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rank",
+                "name",
+                "wonCents",
+                "correct",
+                "played",
+                "isMe"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "summary": "The signed-in player's profile, balance and totals.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "balanceCents": {
+            "type": "number"
+          },
+          "played": {
+            "type": "number"
+          },
+          "correct": {
+            "type": "number"
+          },
+          "wonCents": {
+            "type": "number"
+          },
+          "sessionsWon": {
+            "type": "number"
+          },
+          "isStaff": {
+            "type": "boolean"
+          },
+          "topicCatalog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "topics",
+          "balanceCents",
+          "played",
+          "correct",
+          "wonCents",
+          "sessionsWon",
+          "isStaff",
+          "topicCatalog"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSession",
+      "method": "GET",
+      "path": "/api/public/sessions/$id",
+      "file": "src/routes/api/public/sessions.$id.ts",
+      "summary": "A session as one of its players sees it; while it is live this also deals their next question.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "stakeCents": {
+            "type": "number"
+          },
+          "funding": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "each"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "live",
+              "finished",
+              "cancelled"
+            ]
+          },
+          "potCents": {
+            "type": "number"
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "isCreator": {
+            "type": "boolean"
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "number"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "secondsLeft": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "index",
+                  "question",
+                  "options",
+                  "secondsLeft"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "finished": {
+                  "type": "boolean"
+                },
+                "isMe": {
+                  "type": "boolean"
+                },
+                "isHost": {
+                  "type": "boolean"
+                },
+                "payoutCents": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "score",
+                "finished",
+                "isMe",
+                "isHost",
+                "payoutCents"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "topic",
+          "stakeCents",
+          "funding",
+          "status",
+          "potCents",
+          "questionCount",
+          "isCreator",
+          "finished",
+          "question",
+          "players",
+          "invites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getWallet",
+      "method": "GET",
+      "path": "/api/public/wallet",
+      "file": "src/routes/api/public/wallet.ts",
+      "summary": "The player's balance and latest wallet activity.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "balanceCents": {
+            "type": "number"
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "amountCents": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "amountCents",
+                "note",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "balanceCents",
+          "transactions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "inviteToSession",
+      "method": "POST",
+      "path": "/api/public/sessions/$id/invites",
+      "file": "src/routes/api/public/sessions.$id.invites.ts",
+      "summary": "The creator invites someone by email; the invite shows in callit when they sign in with that address.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "invited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invited"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "joinSession",
+      "method": "POST",
+      "path": "/api/public/sessions/join",
+      "file": "src/routes/api/public/sessions.join.ts",
+      "summary": "Joins a session by its code; takes the stake when every player pays in.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "leaveSession",
+      "method": "POST",
+      "path": "/api/public/sessions/$id/leave",
+      "file": "src/routes/api/public/sessions.$id.leave.ts",
+      "summary": "Leaves a session before it starts and returns the stake; the creator leaving cancels it for everyone.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "left"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMarkets",
+      "method": "GET",
+      "path": "/api/public/markets",
+      "file": "src/routes/api/public/markets.ts",
+      "summary": "Future-event questions open for calls, and the ones the player has a stake on.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "isStaff": {
+            "type": "boolean"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "closesAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "closed",
+                    "settled",
+                    "void"
+                  ]
+                },
+                "resultIndex": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "poolCents": {
+                  "type": "number"
+                },
+                "myPayoutCents": {
+                  "type": "number"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "poolCents": {
+                        "type": "number"
+                      },
+                      "myStakeCents": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "poolCents",
+                      "myStakeCents"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "topic",
+                "question",
+                "closesAt",
+                "status",
+                "resultIndex",
+                "poolCents",
+                "myPayoutCents",
+                "options"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "isStaff",
+          "markets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listRounds",
+      "method": "GET",
+      "path": "/api/public/rounds",
+      "file": "src/routes/api/public/rounds.ts",
+      "summary": "The player's latest quiz calls.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "stakeCents": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "won",
+                    "lost"
+                  ]
+                },
+                "payoutCents": {
+                  "type": "number"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "topic",
+                "stakeCents",
+                "status",
+                "payoutCents",
+                "startedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rounds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listSessions",
+      "method": "GET",
+      "path": "/api/public/sessions",
+      "file": "src/routes/api/public/sessions.ts",
+      "summary": "Sessions the player is in, and sessions they have been invited to by email.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "stakeCents": {
+                  "type": "number"
+                },
+                "funding": {
+                  "type": "string",
+                  "enum": [
+                    "creator",
+                    "each"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "lobby",
+                    "live",
+                    "finished"
+                  ]
+                },
+                "potCents": {
+                  "type": "number"
+                },
+                "players": {
+                  "type": "number"
+                },
+                "isCreator": {
+                  "type": "boolean"
+                },
+                "payoutCents": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "topic",
+                "stakeCents",
+                "funding",
+                "status",
+                "potCents",
+                "players",
+                "isCreator",
+                "payoutCents"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "stakeCents": {
+                  "type": "number"
+                },
+                "funding": {
+                  "type": "string",
+                  "enum": [
+                    "creator",
+                    "each"
+                  ]
+                },
+                "hostName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "topic",
+                "stakeCents",
+                "funding",
+                "hostName"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sessions",
+          "invites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "openSportsbook",
       "method": "POST",
       "path": "/api/public/sportsbook",
@@ -39,15 +1087,476 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "previewSession",
+      "method": "GET",
+      "path": "/api/public/sessions/preview",
+      "file": "src/routes/api/public/sessions.preview.ts",
+      "summary": "What a session costs and who hosts it, shown before a player joins by code.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "stakeCents": {
+            "type": "number"
+          },
+          "funding": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "each"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "live",
+              "finished",
+              "cancelled"
+            ]
+          },
+          "hostName": {
+            "type": "string"
+          },
+          "players": {
+            "type": "number"
+          },
+          "joined": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "topic",
+          "stakeCents",
+          "funding",
+          "status",
+          "hostName",
+          "players",
+          "joined"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "settleMarket",
+      "method": "POST",
+      "path": "/api/public/markets/$id/settle",
+      "file": "src/routes/api/public/markets.$id.settle.ts",
+      "summary": "Staff enter the result and the pool is paid out; a null result cancels the question and returns every stake.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "resultIndex": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "resultIndex"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "settled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "settled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stakeOnMarket",
+      "method": "POST",
+      "path": "/api/public/markets/$id/stake",
+      "file": "src/routes/api/public/markets.$id.stake.ts",
+      "summary": "Stakes on one outcome of a future-event question.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "optionIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "stakeCents": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "id",
+          "optionIndex",
+          "stakeCents"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "balanceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "balanceCents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startRound",
+      "method": "POST",
+      "path": "/api/public/rounds",
+      "file": "src/routes/api/public/rounds.ts",
+      "summary": "Takes the stake and deals one unseen question on the topic; the clock starts now.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "football",
+              "basketball",
+              "music",
+              "movies",
+              "science",
+              "history",
+              "geography",
+              "tech",
+              "crypto",
+              "general"
+            ]
+          },
+          "stakeCents": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "topic",
+          "stakeCents"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "multiplier": {
+            "type": "number"
+          },
+          "stakeCents": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "question",
+          "options",
+          "difficulty",
+          "multiplier",
+          "stakeCents",
+          "seconds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startSession",
+      "method": "POST",
+      "path": "/api/public/sessions/$id/start",
+      "file": "src/routes/api/public/sessions.$id.start.ts",
+      "summary": "The creator starts the session: questions on its topic are written and every player's clock can begin.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateProfile",
+      "method": "PATCH",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "summary": "Changes the player's display name or favourite topics.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "topics": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "football",
+                "basketball",
+                "music",
+                "movies",
+                "science",
+                "history",
+                "geography",
+                "tech",
+                "crypto",
+                "general"
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "balanceCents": {
+            "type": "number"
+          },
+          "played": {
+            "type": "number"
+          },
+          "correct": {
+            "type": "number"
+          },
+          "wonCents": {
+            "type": "number"
+          },
+          "sessionsWon": {
+            "type": "number"
+          },
+          "isStaff": {
+            "type": "boolean"
+          },
+          "topicCatalog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "topics",
+          "balanceCents",
+          "played",
+          "correct",
+          "wonCents",
+          "sessionsWon",
+          "isStaff",
+          "topicCatalog"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "withdrawFunds",
+      "method": "POST",
+      "path": "/api/public/wallet/withdraw",
+      "file": "src/routes/api/public/wallet.withdraw.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amountCents": {
+            "type": "integer",
+            "minimum": 50000,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "amountCents"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "balanceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "balanceCents"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/game.ts": "sha256:38033b509d5eded002709a620d7e40f4bd1a116502540fbe6e99e9420a0551e6",
+    "src/lib/game.server.ts": "sha256:1cfeb121330a861fe97f2ae70d15f9d4a52d5baafb339ce727214a960886c432",
     "src/lib/hub88.server.ts": "sha256:795cdd2cceff1b6f5e6c43920421a557fb5a2519c9b56f703eedc4604ee6363a",
+    "src/lib/questions.server.ts": "sha256:11140b20d8f1947445e24ef3658525b142ab341f95156a1059a941a2e9388765",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/leaderboard.ts": "sha256:a42f59b29b37ff8253f83e8f6c366d76476092bc31473ef4dcf67952cf8298b6",
+    "src/routes/api/public/markets.$id.settle.ts": "sha256:c55aa80b6908998af6872976bb4fbb5bb8388ce7f87db973c137f85fee8ddf88",
+    "src/routes/api/public/markets.$id.stake.ts": "sha256:b2fbdf4f566af892416adea71834539464f87d79f3353ac4615ac08c4d7b68ec",
+    "src/routes/api/public/markets.ts": "sha256:b0367191c4f9e052e570d4cfe94f78f0df901dcd990120f7d17ab355763014f2",
+    "src/routes/api/public/me.ts": "sha256:605b1864fe417a624faa9c0ad6dc6be346de32afddb6b7f55743fab06fe6a9ff",
+    "src/routes/api/public/rounds.$id.answer.ts": "sha256:8bceb2a8dbb21eea64ff573c2c9e93575563b5f60aad8a95fc44f5e2d77fde30",
+    "src/routes/api/public/rounds.ts": "sha256:3b58d7dc1c327500d712e274ea8cb176fe536332bad90426475823484b39f951",
+    "src/routes/api/public/sessions.$id.answer.ts": "sha256:834c5a5c391c856d4c188afdf1752c6ef4ef34f114ec27adcbdc0c4987ff6d87",
+    "src/routes/api/public/sessions.$id.invites.ts": "sha256:056f889760bc9b46a40e399fa37262c7cac77a48d8caac2c7c1117e293ebf093",
+    "src/routes/api/public/sessions.$id.leave.ts": "sha256:4cbb19330fd5d254f146282910e55f4506ee96442e7ef335985e8549f4e193c6",
+    "src/routes/api/public/sessions.$id.start.ts": "sha256:268bb85513b2026e95c5f96bdf363eb46d26b4d33cdf229684da9325d0a95259",
+    "src/routes/api/public/sessions.$id.ts": "sha256:fd1bd0b07668f058e17263b1676f1c424227e73203b4546506bb65e3f8096ba9",
+    "src/routes/api/public/sessions.join.ts": "sha256:7c539d33efac449b80870bcbbfc9ee304dd8b55fd50fd087ab446fec56a3c169",
+    "src/routes/api/public/sessions.preview.ts": "sha256:0d3a2f816c0dae178792d74ee2128351cc5c8aca66bc4d20dee4b8083fb04656",
+    "src/routes/api/public/sessions.ts": "sha256:fbd74486e63e50092b91443d7a19c2216e4bd68e2af4ea5abdce61610939b2d7",
     "src/routes/api/public/sportsbook.ts": "sha256:a5953b12262687632161cf53820d85bd7c3ed887d9b446355844bf9f6388037a",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/wallet.deposit.ts": "sha256:95d7a19bfc76a901a6381ff2db9b44e40d647724d81a21df2fe2cdd72360d002",
+    "src/routes/api/public/wallet.ts": "sha256:45aed8c9c730d311e1542a9d3109111cc5c4fce1f70ca644e420d9a1c5970435",
+    "src/routes/api/public/wallet.withdraw.ts": "sha256:89008d523278131c61b2e29e470f18dd52c1845df47682eb51f73cdb3749d5c4"
   }
 }
