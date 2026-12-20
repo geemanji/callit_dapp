@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
+import { WalletBadge } from "@/components/WalletBadge";
 import { SportsbookFrame } from "@/components/sportsbook-frame";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -90,6 +91,10 @@ export default function SportsbookScreen() {
           { icon: "person.circle", label: "Account", onPress: () => router.push("/account") },
         ]}
       />
+      {/* Wallet balance — tap to open wallet screen */}
+      <View className="px-margin pb-stack" style={{ alignItems: "flex-end" }}>
+        <WalletBadge />
+      </View>
       {sportsbook.kind === "open" ? (
         <>
           {sportsbook.practice ? (

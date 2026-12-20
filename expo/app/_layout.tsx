@@ -104,6 +104,10 @@ export default function RootLayout() {
                         name="sign-in"
                         options={{ headerShown: false, presentation: "fullScreenModal" }}
                       />
+                      <Stack.Screen
+                        name="wallet"
+                        options={{ headerShown: false, presentation: "modal" }}
+                      />
                     </Stack>
                   </LovableApiGate>
                 </ExpandHost>
