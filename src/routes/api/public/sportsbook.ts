@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/sportsbook")({
           try {
             const gameCode = await sportsbookGameCode(config);
             if (!gameCode) return { connected: false, url: null, practice: true };
-            const lobbyUrl = process.env["LOVABLE_SITE_URL"] || new URL(request.url).origin;
+            const lobbyUrl = process.env["VITE_APP_URL"] || new URL(request.url).origin;
             return { connected: true, url: await practiceSportsbookUrl(config, gameCode, lobbyUrl), practice: true };
           } catch (error) {
             if (error instanceof Hub88Error) console.error("Hub88 request failed", error.status, error.detail);

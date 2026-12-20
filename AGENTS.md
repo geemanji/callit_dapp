@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## callit architecture
@@ -35,3 +37,9 @@ use the editor.
 - All Hub88 calls go through `src/lib/hub88.server.ts`, which signs each request body with RSA-SHA256 (`X-Hub88-Signature`) from secrets `HUB88_OPERATOR_ID`, `HUB88_PRIVATE_KEY`, optional `HUB88_API_URL` (defaults to Hub88 staging) and `HUB88_SPORTSBOOK_GAME_CODE`. Why: one place for signing and environment choice.
 - The betting screens (matches, odds, bet slip) are Hub88's sportsbook shown in an in-app browser (`expo/components/sportsbook-frame`), not native screens. Why: Hub88's Operator API hands out a launch URL, not an odds feed.
 - The phone app is dark in both appearances (`userInterfaceStyle: "dark"`, one palette in `expo/global.css` and `expo/lib/theme.ts`). Why: the brand mark sits on black.
+- Feature flags live in `expo/lib/features.ts`. Each flag is a plain boolean constant. The sportsbook is currently gated (`FEATURE_SPORTSBOOK = false`). Flip the constant to `true` when the feature is ready to ship. Why: lets screens be built and merged without exposing unfinished features to users.
+
+## Development workflow
+
+- **Branch per change.** Every feature or bugfix gets its own branch cut from `main`. Name branches `feat/<slug>` for features and `fix/<slug>` for bugfixes (e.g. `feat/quiz-calls`, `fix/sportsbook-frame`). Open a PR; do not commit directly to `main`.
+- **Roadmap stays current.** After completing any roadmap item, mark it `[x]` in `roadmap.md` and commit that change on the same branch. Add new items when scope grows.

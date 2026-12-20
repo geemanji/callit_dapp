@@ -5,7 +5,7 @@
 - [ ] First live check of the sportsbook against Hub88's test environment (waits on HUB88_OPERATOR_ID and HUB88_PRIVATE_KEY being saved)
 - [ ] Sportsbook bets settled against the callit wallet through Hub88 (after the practice-mode check passes)
 - [ ] My bets: history of bets and results (after the wallet)
-- [ ] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
+- [x] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
 - [ ] Home: quiz calls by topic (stake, answer against the clock, instant result)
 - [ ] Group sessions: create, join by code, QR or email invite, play, winner takes the pot
 - [ ] Leaderboard for calls
