@@ -17,8 +17,6 @@
     "ios",
     "**/*.test.ts",
     "**/*.test.tsx",
-    "**/__tests__/**",
-    "**/*.web.ts",
-    "**/*.web.tsx"
+    "**/__tests__/**"
   ]
 }
