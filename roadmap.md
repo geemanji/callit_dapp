@@ -1,6 +1,7 @@
 # Roadmap
 
 - [x] callit phone app with sign-in, account screen and the sportsbook screen
+- [x] SportsbookFrame component restored; sportsbook gated behind FEATURE_SPORTSBOOK feature flag
 - [x] Server side that signs requests to Hub88 and opens the sportsbook in practice mode
 - [ ] First live check of the sportsbook against Hub88's test environment (waits on HUB88_OPERATOR_ID and HUB88_PRIVATE_KEY being saved)
 - [ ] Sportsbook bets settled against the callit wallet through Hub88 (after the practice-mode check passes)
