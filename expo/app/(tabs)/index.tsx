@@ -68,7 +68,7 @@ export default function SportsbookScreen() {
     return (
       <View className="flex-1 items-center justify-center px-margin bg-background" style={readable}>
         <Image
-          source={require("../assets/callit-mark.png")}
+          source={require("../../assets/logo.png")}
           style={{ width: 96, height: 96, borderRadius: 22 }}
           contentFit="cover"
           accessibilityLabel="callit"
@@ -111,7 +111,7 @@ export default function SportsbookScreen() {
       ) : (
         <View className="flex-1 items-center justify-center px-margin" style={readable}>
           <Image
-            source={require("../assets/callit-mark.png")}
+            source={require("../../assets/logo.png")}
             style={{ width: 96, height: 96, borderRadius: 22 }}
             contentFit="cover"
             accessibilityLabel="callit"

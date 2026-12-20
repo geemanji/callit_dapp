@@ -1,10 +1,17 @@
 import { Image } from "expo-image";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Input } from "@/components/ui/Input";
+import { Input, PasswordInput } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
 import { signIn, signUp, useSession } from "@/lib/supabase-auth";
@@ -17,11 +24,14 @@ function problem(error: unknown, mode: Mode): string {
   const text = error instanceof Error ? error.message.toLowerCase() : "";
   if (text.includes("invalid login")) return "That email and password don't match.";
   if (text.includes("not confirmed")) return "Confirm your email first: open the link we sent you.";
-  if (text.includes("already registered")) return "There's already an account with that email. Sign in instead.";
+  if (text.includes("already registered"))
+    return "There's already an account with that email. Sign in instead.";
   if (text.includes("disabled")) return "Signing in with email is switched off right now.";
   if (text.includes("password")) return "Choose a password of at least 6 characters.";
   if (text.includes("email")) return "That email address doesn't look right.";
-  return mode === "create" ? "The account couldn't be created. Try again." : "Sign-in didn't work. Try again.";
+  return mode === "create"
+    ? "The account couldn't be created. Try again."
+    : "Sign-in didn't work. Try again.";
 }
 
 export default function SignInScreen() {
@@ -48,7 +58,10 @@ export default function SignInScreen() {
       if (mode === "signIn") await signIn(address, password);
       else {
         await signUp(address, password);
-        setNotice({ text: "Almost there: open the link we emailed you, then sign in.", good: true });
+        setNotice({
+          text: "Almost there: open the link we emailed you, then sign in.",
+          good: true,
+        });
         setMode("signIn");
       }
     } catch (error) {
@@ -59,7 +72,10 @@ export default function SignInScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <ScrollView
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
@@ -73,7 +89,7 @@ export default function SignInScreen() {
         }}
       >
         <Image
-          source={require("../assets/callit-mark.png")}
+          source={require("../assets/logo.png")}
           style={{ width: 88, height: 88, borderRadius: 22 }}
           contentFit="cover"
           accessibilityLabel="callit"
@@ -86,7 +102,9 @@ export default function SignInScreen() {
           callit
         </Text>
         <Text className="text-muted-foreground">
-          {mode === "signIn" ? "Sign in to place your bets." : "Create your account to start betting."}
+          {mode === "signIn"
+            ? "Sign in to place your bets."
+            : "Create your account to start betting."}
         </Text>
 
         <View className="mt-group gap-item">
@@ -100,23 +118,31 @@ export default function SignInScreen() {
             autoComplete="email"
             autoCapitalize="none"
             autoCorrect={false}
+            autoFocus={Platform.OS === "web"}
+            name="email"
             placeholderTextColor={colors.mutedForeground}
             className="min-h-[52px]"
           />
-          <Input
+          <PasswordInput
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
             accessibilityLabel="Password"
-            secureTextEntry
             textContentType={mode === "signIn" ? "password" : "newPassword"}
             autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+            name="password"
             onSubmitEditing={() => void submit()}
             returnKeyType="go"
             placeholderTextColor={colors.mutedForeground}
             className="min-h-[52px]"
           />
-          <Text className={notice?.good ? "min-h-[20px] text-sm text-foreground" : "min-h-[20px] text-sm text-destructive"}>
+          <Text
+            className={
+              notice?.good
+                ? "min-h-[20px] text-sm text-foreground"
+                : "min-h-[20px] text-sm text-destructive"
+            }
+          >
             {notice?.text ?? ""}
           </Text>
         </View>
@@ -149,7 +175,9 @@ export default function SignInScreen() {
           </Text>
         </Pressable>
 
-        <Text className="mt-group text-center text-sm text-muted-foreground">For adults aged 18 and over.</Text>
+        <Text className="mt-group text-center text-sm text-muted-foreground">
+          For adults aged 18 and over.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -16,3 +16,7 @@
 - [ ] Future-event questions on the home screen, settled when the result is known
 - [ ] Staff screen to add future-event questions and enter results
 - [ ] Crypto funding and withdrawals (a later build, when the user asks)
+- [x] Bottom tab navigation (Home/Calls/Wallet/Leaderboard/Account)
+- [x] Logo and favicon unified across web and mobile
+- [x] Password visibility toggle on all auth inputs (mobile + web admin)
+- [x] GitHub Actions workflow: gen-api contract check on PR to main
