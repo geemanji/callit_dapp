@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
+import { WalletBadge } from "@/components/WalletBadge";
 import { SportsbookFrame } from "@/components/sportsbook-frame";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -68,7 +69,7 @@ export default function SportsbookScreen() {
     return (
       <View className="flex-1 items-center justify-center px-margin bg-background" style={readable}>
         <Image
-          source={require("../assets/callit-mark.png")}
+          source={require("../../assets/logo.png")}
           style={{ width: 96, height: 96, borderRadius: 22 }}
           contentFit="cover"
           accessibilityLabel="callit"
@@ -90,6 +91,10 @@ export default function SportsbookScreen() {
           { icon: "person.circle", label: "Account", onPress: () => router.push("/account") },
         ]}
       />
+      {/* Wallet balance — tap to open wallet screen */}
+      <View className="px-margin pb-stack" style={{ alignItems: "flex-end" }}>
+        <WalletBadge />
+      </View>
       {sportsbook.kind === "open" ? (
         <>
           {sportsbook.practice ? (
@@ -111,7 +116,7 @@ export default function SportsbookScreen() {
       ) : (
         <View className="flex-1 items-center justify-center px-margin" style={readable}>
           <Image
-            source={require("../assets/callit-mark.png")}
+            source={require("../../assets/logo.png")}
             style={{ width: 96, height: 96, borderRadius: 22 }}
             contentFit="cover"
             accessibilityLabel="callit"

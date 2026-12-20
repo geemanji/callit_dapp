@@ -63,12 +63,6 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
   // Quick view draws the header white unless it is given the ground.
-  const header = {
-    headerShown: true,
-    headerShadowVisible: false,
-    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
-  };
-
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
@@ -105,8 +99,15 @@ export default function RootLayout() {
                         contentStyle: { backgroundColor: colors.background },
                       }}
                     >
-                      <Stack.Screen name="index" options={{ ...header, title: "Sportsbook" }} />
-                      <Stack.Screen name="account" options={{ ...header, title: "Account" }} />
+                      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                      <Stack.Screen
+                        name="sign-in"
+                        options={{ headerShown: false, presentation: "fullScreenModal" }}
+                      />
+                      <Stack.Screen
+                        name="wallet"
+                        options={{ headerShown: false, presentation: "modal" }}
+                      />
                     </Stack>
                   </LovableApiGate>
                 </ExpandHost>
