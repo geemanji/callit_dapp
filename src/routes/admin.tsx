@@ -1,61 +1,68 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute('/admin')({
+export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: 'Admin — callit' }],
+    meta: [{ title: "Admin — callit" }],
   }),
   component: AdminPage,
 });
 
 function AdminPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [signInError, setSignInError] = useState<string | null>(null);
   const [user, setUser] = useState<{ id: string } | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const queryClient = useQueryClient();
 
   // Check auth on mount
-  useState(() => {
+  useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user ? { id: data.user.id } : null);
       setCheckingAuth(false);
     });
-  });
+  }, []);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setSignInError(null);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { setSignInError(error.message); return; }
+    if (error) {
+      setSignInError(error.message);
+      return;
+    }
     if (data.user) setUser({ id: data.user.id });
   };
 
   const { data: isStaff, isLoading: checkingStaff } = useQuery({
-    queryKey: ['user-staff', user?.id],
+    queryKey: ["user-staff", user?.id],
     queryFn: async () => {
       if (!user) return false;
       const { data } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('role', 'staff')
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "staff")
         .maybeSingle();
       return Boolean(data);
     },
     enabled: Boolean(user),
   });
 
-  const { data: flags, isLoading: flagsLoading, error: flagsError } = useQuery({
-    queryKey: ['feature-flags'],
+  const {
+    data: flags,
+    isLoading: flagsLoading,
+    error: flagsError,
+  } = useQuery({
+    queryKey: ["feature-flags"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('feature_flags')
-        .select('id, name, enabled, description, updated_at, updated_by')
-        .order('name');
+        .from("feature_flags")
+        .select("id, name, enabled, description, updated_at, updated_by")
+        .order("name");
       if (error) throw error;
       return data;
     },
@@ -65,10 +72,10 @@ function AdminPage() {
   const toggleFlag = async (flagName: string, current: boolean) => {
     if (!user) return;
     await supabase
-      .from('feature_flags')
+      .from("feature_flags")
       .update({ enabled: !current, updated_by: user.id })
-      .eq('name', flagName);
-    await queryClient.invalidateQueries({ queryKey: ['feature-flags'] });
+      .eq("name", flagName);
+    await queryClient.invalidateQueries({ queryKey: ["feature-flags"] });
   };
 
   if (checkingAuth) {
@@ -89,7 +96,7 @@ function AdminPage() {
               type="email"
               placeholder="Email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               className="bg-[#05070b] text-white rounded-lg px-4 py-2 border border-white/10 outline-none focus:border-[#eef20a]"
               required
             />
@@ -97,7 +104,7 @@ function AdminPage() {
               type="password"
               placeholder="Password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               className="bg-[#05070b] text-white rounded-lg px-4 py-2 border border-white/10 outline-none focus:border-[#eef20a]"
               required
             />
@@ -138,13 +145,19 @@ function AdminPage() {
         {flagsError && <p className="text-red-400">Failed to load flags.</p>}
         {flags && (
           <div className="flex flex-col gap-4">
-            {flags.map(flag => (
-              <div key={flag.id} className="bg-[#10141b] rounded-xl px-6 py-4 flex items-center gap-4">
+            {flags.map((flag) => (
+              <div
+                key={flag.id}
+                className="bg-[#10141b] rounded-xl px-6 py-4 flex items-center gap-4"
+              >
                 <div className="flex-1">
                   <p className="text-white font-bold">{flag.name}</p>
-                  {flag.description && <p className="text-muted-foreground text-sm">{flag.description}</p>}
+                  {flag.description && (
+                    <p className="text-muted-foreground text-sm">{flag.description}</p>
+                  )}
                   <p className="text-muted-foreground text-xs mt-1">
-                    Updated: {flag.updated_at ? new Date(flag.updated_at).toLocaleDateString() : '—'}
+                    Updated:{" "}
+                    {flag.updated_at ? new Date(flag.updated_at).toLocaleDateString() : "—"}
                   </p>
                 </div>
                 <input

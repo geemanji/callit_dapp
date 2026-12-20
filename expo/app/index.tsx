@@ -64,6 +64,25 @@ export default function SportsbookScreen() {
 
   if (!loading && !session) return <Redirect href="/sign-in" />;
 
+  if (!sportsbookEnabled) {
+    return (
+      <View className="flex-1 items-center justify-center px-margin bg-background" style={readable}>
+        <Image
+          source={require("../assets/callit-mark.png")}
+          style={{ width: 96, height: 96, borderRadius: 22 }}
+          contentFit="cover"
+          accessibilityLabel="callit"
+        />
+        <Text className="mt-group text-center text-[22px] font-bold text-foreground">
+          Coming soon
+        </Text>
+        <Text className="mt-stack text-center text-muted-foreground">
+          The sportsbook is coming soon. Stay tuned!
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-background">
       <HeaderActions
