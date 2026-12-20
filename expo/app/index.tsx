@@ -9,7 +9,7 @@ import { SportsbookFrame } from "@/components/sportsbook-frame";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { openSportsbook } from "@/lib/api.gen";
-import { FEATURE_SPORTSBOOK } from "@/lib/features";
+import { useFeatureFlag } from "@/lib/features";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { useSession } from "@/lib/supabase-auth";
@@ -42,6 +42,7 @@ export default function SportsbookScreen() {
   const { session, loading } = useSession();
   const [sportsbook, setSportsbook] = useState<Sportsbook>({ kind: "opening" });
   const signedIn = Boolean(session);
+  const sportsbookEnabled = useFeatureFlag("sportsbook");
 
   const open = useCallback(async () => {
     setSportsbook({ kind: "opening" });
@@ -63,22 +64,21 @@ export default function SportsbookScreen() {
 
   if (!loading && !session) return <Redirect href="/sign-in" />;
 
-  if (!FEATURE_SPORTSBOOK) {
+  if (!sportsbookEnabled) {
     return (
-      <View className="flex-1 bg-background">
-        <HeaderActions
-          actions={[
-            { icon: "person.circle", label: "Account", onPress: () => router.push("/account") },
-          ]}
+      <View className="flex-1 items-center justify-center px-margin bg-background" style={readable}>
+        <Image
+          source={require("../assets/callit-mark.png")}
+          style={{ width: 96, height: 96, borderRadius: 22 }}
+          contentFit="cover"
+          accessibilityLabel="callit"
         />
-        <View className="flex-1 items-center justify-center px-margin">
-          <Text className="text-center text-[28px] font-bold" style={{ color: "#eef20a" }}>
-            Coming soon
-          </Text>
-          <Text className="mt-stack text-center text-muted-foreground">
-            The sportsbook is coming soon. Stay tuned!
-          </Text>
-        </View>
+        <Text className="mt-group text-center text-[22px] font-bold text-foreground">
+          Coming soon
+        </Text>
+        <Text className="mt-stack text-center text-muted-foreground">
+          The sportsbook is coming soon. Stay tuned!
+        </Text>
       </View>
     );
   }

@@ -7,6 +7,8 @@
 - [ ] Sportsbook bets settled against the callit wallet through Hub88 (after the practice-mode check passes)
 - [ ] My bets: history of bets and results (after the wallet)
 - [x] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
+- [x] Database-driven feature flags; staff admin web UI at /admin
+- [x] "Get the app" install banner on web (once per session, links to APK and App Store)
 - [ ] Home: quiz calls by topic (stake, answer against the clock, instant result)
 - [ ] Group sessions: create, join by code, QR or email invite, play, winner takes the pot
 - [ ] Leaderboard for calls
