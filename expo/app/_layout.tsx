@@ -1,6 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { InstallBanner } from "../components/install-banner";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -46,7 +47,9 @@ function findHomeRoute(routeFiles: string[]): string | undefined {
   const group = groups[0];
   // Expo Router splits an array group such as "(home,search)" into routes named per member.
   if (group?.includes(",")) return undefined;
-  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`)) ? group : `${group}/index`;
+  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`))
+    ? group
+    : `${group}/index`;
 }
 
 export const unstable_settings = {
@@ -113,6 +116,7 @@ export default function RootLayout() {
           </LovablePreviewSafeArea>
         </LovablePreviewErrorReporter>
       </SafeAreaProvider>
+      <InstallBanner />
     </GestureHandlerRootView>
   );
 }
