@@ -117,6 +117,16 @@ export function depositFunds(input: DepositFundsInput): Promise<DepositFundsOutp
   return api.post<DepositFundsOutput>(`/api/public/wallet/deposit`, input);
 }
 
+export interface GetFeatureFlagsOutput {
+  flags: {
+    [k: string]: boolean | undefined;
+  };
+}
+/** All feature flags (public — no auth required). */
+export function getFeatureFlags(): Promise<GetFeatureFlagsOutput> {
+  return api.get<GetFeatureFlagsOutput>(`/api/public/features`);
+}
+
 export interface GetLeaderboardInput {
   period: "week" | "all";
 }
