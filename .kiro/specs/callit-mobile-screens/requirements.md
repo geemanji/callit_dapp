@@ -4,7 +4,7 @@
 
 The callit mobile app (Expo, React Native) has five bottom-tab screens. The backend API is fully implemented and exposed through the generated `expo/lib/api.gen.ts` client. All five tabs are currently "Coming soon" placeholders (or bare stubs). This feature replaces every stub with a working implementation that calls the existing API, displays data, and lets players act.
 
-The app is a **prediction gaming platform** — players make calls on outcomes, back prediction tickets, and compete on accuracy and skill. The sportsbook (Hub88) is a secondary feature gated behind a feature flag. Language throughout the app must reflect this: use "call", "ticket", "prediction", and "back" rather than "bet".
+The app is a **prediction gaming platform** — players make calls on outcomes, back prediction tickets, and compete on accuracy and skill. The sportsbook (Hub88) is a secondary feature gated behind a feature flag. Language throughout the app must reflect this: use "call", "ticket", "prediction",  and "back" rather than "bet".
 
 The screens in scope are:
 

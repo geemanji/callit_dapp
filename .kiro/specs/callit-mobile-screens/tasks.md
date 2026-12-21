@@ -36,7 +36,7 @@ Replace the five "Coming soon" placeholder tab screens with working implementati
   - [x] 5.3 Create `expo/components/SessionFinished.tsx` — ranked player list with payouts and "Back to sessions" button
         _Requirements: 3.9_
 
-- [~] 6. Implement Quiz Calls screen
+- [-] 6. Implement Quiz Calls screen
   - [ ] 6.1 Replace stub with `TopicChips` and `StakeSelector` plus a "Make your call" button that calls `startRound`
         _Requirements: 1.1, 1.2, 1.3_
   - [ ] 6.2 On `startRound` success, transition to `QuestionView`; on answer or timeout call `answerRound` and transition to `RoundResult`
