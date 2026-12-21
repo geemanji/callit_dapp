@@ -22,18 +22,18 @@ Replace the five "Coming soon" placeholder tab screens with working implementati
   - [x] 3.3 Write unit test for `QuestionView` countdown timer: assert `onAnswer(null)` fires exactly once after `N` ticks and not before
         _Requirements: 1.6_
 
-- [-] 4. Create Market shared components
+- [x] 4. Create Market shared components
   - [x] 4.1 Create `expo/components/MarketCard.tsx` — compact list item: question, topic chip, closes date, pool size, status badge
         _Requirements: 6.2, 6.5_
   - [x] 4.2 Create `expo/components/MarketStakeSheet.tsx` — bottom sheet with option rows, pool sizes, cent input, confirm button, inline error
         _Requirements: 6.3, 6.4, 6.6_
 
-- [~] 5. Create Session shared components
-  - [ ] 5.1 Create `expo/components/SessionLobby.tsx` — session code, player list, invite-by-email input that calls `inviteToSession`, Start button (creator only, calls `startSession`), Leave button (calls `leaveSession` with cancel warning for creator)
+- [x] 5. Create Session shared components
+  - [x] 5.1 Create `expo/components/SessionLobby.tsx` — session code, player list, invite-by-email input that calls `inviteToSession`, Start button (creator only, calls `startSession`), Leave button (calls `leaveSession` with cancel warning for creator)
         _Requirements: 3.6, 3.7, 3.10_
-  - [ ] 5.2 Create `expo/components/SessionQuestion.tsx` — reuses `QuestionView`; calls `answerSessionQuestion` on answer or timeout; polls `getSession` to advance question index
+  - [x] 5.2 Create `expo/components/SessionQuestion.tsx` — reuses `QuestionView`; calls `answerSessionQuestion` on answer or timeout; polls `getSession` to advance question index
         _Requirements: 3.8_
-  - [ ] 5.3 Create `expo/components/SessionFinished.tsx` — ranked player list with payouts and "Back to sessions" button
+  - [x] 5.3 Create `expo/components/SessionFinished.tsx` — ranked player list with payouts and "Back to sessions" button
         _Requirements: 3.9_
 
 - [~] 6. Implement Quiz Calls screen
