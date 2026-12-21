@@ -9,7 +9,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "start:prod": "bun ../scripts/gen-api.ts && expo start --web"
   },
   "dependencies": {
     "@expo-google-fonts/material-symbols": "0.4.52",
