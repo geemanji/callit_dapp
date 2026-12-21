@@ -1,0 +1,50 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `expo/components/TopicChips.tsx` — ten pill chips, single-select and multi-select modes": [
+      {
+        "executionId": "565a7dc8-37e6-4425-9c74-c8d559ca95af",
+        "chatSessionId": "sess_46c8297d-f6a0-4259-8165-f13355aaf918",
+        "timestamp": 1797859109624
+      },
+      {
+        "executionId": "565a7dc8-37e6-4425-9c74-c8d559ca95af",
+        "chatSessionId": "sess_46c8297d-f6a0-4259-8165-f13355aaf918",
+        "timestamp": 1797860694463
+      }
+    ],
+    "1. Create TopicChips shared component": [
+      {
+        "executionId": "565a7dc8-37e6-4425-9c74-c8d559ca95af",
+        "chatSessionId": "sess_46c8297d-f6a0-4259-8165-f13355aaf918",
+        "timestamp": 1797860711653
+      }
+    ],
+    "2.1 Create `expo/components/StakeSelector.tsx` — four preset stake buttons ($0.10/$0.25/$0.50/$1.00)": [
+      {
+        "executionId": "38d263c2-e139-4fbb-b84a-bd18b4330695",
+        "chatSessionId": "sess_aa863627-21e8-4d37-8d7f-e87568e1ad98",
+        "timestamp": 1797860809455
+      },
+      {
+        "executionId": "38d263c2-e139-4fbb-b84a-bd18b4330695",
+        "chatSessionId": "sess_aa863627-21e8-4d37-8d7f-e87568e1ad98",
+        "timestamp": 1797862086301
+      }
+    ],
+    "2. Create StakeSelector shared component": [
+      {
+        "executionId": "38d263c2-e139-4fbb-b84a-bd18b4330695",
+        "chatSessionId": "sess_aa863627-21e8-4d37-8d7f-e87568e1ad98",
+        "timestamp": 1797862086617
+      }
+    ],
+    "3. Create QuestionView and RoundResult shared components": [
+      {
+        "executionId": "db17df37-fa53-4e7d-907b-415edd2c2bb7",
+        "chatSessionId": "sess_4d631a1e-ff55-4d83-9e4a-13a5a0c67053",
+        "timestamp": 1797862124731
+      }
+    ]
+  }
+}
