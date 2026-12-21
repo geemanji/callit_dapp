@@ -22,10 +22,10 @@ Replace the five "Coming soon" placeholder tab screens with working implementati
   - [x] 3.3 Write unit test for `QuestionView` countdown timer: assert `onAnswer(null)` fires exactly once after `N` ticks and not before
         _Requirements: 1.6_
 
-- [~] 4. Create Market shared components
-  - [ ] 4.1 Create `expo/components/MarketCard.tsx` — compact list item: question, topic chip, closes date, pool size, status badge
+- [-] 4. Create Market shared components
+  - [x] 4.1 Create `expo/components/MarketCard.tsx` — compact list item: question, topic chip, closes date, pool size, status badge
         _Requirements: 6.2, 6.5_
-  - [ ] 4.2 Create `expo/components/MarketStakeSheet.tsx` — bottom sheet with option rows, pool sizes, cent input, confirm button, inline error
+  - [x] 4.2 Create `expo/components/MarketStakeSheet.tsx` — bottom sheet with option rows, pool sizes, cent input, confirm button, inline error
         _Requirements: 6.3, 6.4, 6.6_
 
 - [~] 5. Create Session shared components
