@@ -19,7 +19,7 @@ interface MarketStakeSheetProps {
   onClose: () => void;
   /**
    * Backs the picked outcome with the entered stake. The parent runs `stakeOnMarket` so it can also
-   * refresh the balance badge and the market list (Requirements 6.4 / 6.9 context).
+   * refresh the balance badge and the market list (Requirements 6.4 / 6.6 context).
    */
   onConfirm: (optionIndex: number, stakeCents: number) => void;
   /** While the parent's stake call is in flight the confirm button stays disabled. */
