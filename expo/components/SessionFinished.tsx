@@ -3,14 +3,14 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import type { GetSessionOutput } from "@/lib/api.gen";
+import type { SessionDetailLike } from "@/lib/session";
 import { formatCents } from "@/lib/money";
 import { ordinal, rankPlayers } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 interface SessionFinishedProps {
   /** The finished session as `getSession` last returned it, carrying every player's payout. */
-  session: GetSessionOutput;
+  session: SessionDetailLike;
   /** Returns the player to the sessions list (Requirement 3.9). */
   onBack: () => void;
 }

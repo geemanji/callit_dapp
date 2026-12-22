@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { inviteToSession, leaveSession, startSession, type GetSessionOutput } from "@/lib/api.gen";
+import { inviteToSession, leaveSession, startSession } from "@/lib/api.gen";
 import { formatCents } from "@/lib/money";
-import { apiErrorText, fundingLabel } from "@/lib/session";
+import { apiErrorText, fundingLabel, type SessionDetailLike } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 interface SessionLobbyProps {
   /** The session as `getSession` last returned it; a refreshed snapshot re-renders the lobby. */
-  session: GetSessionOutput;
+  session: SessionDetailLike;
   /** The creator's start succeeded (Requirement 3.7): the parent moves the flow to live play. */
   onStarted: () => void;
   /** `leaveSession` succeeded, or the session was cancelled: the parent returns to the sessions list. */
