@@ -16,8 +16,8 @@
 ## Mobile Screens (spec: callit-mobile-screens)
 
 - [x] Quiz Calls screen: topic picker, stake selector, timed question, instant call result
-- [ ] My Calls: history of prediction tickets with topic, stake, status and payout (part of Wallet tab)
-- [ ] Wallet tab: balance, transaction history, add funds and withdraw navigation
+- [x] My Calls: history of prediction tickets with topic, stake, status and payout (part of Wallet tab)
+- [x] Wallet tab: balance, transaction history, add funds and withdraw navigation
 - [ ] Group sessions: create, join by code or invite, lobby, live play, winner takes the pot
 - [ ] Leaderboard: weekly and all-time rankings with personal row highlighted
 - [ ] Profile: display name and favourite topics editable, accuracy and stats shown
