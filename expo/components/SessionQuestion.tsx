@@ -4,18 +4,15 @@ import { View } from "react-native";
 import { QuestionView } from "@/components/QuestionView";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { answerSessionQuestion, getSession, type GetSessionOutput } from "@/lib/api.gen";
-import { apiErrorText } from "@/lib/session";
+import { answerSessionQuestion, getSession } from "@/lib/api.gen";
+import { apiErrorText, type SessionDetailLike } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 interface SessionQuestionProps {
   /** The live session as `getSession` first returned it (or as the lobby's start left it). */
-  session: GetSessionOutput;
-  /**
-   * Reports every refreshed snapshot so the parent can navigate on `session.status`
-   * (lobby → live → finished) once the multiplayer screen wires the flow.
-   */
-  onSessionChange?: (session: GetSessionOutput) => void;
+  session: SessionDetailLike;
+  /** Reports every refreshed snapshot so the parent can navigate on `session.status` (lobby → live → finished). */
+  onSessionChange: (session: SessionDetailLike) => void;
 }
 
 // The spec keeps live sessions on polling; Supabase Realtime is a later enhancement.
@@ -28,7 +25,7 @@ const POLL_MS = 2000;
  * and keeps the scores current. Failures land inline; a failed poll keeps the last snapshot.
  */
 export function SessionQuestion({ session, onSessionChange }: SessionQuestionProps) {
-  const [current, setCurrent] = useState<GetSessionOutput>(session);
+  const [current, setCurrent] = useState<SessionDetailLike>(session);
   const [answeredIndex, setAnsweredIndex] = useState<number | null>(null);
   const [answering, setAnswering] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -48,33 +48,33 @@ Replace the five "Coming soon" placeholder tab screens with working implementati
   - [x] 6.5 Add Markets section below quiz calls: fetch `listMarkets`, render `MarketCard` list; tap opens `MarketStakeSheet`; confirm calls `stakeOnMarket` and updates balance and pool figures
         _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
 
-- [ ] 7. Implement Wallet tab screen
-  - [~] 7.1 Replace stub with balance card and transactions list by calling `getWallet` on mount
-    _Requirements: 2.1, 2.2_
-  - [~] 7.2 Add "My Calls" section calling `listRounds`; show topic, stake, status badge (correct/incorrect/open), and payout per row
-    _Requirements: 2.3_
-  - [~] 7.3 Add pull-to-refresh that re-fetches `getWallet` and `listRounds` concurrently
-    _Requirements: 2.4_
-  - [~] 7.4 Show inline error per section on failure; retain stale data
-    _Requirements: 2.5_
-  - [~] 7.5 Add "Add Funds" and "Withdraw" buttons that navigate to `app/wallet.tsx`
-    _Requirements: 2.6_
+- [x] 7. Implement Wallet tab screen
+  - [x] 7.1 Replace stub with balance card and transactions list by calling `getWallet` on mount
+        _Requirements: 2.1, 2.2_
+  - [x] 7.2 Add "My Calls" section calling `listRounds`; show topic, stake, status badge (correct/incorrect/open), and payout per row
+        _Requirements: 2.3_
+  - [x] 7.3 Add pull-to-refresh that re-fetches `getWallet` and `listRounds` concurrently
+        _Requirements: 2.4_
+  - [x] 7.4 Show inline error per section on failure; retain stale data
+        _Requirements: 2.5_
+  - [x] 7.5 Add "Add Funds" and "Withdraw" buttons that navigate to `app/wallet.tsx`
+        _Requirements: 2.6_
 
-- [ ] 8. Implement Group Sessions screen
-  - [~] 8.1 Replace stub with sessions list and invites list by calling `listSessions` on mount
-    _Requirements: 3.2_
-  - [~] 8.2 Add "Create session" and "Join session" entry-point buttons
-    _Requirements: 3.1_
-  - [~] 8.3 Implement create-session sheet with `TopicChips`, `StakeSelector`, and funding toggle; call `createSession` on confirm; show inline error on failure
-    _Requirements: 3.3, 3.11_
-  - [~] 8.4 Implement join-session sheet with code input; call `joinSession` on submit; show inline error on failure
-    _Requirements: 3.4, 3.11_
-  - [~] 8.5 Allow tapping an invite to call `previewSession` then `joinSession`
-    _Requirements: 3.5_
-  - [~] 8.6 Wire session navigation: list to `SessionLobby` to `SessionQuestion` to `SessionFinished`, driven by `session.status`
-    _Requirements: 3.6, 3.7, 3.8, 3.9_
+- [x] 8. Implement Group Sessions screen
+  - [x] 8.1 Replace stub with sessions list and invites list by calling `listSessions` on mount
+        _Requirements: 3.2_
+  - [x] 8.2 Add "Create session" and "Join session" entry-point buttons
+        _Requirements: 3.1_
+  - [x] 8.3 Implement create-session sheet with `TopicChips`, `StakeSelector`, and funding toggle; call `createSession` on confirm; show inline error on failure
+        _Requirements: 3.3, 3.11_
+  - [x] 8.4 Implement join-session sheet with code input; call `joinSession` on submit; show inline error on failure
+        _Requirements: 3.4, 3.11_
+  - [x] 8.5 Allow tapping an invite to call `previewSession` then `joinSession`
+        _Requirements: 3.5_
+  - [x] 8.6 Wire session navigation: list to `SessionLobby` to `SessionQuestion` to `SessionFinished`, driven by `session.status`
+        _Requirements: 3.6, 3.7, 3.8, 3.9_
 
-- [ ] 9. Implement Leaderboard screen
+- [~] 9. Implement Leaderboard screen
   - [~] 9.1 Replace stub with weekly/all-time toggle and leaderboard list by calling `getLeaderboard`
     _Requirements: 4.1, 4.2_
   - [~] 9.2 Highlight the row where `entry.isMe` is true

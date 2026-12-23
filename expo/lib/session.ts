@@ -21,6 +21,34 @@ export interface SessionLike {
   players: SessionPlayerLike[];
 }
 
+/** The live question `getSession` deals while a session runs (Requirement 3.8), described structurally. */
+export interface SessionQuestionLike {
+  index: number;
+  question: string;
+  options: string[];
+  secondsLeft: number;
+}
+
+/**
+ * A session snapshot as `getSession` returns it, described structurally (a subset of
+ * `GetSessionOutput`) so the Group Sessions screen's pure flow helpers and the lobby / live /
+ * scoreboard components can share one type without importing the networked api.gen client. Real
+ * snapshots stay assignable: the generated enum unions narrow into the string fields below.
+ */
+export interface SessionDetailLike extends SessionLike {
+  id: string;
+  code: string;
+  topic: string;
+  stakeCents: number;
+  status: string;
+  potCents: number;
+  questionCount: number;
+  isCreator: boolean;
+  finished: boolean;
+  question: SessionQuestionLike | null;
+  invites: string[];
+}
+
 /** Funding-mode copy (Requirement 3.3): who pays the stake into the pot. Unknown enum values fall back. */
 export function fundingLabel(funding: string): string {
   switch (funding) {
