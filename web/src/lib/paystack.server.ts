@@ -10,7 +10,11 @@ function config() {
       (!key.startsWith("sk_live_") || process.env["PAYSTACK_LIVE_ENABLED"] !== "true"))
   )
     throw apiError(503, "Paystack checkout is unavailable.");
-  return { key, domain };
+  return { key, domain } as const;
+}
+
+export function paymentDomain() {
+  return config().domain;
 }
 
 async function paystack(path: string, body?: object) {

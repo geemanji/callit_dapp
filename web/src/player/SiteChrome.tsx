@@ -33,7 +33,7 @@ export function SiteHeader({ title, children }: { title: string; children?: Reac
   return (
     <header className="site-header">
       <Link to="/">
-        <img src="/logo.png" alt="Callit" width={30} height={30} />
+        <img src="/logo.png" alt="Callit" width={40} height={40} />
       </Link>
       {children && <div className="site-wallet">{children}</div>}
       <Sheet open={open} onOpenChange={setOpen}>

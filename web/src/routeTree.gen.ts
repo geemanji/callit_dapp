@@ -37,6 +37,7 @@ import { Route as ApiPublicPaystackVerifyRouteImport } from './routes/api/public
 import { Route as ApiPublicSessionsIdRouteImport } from './routes/api/public/sessions.$id'
 import { Route as ApiPublicSessionsJoinRouteImport } from './routes/api/public/sessions.join'
 import { Route as ApiPublicSessionsPreviewRouteImport } from './routes/api/public/sessions.preview'
+import { Route as ApiPublicStaffTransactionsRouteImport } from './routes/api/public/staff.transactions'
 import { Route as ApiPublicWalletDepositRouteImport } from './routes/api/public/wallet.deposit'
 import { Route as ApiPublicWalletWithdrawRouteImport } from './routes/api/public/wallet.withdraw'
 import { Route as ApiPublicMarketsIdSettleRouteImport } from './routes/api/public/markets.$id.settle'
@@ -188,6 +189,12 @@ const ApiPublicSessionsPreviewRoute =
     path: '/preview',
     getParentRoute: () => ApiPublicSessionsRoute,
   } as any)
+const ApiPublicStaffTransactionsRoute =
+  ApiPublicStaffTransactionsRouteImport.update({
+    id: '/api/public/staff/transactions',
+    path: '/api/public/staff/transactions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWalletDepositRoute = ApiPublicWalletDepositRouteImport.update({
   id: '/deposit',
   path: '/deposit',
@@ -268,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/staff/transactions': typeof ApiPublicStaffTransactionsRoute
   '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
   '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
   '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
@@ -307,6 +315,7 @@ export interface FileRoutesByTo {
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/staff/transactions': typeof ApiPublicStaffTransactionsRoute
   '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
   '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
   '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
@@ -347,6 +356,7 @@ export interface FileRoutesById {
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
+  '/api/public/staff/transactions': typeof ApiPublicStaffTransactionsRoute
   '/api/public/wallet/deposit': typeof ApiPublicWalletDepositRoute
   '/api/public/wallet/withdraw': typeof ApiPublicWalletWithdrawRoute
   '/api/public/markets/$id/settle': typeof ApiPublicMarketsIdSettleRoute
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
+    | '/api/public/staff/transactions'
     | '/api/public/wallet/deposit'
     | '/api/public/wallet/withdraw'
     | '/api/public/markets/$id/settle'
@@ -427,6 +438,7 @@ export interface FileRouteTypes {
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
+    | '/api/public/staff/transactions'
     | '/api/public/wallet/deposit'
     | '/api/public/wallet/withdraw'
     | '/api/public/markets/$id/settle'
@@ -466,6 +478,7 @@ export interface FileRouteTypes {
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
+    | '/api/public/staff/transactions'
     | '/api/public/wallet/deposit'
     | '/api/public/wallet/withdraw'
     | '/api/public/markets/$id/settle'
@@ -502,6 +515,7 @@ export interface RootRouteChildren {
   ApiPublicSportsbookRoute: typeof ApiPublicSportsbookRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWalletRoute: typeof ApiPublicWalletRouteWithChildren
+  ApiPublicStaffTransactionsRoute: typeof ApiPublicStaffTransactionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -702,6 +716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSessionsPreviewRouteImport
       parentRoute: typeof ApiPublicSessionsRoute
     }
+    '/api/public/staff/transactions': {
+      id: '/api/public/staff/transactions'
+      path: '/api/public/staff/transactions'
+      fullPath: '/api/public/staff/transactions'
+      preLoaderRoute: typeof ApiPublicStaffTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/wallet/deposit': {
       id: '/api/public/wallet/deposit'
       path: '/deposit'
@@ -875,6 +896,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSportsbookRoute: ApiPublicSportsbookRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWalletRoute: ApiPublicWalletRouteWithChildren,
+  ApiPublicStaffTransactionsRoute: ApiPublicStaffTransactionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

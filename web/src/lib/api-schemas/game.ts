@@ -15,6 +15,12 @@ export const TOPICS = [
 ] as const;
 
 export const TOPIC_IDS = TOPICS.map((topic) => topic.id);
+export const MarketInput = z.object({
+  topic: z.enum(TOPIC_IDS),
+  question: z.string().trim().min(8).max(200),
+  options: z.array(z.string().trim().min(1).max(40)).min(2).max(4),
+  closesAt: z.iso.datetime({ offset: true }),
+});
 export const topicName = (id: string) => TOPICS.find((topic) => topic.id === id)?.name ?? id;
 
 // Stakes are whole kobo: ₦100 to ₦100,000.

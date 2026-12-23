@@ -134,6 +134,51 @@ it("switches staff sections without losing the market draft and signs out locall
   expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
 });
 
+it("reviews paginated activity and verifies a pending transaction without displaying IDs", async () => {
+  mount(true, true);
+  const reference = "callit-00000000-0000-4000-8000-000000000003";
+  const row = {
+    id: reference,
+    reference,
+    player: "Ada",
+    amountKobo: 250000,
+    kind: "deposit",
+    createdAt: "2026-12-22T11:00:00Z",
+  };
+  let credited = false;
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    if (init.method === "POST") {
+      credited = true;
+      return Response.json({ credited: true });
+    }
+    const input = JSON.parse(new URL(url, window.location.origin).searchParams.get("input")!);
+    if (input.filter === "pending")
+      return Response.json({ rows: credited ? [] : [row], domain: "test", hasMore: false });
+    return Response.json({
+      rows: [{ ...row, reference: null, player: input.page ? "James" : "Ada" }],
+      domain: null,
+      hasMore: !input.page,
+    });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "Transactions" }), { button: 0 });
+  expect(await screen.findByText("Ada")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+  expect(await screen.findByText("James")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Pending Paystack" }));
+  const check = await screen.findByRole("button", { name: /Verify payment for Ada/ });
+  expect(document.body.textContent).not.toContain(reference);
+  fireEvent.click(check);
+  expect(await screen.findByText("No pending Paystack deposits.")).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/public/staff/transactions",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ reference }),
+    }),
+  );
+});
+
 it("keeps staff signed in", async () => {
   mount(true, true);
   expect(await screen.findByText("Feature flags")).toBeInTheDocument();

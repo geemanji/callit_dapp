@@ -8,10 +8,17 @@ import { z } from "zod/v4";
 import { supabase } from "@/integrations/supabase/client";
 import { StaffMarkets } from "@/player/staff-markets";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChartNoAxesCombined, House, LogOut, SlidersHorizontal } from "lucide-react";
+import {
+  ChartNoAxesCombined,
+  House,
+  LogOut,
+  SlidersHorizontal,
+  ArrowLeftRight,
+} from "lucide-react";
+import { StaffTransactions } from "@/player/staff-transactions";
 
 const tabStyle =
-  "min-h-10 flex-1 gap-2 text-slate-300 hover:text-white data-[state=active]:bg-[#eef20a] data-[state=active]:text-[#10141b] focus-visible:ring-[#eef20a]";
+  "min-h-11 flex-1 gap-1 px-1 text-xs sm:gap-2 sm:px-3 sm:text-sm max-sm:[&>svg]:hidden text-slate-300 hover:text-white data-[state=active]:bg-[#eef20a] data-[state=active]:text-[#10141b] focus-visible:ring-[#eef20a]";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -261,7 +268,7 @@ function AdminPage() {
           </div>
           <TabsList
             aria-label="Admin sections"
-            className="order-last h-auto w-full gap-1 rounded-xl bg-[#1a202b] p-1 md:order-none md:w-auto"
+            className="order-last h-auto w-full gap-1 rounded-xl bg-[#1a202b] p-1 lg:order-none lg:w-auto"
           >
             <TabsTrigger value="flags" className={tabStyle}>
               <SlidersHorizontal size={16} aria-hidden />
@@ -270,6 +277,10 @@ function AdminPage() {
             <TabsTrigger value="markets" className={tabStyle}>
               <ChartNoAxesCombined size={17} aria-hidden />
               Markets
+            </TabsTrigger>
+            <TabsTrigger value="transactions" className={tabStyle}>
+              <ArrowLeftRight size={16} aria-hidden />
+              Transactions
             </TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
@@ -340,6 +351,9 @@ function AdminPage() {
           hidden={section !== "markets"}
         >
           <StaffMarkets />
+        </TabsContent>
+        <TabsContent value="transactions" className="mt-0">
+          <StaffTransactions key={user} staffId={user} />
         </TabsContent>
       </main>
     </Tabs>

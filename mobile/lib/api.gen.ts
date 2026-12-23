@@ -349,6 +349,26 @@ export function listSessions(): Promise<ListSessionsOutput> {
   return api.get<ListSessionsOutput>(`/api/public/sessions`).then((data) => _knownEnums(data, {"props":{"sessions":{"items":{"props":{"funding":{"enum":["creator","each"]},"status":{"enum":["lobby","live","finished"]}}}},"invites":{"items":{"props":{"funding":{"enum":["creator","each"]}}}}}}) as ListSessionsOutput);
 }
 
+export interface ListStaffTransactionsInput {
+  filter: "ledger" | "deposit" | "withdrawal" | "pending";
+  page: number;
+}
+export interface ListStaffTransactionsOutput {
+  rows: {
+    id: string;
+    player: string;
+    kind: string;
+    amountKobo: number;
+    createdAt: string;
+    reference: string | null;
+  }[];
+  hasMore: boolean;
+  domain: ("test" | "live" | "__unknown__") | null;
+}
+export function listStaffTransactions(input: ListStaffTransactionsInput): Promise<ListStaffTransactionsOutput> {
+  return api.get<ListStaffTransactionsOutput>(`/api/public/staff/transactions` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"domain":{"anyOf":{"string":{"enum":["test","live"]}}}}}) as ListStaffTransactionsOutput);
+}
+
 export interface OpenSportsbookOutput {
   connected: boolean;
   url: string | null;
@@ -505,6 +525,16 @@ export interface VerifyPaystackDepositOutput {
 }
 export function verifyPaystackDeposit(input: VerifyPaystackDepositInput): Promise<VerifyPaystackDepositOutput> {
   return api.post<VerifyPaystackDepositOutput>(`/api/public/paystack/verify`, input);
+}
+
+export interface VerifyStaffDepositInput {
+  reference: string;
+}
+export interface VerifyStaffDepositOutput {
+  credited: boolean;
+}
+export function verifyStaffDeposit(input: VerifyStaffDepositInput): Promise<VerifyStaffDepositOutput> {
+  return api.post<VerifyStaffDepositOutput>(`/api/public/staff/transactions`, input);
 }
 
 export interface WithdrawFundsInput {

@@ -1,0 +1,266 @@
+[
+  {
+    "topic": "basketball",
+    "question": "NBA Christmas 2026: Who wins San Antonio Spurs vs New York Knicks, including overtime?",
+    "options": [
+      "San Antonio Spurs",
+      "New York Knicks"
+    ],
+    "closesAt": "2026-12-25T17:45:00+01:00"
+  },
+  {
+    "topic": "basketball",
+    "question": "NBA Christmas 2026: Who wins Miami Heat vs Boston Celtics, including overtime?",
+    "options": [
+      "Miami Heat",
+      "Boston Celtics"
+    ],
+    "closesAt": "2026-12-25T20:15:00+01:00"
+  },
+  {
+    "topic": "basketball",
+    "question": "NBA Christmas 2026: Who wins Philadelphia 76ers vs Los Angeles Lakers, including overtime?",
+    "options": [
+      "Philadelphia 76ers",
+      "Los Angeles Lakers"
+    ],
+    "closesAt": "2026-12-25T22:45:00+01:00"
+  },
+  {
+    "topic": "basketball",
+    "question": "NBA Christmas 2026: Who wins Oklahoma City Thunder vs Minnesota Timberwolves, including overtime?",
+    "options": [
+      "Oklahoma City Thunder",
+      "Minnesota Timberwolves"
+    ],
+    "closesAt": "2026-12-26T01:45:00+01:00"
+  },
+  {
+    "topic": "basketball",
+    "question": "NBA Christmas 2026: Who wins Denver Nuggets vs Golden State Warriors, including overtime?",
+    "options": [
+      "Denver Nuggets",
+      "Golden State Warriors"
+    ],
+    "closesAt": "2026-12-26T04:15:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Premier League on 2026-12-26: Hull City vs Liverpool — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Hull City",
+      "Draw",
+      "Liverpool"
+    ],
+    "closesAt": "2026-12-26T18:15:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Premier League on 2026-12-26: Newcastle United vs Manchester City — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Newcastle United",
+      "Draw",
+      "Manchester City"
+    ],
+    "closesAt": "2026-12-26T20:45:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Premier League on 2026-12-27: Manchester United vs Nottingham Forest — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Manchester United",
+      "Draw",
+      "Nottingham Forest"
+    ],
+    "closesAt": "2026-12-27T17:15:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Premier League on 2026-12-27: Crystal Palace vs Arsenal — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Crystal Palace",
+      "Draw",
+      "Arsenal"
+    ],
+    "closesAt": "2026-12-27T19:45:00+01:00"
+  },
+  {
+    "topic": "science",
+    "question": "How will NOAA rank 2026 for global surface temperature in its first full-year report?",
+    "options": [
+      "Warmest",
+      "Second warmest",
+      "Third warmest or lower"
+    ],
+    "closesAt": "2026-12-30T18:00:00+01:00"
+  },
+  {
+    "topic": "tech",
+    "question": "Will Chrome reach at least 70.00% of Nigerian mobile browser usage in December 2026 on Statcounter as of 15 Jan 2027 at 12:00 WAT?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2026-12-30T18:00:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Premier League on 2026-12-30: Fulham vs Arsenal — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Fulham",
+      "Draw",
+      "Arsenal"
+    ],
+    "closesAt": "2026-12-30T20:15:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will the Coinbase Exchange BTC-USD daily close on 31 Dec 2026 UTC be higher than on 30 Dec 2026 UTC?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2026-12-30T23:45:00+01:00"
+  },
+  {
+    "topic": "movies",
+    "question": "Will The Odyssey win Best Motion Picture – Drama at the 84th Golden Globes?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-10T18:00:00+01:00"
+  },
+  {
+    "topic": "movies",
+    "question": "Will Toy Story 5 win Best Motion Picture – Animated at the 84th Golden Globes?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-10T18:00:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Champions League on 2027-01-19: Inter vs Liverpool — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Inter",
+      "Draw",
+      "Liverpool"
+    ],
+    "closesAt": "2027-01-19T20:45:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Champions League on 2027-01-20: Manchester United vs Bayern Munich — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Manchester United",
+      "Draw",
+      "Bayern Munich"
+    ],
+    "closesAt": "2027-01-20T20:45:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Champions League on 2027-01-20: Sporting CP vs Barcelona — result after 90 minutes plus stoppage time?",
+    "options": [
+      "Sporting CP",
+      "Draw",
+      "Barcelona"
+    ],
+    "closesAt": "2027-01-20T20:45:00+01:00"
+  },
+  {
+    "topic": "music",
+    "question": "Which recording wins Best African Music Performance at the 2027 Grammys?",
+    "options": [
+      "Big Daddy — Tems",
+      "Jogodo — Wizkid & Asake",
+      "Gratitude — Asake",
+      "Any other winner"
+    ],
+    "closesAt": "2027-02-06T18:00:00+01:00"
+  },
+  {
+    "topic": "football",
+    "question": "Will Nigeria qualify for AFCON 2027 through Group L in the March 2027 qualifiers?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-03-21T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Coinbase XLM-USD close higher on 3 Jan 2027 than on 2 Jan 2027 (UTC)?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-01T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Stellar mainnet record more successful transactions on 9 Jan 2027 than on 8 Jan 2027 (UTC)?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-07T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Stellar's XLM/USDC market trade more XLM on 16 Jan 2027 than on 15 Jan 2027 (UTC), per Horizon?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-14T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Stellar mainnet apply more operations on 23 Jan 2027 than on 22 Jan 2027 (UTC)?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-21T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will the Stellar Soroban Rust SDK publish a new stable GitHub release between 1 and 28 February 2027 UTC?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-31T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Stellar mainnet's protocol version increase between its first and last ledgers of February 2027 UTC?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-31T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Will Coinbase ETH-USD close higher on 10 Jan 2027 than on 9 Jan 2027 (UTC)?",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "closesAt": "2027-01-08T18:00:00+01:00"
+  },
+  {
+    "topic": "crypto",
+    "question": "Which will have the higher percentage return on Coinbase from the 31 Jan to 7 Feb 2027 UTC closes, BTC-USD or ETH-USD?",
+    "options": [
+      "BTC-USD",
+      "ETH-USD",
+      "Equal returns"
+    ],
+    "closesAt": "2027-01-30T18:00:00+01:00"
+  }
+]

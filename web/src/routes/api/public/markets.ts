@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
 
 import type { Database } from "@/integrations/supabase/types";
-import { Market, TOPIC_IDS, topicName } from "@/lib/api-schemas/game";
+import { Market, MarketInput, topicName } from "@/lib/api-schemas/game";
 import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { gameError } from "@/lib/game.server";
 
@@ -35,12 +35,7 @@ export const Route = createFileRoute("/api/public/markets")({
       apiPost({
         name: "createMarket",
         summary: "Staff add a future-event question.",
-        input: z.object({
-          topic: z.enum(TOPIC_IDS),
-          question: z.string().trim().min(8).max(200),
-          options: z.array(z.string().trim().min(1).max(40)).min(2).max(4),
-          closesAt: z.iso.datetime({ offset: true }),
-        }),
+        input: MarketInput,
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase }) => {
           const { data, error } = await supabase.rpc("create_market", {

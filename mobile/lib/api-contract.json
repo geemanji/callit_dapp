@@ -1202,6 +1202,106 @@
       }
     },
     {
+      "name": "listStaffTransactions",
+      "method": "GET",
+      "path": "/api/public/staff/transactions",
+      "file": "src/routes/api/public/staff.transactions.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": [
+              "ledger",
+              "deposit",
+              "withdrawal",
+              "pending"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "filter",
+          "page"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "player": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "amountKobo": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "player",
+                "kind",
+                "amountKobo",
+                "createdAt",
+                "reference"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "live"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rows",
+          "hasMore",
+          "domain"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "openSportsbook",
       "method": "POST",
       "path": "/api/public/sportsbook",
@@ -1755,6 +1855,39 @@
       }
     },
     {
+      "name": "verifyStaffDeposit",
+      "method": "POST",
+      "path": "/api/public/staff/transactions",
+      "file": "src/routes/api/public/staff.transactions.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^callit-[a-f0-9-]{36}$"
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "credited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "credited"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "withdrawFunds",
       "method": "POST",
       "path": "/api/public/wallet/withdraw",
@@ -1795,7 +1928,7 @@
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",
     "src/routes/api/public/markets.$id.stake.ts": "sha256:809d68c55d02d53d046155ceeef81e6d207b4b05cd3c8e35f194b421850b59d3",
-    "src/routes/api/public/markets.ts": "sha256:f7687f4c160d9c65763f388af1fc7d458aca825137a68f3e99df5b1aff073a44",
+    "src/routes/api/public/markets.ts": "sha256:602b68b6b904fee7d8250c24ed6e1f04afc8ec8248296a3014421cb3cf0a6ae1",
     "src/routes/api/public/me.ts": "sha256:083af08025ad2a10895df1ea1cadeb20201f9ed1b68d8874b1965a551b6064b9",
     "src/routes/api/public/paystack.ts": "sha256:1037584c02dc76b38251722a908491d176c3b80ab6decc5fb2af7d777047ea20",
     "src/routes/api/public/paystack.verify.ts": "sha256:67db67999ff87bd3f2f2ef078be4403089bbde1f4f91a8fd6d2ed26e422a9f5a",
@@ -1810,6 +1943,7 @@
     "src/routes/api/public/sessions.preview.ts": "sha256:1da3fb387cbdc7fcb2587cdf50d3b5da1707e9aae2e74fc16696355ad949680a",
     "src/routes/api/public/sessions.ts": "sha256:3d4f0bdf1960c8e9e3d1d2f7485ca4f466b9bb621e7a4dc4bb8789e89b044d3b",
     "src/routes/api/public/sportsbook.ts": "sha256:bc80ca6b992994af04d677c543eab73bd12ccfd82c11bf45cfae5e41c3f4f3a6",
+    "src/routes/api/public/staff.transactions.ts": "sha256:e7208371e6403e1b76c7098e7377729b084cd7374b2a60e6f41ae20a3905b8b1",
     "src/routes/api/public/version.ts": "sha256:387308158d67378fb2504cbf7d8469e0f0f4784eb6cf4c61d436f735bd87f248",
     "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
     "src/routes/api/public/wallet.ts": "sha256:e14d7c8f3ed2dc12362fc8e4bf60e678013e973fbb6eb338f3f1acf8939accd7",
