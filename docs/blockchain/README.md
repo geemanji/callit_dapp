@@ -11,9 +11,7 @@ This repository uses the recommended structure for a Soroban project:
 │       │   ├── lib.rs
 │       │   └── test.rs
 │       └── Cargo.toml
-├── Cargo.toml
-├── AGENTS.md
-└── README.md
+└── Cargo.toml
 ```
 
 - New Soroban contracts can be put in `contracts`, each in their own directory. There is already a `hello_world` contract in there to get you started.

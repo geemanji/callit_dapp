@@ -15,20 +15,24 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CallsRouteImport } from './routes/calls'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MultiplayerRouteImport } from './routes/multiplayer'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiPaystackWebhookRouteImport } from './routes/api/paystack-webhook'
 import { Route as ApiPublicAssetsRouteImport } from './routes/api/public/assets'
 import { Route as ApiPublicFeaturesRouteImport } from './routes/api/public/features'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
 import { Route as ApiPublicMarketsRouteImport } from './routes/api/public/markets'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicPaystackRouteImport } from './routes/api/public/paystack'
 import { Route as ApiPublicRoundsRouteImport } from './routes/api/public/rounds'
 import { Route as ApiPublicSessionsRouteImport } from './routes/api/public/sessions'
 import { Route as ApiPublicSportsbookRouteImport } from './routes/api/public/sportsbook'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
+import { Route as ApiPublicPaystackVerifyRouteImport } from './routes/api/public/paystack.verify'
 import { Route as ApiPublicSessionsIdRouteImport } from './routes/api/public/sessions.$id'
 import { Route as ApiPublicSessionsJoinRouteImport } from './routes/api/public/sessions.join'
 import { Route as ApiPublicSessionsPreviewRouteImport } from './routes/api/public/sessions.preview'
@@ -72,6 +76,11 @@ const MultiplayerRoute = MultiplayerRouteImport.update({
   path: '/multiplayer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -90,6 +99,11 @@ const TransactionsRoute = TransactionsRouteImport.update({
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
+  id: '/api/paystack-webhook',
+  path: '/api/paystack-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAssetsRoute = ApiPublicAssetsRouteImport.update({
@@ -117,6 +131,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaystackRoute = ApiPublicPaystackRouteImport.update({
+  id: '/api/public/paystack',
+  path: '/api/public/paystack',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRoundsRoute = ApiPublicRoundsRouteImport.update({
   id: '/api/public/rounds',
   path: '/api/public/rounds',
@@ -141,6 +160,11 @@ const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
   id: '/api/public/wallet',
   path: '/api/public/wallet',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPaystackVerifyRoute = ApiPublicPaystackVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => ApiPublicPaystackRoute,
 } as any)
 const ApiPublicSessionsIdRoute = ApiPublicSessionsIdRouteImport.update({
   id: '/$id',
@@ -216,20 +240,24 @@ export interface FileRoutesByFullPath {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/paystack': typeof ApiPublicPaystackRouteWithChildren
   '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
   '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
@@ -250,20 +278,24 @@ export interface FileRoutesByTo {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/paystack': typeof ApiPublicPaystackRouteWithChildren
   '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
   '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
@@ -285,20 +317,24 @@ export interface FileRoutesById {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/paystack': typeof ApiPublicPaystackRouteWithChildren
   '/api/public/rounds': typeof ApiPublicRoundsRouteWithChildren
   '/api/public/sessions': typeof ApiPublicSessionsRouteWithChildren
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
   '/api/public/sessions/preview': typeof ApiPublicSessionsPreviewRoute
@@ -321,20 +357,24 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/privacy'
     | '/sign-in'
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/paystack-webhook'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
     | '/api/public/me'
+    | '/api/public/paystack'
     | '/api/public/rounds'
     | '/api/public/sessions'
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
@@ -355,20 +395,24 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/privacy'
     | '/sign-in'
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/paystack-webhook'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
     | '/api/public/me'
+    | '/api/public/paystack'
     | '/api/public/rounds'
     | '/api/public/sessions'
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
@@ -389,20 +433,24 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/privacy'
     | '/sign-in'
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/paystack-webhook'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
     | '/api/public/me'
+    | '/api/public/paystack'
     | '/api/public/rounds'
     | '/api/public/sessions'
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
     | '/api/public/sessions/preview'
@@ -424,15 +472,18 @@ export interface RootRouteChildren {
   CallsRoute: typeof CallsRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MultiplayerRoute: typeof MultiplayerRoute
+  PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
   TransactionsRoute: typeof TransactionsRoute
   WalletRoute: typeof WalletRoute
+  ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
   ApiPublicAssetsRoute: typeof ApiPublicAssetsRoute
   ApiPublicFeaturesRoute: typeof ApiPublicFeaturesRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
   ApiPublicMarketsRoute: typeof ApiPublicMarketsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicPaystackRoute: typeof ApiPublicPaystackRouteWithChildren
   ApiPublicRoundsRoute: typeof ApiPublicRoundsRouteWithChildren
   ApiPublicSessionsRoute: typeof ApiPublicSessionsRouteWithChildren
   ApiPublicSportsbookRoute: typeof ApiPublicSportsbookRoute
@@ -484,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MultiplayerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
@@ -510,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/paystack-webhook': {
+      id: '/api/paystack-webhook'
+      path: '/api/paystack-webhook'
+      fullPath: '/api/paystack-webhook'
+      preLoaderRoute: typeof ApiPaystackWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/assets': {
@@ -547,6 +612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paystack': {
+      id: '/api/public/paystack'
+      path: '/api/public/paystack'
+      fullPath: '/api/public/paystack'
+      preLoaderRoute: typeof ApiPublicPaystackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rounds': {
       id: '/api/public/rounds'
       path: '/api/public/rounds'
@@ -581,6 +653,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/wallet'
       preLoaderRoute: typeof ApiPublicWalletRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/paystack/verify': {
+      id: '/api/public/paystack/verify'
+      path: '/verify'
+      fullPath: '/api/public/paystack/verify'
+      preLoaderRoute: typeof ApiPublicPaystackVerifyRouteImport
+      parentRoute: typeof ApiPublicPaystackRoute
     }
     '/api/public/sessions/$id': {
       id: '/api/public/sessions/$id'
@@ -682,6 +761,17 @@ const ApiPublicMarketsRouteChildren: ApiPublicMarketsRouteChildren = {
 const ApiPublicMarketsRouteWithChildren =
   ApiPublicMarketsRoute._addFileChildren(ApiPublicMarketsRouteChildren)
 
+interface ApiPublicPaystackRouteChildren {
+  ApiPublicPaystackVerifyRoute: typeof ApiPublicPaystackVerifyRoute
+}
+
+const ApiPublicPaystackRouteChildren: ApiPublicPaystackRouteChildren = {
+  ApiPublicPaystackVerifyRoute: ApiPublicPaystackVerifyRoute,
+}
+
+const ApiPublicPaystackRouteWithChildren =
+  ApiPublicPaystackRoute._addFileChildren(ApiPublicPaystackRouteChildren)
+
 interface ApiPublicRoundsRouteChildren {
   ApiPublicRoundsIdAnswerRoute: typeof ApiPublicRoundsIdAnswerRoute
 }
@@ -747,15 +837,18 @@ const rootRouteChildren: RootRouteChildren = {
   CallsRoute: CallsRoute,
   LeaderboardRoute: LeaderboardRoute,
   MultiplayerRoute: MultiplayerRoute,
+  PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
   TransactionsRoute: TransactionsRoute,
   WalletRoute: WalletRoute,
+  ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
   ApiPublicAssetsRoute: ApiPublicAssetsRoute,
   ApiPublicFeaturesRoute: ApiPublicFeaturesRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
   ApiPublicMarketsRoute: ApiPublicMarketsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicPaystackRoute: ApiPublicPaystackRouteWithChildren,
   ApiPublicRoundsRoute: ApiPublicRoundsRouteWithChildren,
   ApiPublicSessionsRoute: ApiPublicSessionsRouteWithChildren,
   ApiPublicSportsbookRoute: ApiPublicSportsbookRoute,

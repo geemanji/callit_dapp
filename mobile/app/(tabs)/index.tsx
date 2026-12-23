@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Image } from "expo-image";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -63,7 +64,8 @@ export default function SportsbookScreen() {
     if (signedIn) void open();
   }, [signedIn, open]);
 
-  if (!loading && !session) return <Redirect href="/sign-in" />;
+  if (loading) return <LoadingScreen />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   if (!sportsbookEnabled) {
     return (

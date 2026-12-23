@@ -1,7 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useWallet } from "@/player/assets";
-import { Player, Status, useRead, useAction } from "@/player/ui";
-import { useState } from "react";
+import { Player, Status, useAction } from "@/player/ui";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { request as api } from "@/player/client";
+import { ArrowUpRight } from "lucide-react";
 import { Transactions } from "@/player/transactions";
 export const Route = createFileRoute("/wallet")({
   component: () => (
@@ -11,41 +14,76 @@ export const Route = createFileRoute("/wallet")({
   ),
 });
 function Overview() {
-  const { money } = useWallet();
-  const calls = useRead<{
-    rounds: {
-      id: string;
-      topic: string;
-      stakeCents: number;
-      payoutCents: number;
-      startedAt: string;
-      status: string;
-    }[];
-  }>("rounds");
+  const { quickSelector, previewXlm } = useWallet();
+  if (previewXlm)
+    return (
+      <article>
+        {quickSelector}
+        <h2>Stellar (XLM)</h2>
+        <XlmTransfers />
+      </article>
+    );
   return (
-    <div className="grid-cards">
-      <article>
-        <Transactions limit={5} />
+    <article>
+      {quickSelector}
+      <PaymentReturn />
+      <Transactions limit={5}>
         <WalletActions />
-        <Link to="/transactions">All transactions →</Link>
-      </article>
-      <article>
-        <h2>My calls</h2>
-        <Status state={calls} />
-        {calls.data?.rounds.length === 0 && <p>No quiz calls yet.</p>}
-        {calls.data?.rounds.map((r) => (
-          <div className="row result" key={r.id}>
-            <div>
-              {r.topic} · {r.status}
-              <p>{new Date(r.startedAt).toLocaleDateString()}</p>
-            </div>
-            <div>
-              Stake {money(r.stakeCents)}
-              <p>Paid {money(r.payoutCents)}</p>
-            </div>
-          </div>
-        ))}
-      </article>
+      </Transactions>
+      <Link to="/transactions">All transactions →</Link>
+    </article>
+  );
+}
+
+function PaymentReturn() {
+  const client = useQueryClient();
+  const reference = new URLSearchParams(window.location.search).get("reference");
+  const result = useQuery({
+    queryKey: ["player", "paystack", reference],
+    enabled: !!reference,
+    queryFn: () => api<{ credited: boolean }>("paystack/verify", { reference }),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  useEffect(() => {
+    if (result.data?.credited) {
+      for (const path of ["me", "wallet", "paystack"])
+        void client.invalidateQueries({ queryKey: ["player", "NGN", path] });
+    }
+  }, [client, result.data?.credited]);
+  if (!reference) return null;
+  if (result.isFetching) return <p role="status">Confirming your payment…</p>;
+  if (result.data?.credited)
+    return (
+      <p role="status" className="accent">
+        Payment confirmed. Your NGN wallet has been credited.
+      </p>
+    );
+  return (
+    <div className="stack">
+      <p role="status">
+        {result.error?.message ??
+          "Payment is not confirmed yet. If you were charged, check again before making another payment."}
+      </p>
+      <button className="secondary" onClick={() => void result.refetch()}>
+        Check payment again
+      </button>
+    </div>
+  );
+}
+
+function XlmTransfers() {
+  return (
+    <div className="stack">
+      <p>XLM deposits and withdrawals are coming soon.</p>
+      <div className="chips">
+        <button className="secondary" disabled>
+          Deposit XLM
+        </button>
+        <button className="secondary" disabled>
+          Withdraw XLM
+        </button>
+      </div>
     </div>
   );
 }
@@ -53,7 +91,9 @@ function Overview() {
 function WalletActions() {
   const { money, request, cents, asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
+  const [amount, setAmount] = useState("");
   const action = useAction();
+  if (asset.symbol === "XLM") return <XlmTransfers />;
   if (asset.id !== "NGN")
     return <p>Deposits and withdrawals for {asset.symbol} are unavailable.</p>;
   return (
@@ -66,6 +106,7 @@ function WalletActions() {
             aria-pressed={mode === value}
             onClick={() => {
               action.reset();
+              setAmount("");
               setMode(value === mode ? undefined : value);
             }}
           >
@@ -78,16 +119,15 @@ function WalletActions() {
           key={mode}
           onSubmit={(e) => {
             e.preventDefault();
-            const amountCents = cents(new FormData(e.currentTarget));
-            if (
-              !confirm(
-                (mode === "deposit" ? "Add " : "Withdraw ") +
-                  money(amountCents) +
-                  (mode === "deposit" ? " to your wallet?" : " from your wallet?"),
-              )
-            )
-              return;
+            const form = new FormData(e.currentTarget);
             action.mutate(async () => {
+              const amountCents = cents(form);
+              if (mode === "deposit") {
+                const { url } = await request<{ url: string }>("paystack", { amountCents });
+                window.location.assign(url);
+                return;
+              }
+              if (!confirm("Withdraw " + money(amountCents) + " from your wallet?")) return;
               await request("wallet/" + mode, { amountCents });
               setMode(undefined);
             });
@@ -95,15 +135,47 @@ function WalletActions() {
         >
           <label>
             Amount in naira (₦500 – ₦1,000,000)
-            <input name="amount" type="number" min="500" max="1000000" step="0.01" required />
+            <input
+              name="amount"
+              type="number"
+              min="500"
+              max="1000000"
+              step="0.01"
+              required
+              placeholder="500.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              disabled={action.isPending}
+            />
           </label>
+          {mode === "deposit" && (
+            <div className="chips">
+              {[500, 1000, 5000, 10000].map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  disabled={action.isPending}
+                  aria-pressed={amount === String(value)}
+                  onClick={() => setAmount(String(value))}
+                >
+                  ₦{value.toLocaleString("en-NG")}
+                </button>
+              ))}
+            </div>
+          )}
           <button disabled={action.isPending}>
-            Review {mode === "deposit" ? "deposit" : "withdrawal"}
+            {mode === "deposit" ? (
+              <span className="inline-flex items-center gap-2">
+                Continue to Paystack <ArrowUpRight size={17} />
+              </span>
+            ) : (
+              "Review withdrawal"
+            )}
           </button>
         </form>
       )}
       <Status state={action} />
-      {action.isSuccess && <p role="status">Wallet updated.</p>}
+      {action.isSuccess && !mode && <p role="status">Wallet updated.</p>}
     </>
   );
 }

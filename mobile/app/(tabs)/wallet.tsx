@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
@@ -80,7 +81,8 @@ export default function WalletScreen() {
     void refreshAll().finally(() => setRefreshing(false));
   }
 
-  if (!loading && !session) return <Redirect href="/sign-in" />;
+  if (loading) return <LoadingScreen />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   const shownTransactions = recentTransactions(transactions);
 

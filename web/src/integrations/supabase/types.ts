@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      feature_flags: {
+        Row: {
+          id: number
+          name: string
+          enabled: boolean
+          description: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: Partial<Database["public"]["Tables"]["feature_flags"]["Row"]> & { name: string }
+        Update: Partial<Database["public"]["Tables"]["feature_flags"]["Row"]>
+        Relationships: []
+      }
+      paystack_deposits: {
+        Row: {
+          reference: string
+          user_id: string
+          amount_kobo: number
+          domain: string
+          created_at: string
+          credited_at: string | null
+        }
+        Insert: {
+          reference: string
+          user_id: string
+          amount_kobo: number
+          domain: string
+          created_at?: string
+          credited_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["paystack_deposits"]["Row"]>
+        Relationships: [{
+          foreignKeyName: "paystack_deposits_user_id_fkey"
+          columns: ["user_id"]
+          isOneToOne: false
+          referencedRelation: "wallets"
+          referencedColumns: ["user_id"]
+        }]
+      }
       game_sessions: {
         Row: {
           code: string
@@ -471,6 +510,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      credit_paystack: {
+        Args: { p_reference: string; p_amount: number; p_domain: string }
+        Returns: undefined
+      }
       add_session_invite: {
         Args: { p_email: string; p_session: string }
         Returns: undefined

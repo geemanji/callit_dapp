@@ -1,12 +1,16 @@
+﻿import { PasswordInput } from "@/player/PasswordInput";
+import { AuthCard, authField, authSubmit } from "@/components/AuthCard";
+import { LoadingPage } from "@/player/LoadingPage";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
+import { z } from "zod/v4";
 import { supabase } from "@/integrations/supabase/client";
 import { StaffMarkets } from "@/player/staff-markets";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Admin — callit" }],
+    meta: [{ title: "callit Admin" }],
   }),
   component: AdminPage,
 });
@@ -14,45 +18,82 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+
   const [signInError, setSignInError] = useState<string | null>(null);
-  const [user, setUser] = useState<{ id: string } | null>(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [user, setUser] = useState<string | null>();
+  const [signingIn, setSigningIn] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const queryClient = useQueryClient();
 
-  // Check auth on mount
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ? { id: data.user.id } : null);
-      setCheckingAuth(false);
+    const { data } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user.id ?? null);
+      if (!session) {
+        setLogoutFailed(false);
+        setEmail("");
+        setPassword("");
+      }
     });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signingIn) return;
+    setSigningIn(true);
     setSignInError(null);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setSignInError(error.message);
-      return;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setSignInError(error.message);
+    } catch {
+      setSignInError("Could not sign in. Please try again.");
+    } finally {
+      setSigningIn(false);
     }
-    if (data.user) setUser({ id: data.user.id });
   };
 
-  const { data: isStaff, isLoading: checkingStaff } = useQuery({
-    queryKey: ["user-staff", user?.id],
+  const {
+    data: isStaff,
+    error: accessError,
+    refetch,
+  } = useQuery({
+    queryKey: ["user-staff", user],
     queryFn: async () => {
-      if (!user) return false;
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "staff")
-        .maybeSingle();
-      return Boolean(data);
+      const { data, error } = await supabase.rpc("get_me");
+      if (error) throw error;
+      const profile = z.object({ id: z.literal(user!), isStaff: z.boolean() }).parse(data);
+      return profile.isStaff;
     },
     enabled: Boolean(user),
+    gcTime: 0,
+    retry: false,
   });
+
+  useEffect(() => {
+    if (!user || isStaff !== false || logoutFailed) return;
+    let active = true;
+    async function clearPlayer() {
+      try {
+        const session = await supabase.auth.getSession();
+        if (session.error) throw session.error;
+        if (!active) return;
+        if (session.data.session?.user.id !== user) {
+          setUser(session.data.session?.user.id ?? null);
+          return;
+        }
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        queryClient.removeQueries({ queryKey: ["player"] });
+        queryClient.removeQueries({ queryKey: ["feature-flags"] });
+      } catch {
+        if (active) setLogoutFailed(true);
+      }
+    }
+    void clearPlayer();
+    return () => {
+      active = false;
+    };
+  }, [user, isStaff, logoutFailed, queryClient]);
 
   const {
     data: flags,
@@ -75,109 +116,68 @@ function AdminPage() {
     if (!user) return;
     await supabase
       .from("feature_flags")
-      .update({ enabled: !current, updated_by: user.id })
+      .update({ enabled: !current, updated_by: user })
       .eq("name", flagName);
     await queryClient.invalidateQueries({ queryKey: ["feature-flags"] });
   };
 
-  if (checkingAuth) {
-    return (
-      <main className="bg-[#05070b] flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">Loading…</p>
-      </main>
-    );
-  }
+  if (user === undefined) return <LoadingPage />;
 
   if (!user) {
     return (
-      <main className="bg-[#05070b] flex min-h-screen items-center justify-center px-4">
-        <div className="bg-[#10141b] w-full max-w-sm rounded-xl p-8">
-          <h1 className="text-[#eef20a] text-xl font-bold mb-6">Staff sign in</h1>
+      <div className="flex min-h-dvh flex-col">
+        <AuthCard title="Staff sign in">
           <form onSubmit={handleSignIn} className="flex flex-col gap-4">
             <input
               type="email"
               placeholder="Email"
+              aria-label="Email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-[#05070b] text-white rounded-lg px-4 py-2 border border-white/10 outline-none focus:border-[#eef20a]"
+              className={authField}
               required
             />
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-[#05070b] text-white rounded-lg px-4 py-2 pr-10 border border-white/10 outline-none focus:border-[#eef20a] w-full"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
-              </button>
-            </div>
+            <PasswordInput
+              aria-label="Password"
+              autoComplete="current-password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={authField}
+              required
+            />
             {signInError && <p className="text-red-400 text-sm">{signInError}</p>}
-            <button
-              type="submit"
-              className="bg-[#eef20a] text-black font-bold py-2 rounded-lg hover:opacity-90 transition"
-            >
+            <button type="submit" disabled={signingIn} className={authSubmit}>
               Sign in
             </button>
           </form>
+        </AuthCard>
+      </div>
+    );
+  }
+
+  if (accessError || logoutFailed) {
+    return (
+      <main className="bg-[#05070b] flex min-h-screen items-center justify-center">
+        <div className="text-center text-white">
+          <p role="alert">
+            {logoutFailed
+              ? "Could not sign out of the current account."
+              : "Could not check staff access."}
+          </p>
+          <button
+            className="mt-4 text-[#eef20a]"
+            onClick={() => (logoutFailed ? setLogoutFailed(false) : void refetch())}
+          >
+            Retry
+          </button>
         </div>
       </main>
     );
   }
 
-  if (checkingStaff) {
-    return (
-      <main className="bg-[#05070b] flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">Checking access…</p>
-      </main>
-    );
-  }
-
-  if (!isStaff) {
-    return (
-      <main className="bg-[#05070b] flex min-h-screen items-center justify-center">
-        <p className="text-white">Access denied — staff only.</p>
-      </main>
-    );
-  }
+  if (!isStaff) return <LoadingPage />;
 
   return (
     <main className="bg-[#05070b] min-h-screen px-4 py-10">

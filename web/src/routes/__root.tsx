@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CALLIT — Call it before it happens" },
+      { title: "callit Call it before it happens" },
       {
         name: "description",
         content: "Pick your topics, back live prediction tickets and build a streak on skill.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "CALLIT — Call it before it happens" },
+      { property: "og:title", content: "callit Call it before it happens" },
       {
         property: "og:description",
         content: "Pick your topics, back live prediction tickets and build a streak on skill.",
@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black" },
-      { name: "apple-mobile-web-app-title", content: "CALLIT" },
+      { name: "apple-mobile-web-app-title", content: "callit" },
     ],
     links: [
       { rel: "manifest", href: "/manifest.webmanifest" },

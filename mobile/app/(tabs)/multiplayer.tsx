@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect } from "expo-router";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
@@ -228,7 +229,8 @@ export default function MultiplayerScreen() {
     void loadSessions().finally(() => setRefreshing(false));
   }
 
-  if (!loading && !session) return <Redirect href="/sign-in" />;
+  if (loading) return <LoadingScreen />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   return (
     <View className="flex-1 bg-background">
