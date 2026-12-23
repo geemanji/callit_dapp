@@ -75,22 +75,32 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "callit" },
-      { name: "description", content: "callit: sports betting on your phone." },
+      { title: "CALLIT — Call it before it happens" },
+      {
+        name: "description",
+        content: "Pick your topics, back live prediction tickets and build a streak on skill.",
+      },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "callit" },
-      { property: "og:description", content: "callit: sports betting on your phone." },
+      { property: "og:title", content: "CALLIT — Call it before it happens" },
+      {
+        property: "og:description",
+        content: "Pick your topics, back live prediction tickets and build a streak on skill.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
+      { name: "apple-mobile-web-app-title", content: "CALLIT" },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/logo.png" },
       {
         rel: "stylesheet",
         href: appCss,

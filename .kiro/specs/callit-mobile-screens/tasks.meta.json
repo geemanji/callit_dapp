@@ -70,6 +70,261 @@
         "executionId": "d45016d6-dda0-4f6d-9ab7-ac95d0fc50c9",
         "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
         "timestamp": 1797867270373
+      },
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869446814
+      },
+      {
+        "executionId": "1c311fa4-e519-41f8-879e-610f4220d4bb",
+        "chatSessionId": "sess_c514f170-1b5f-4c8c-9922-ef93e525423f",
+        "timestamp": 1797970453525
+      },
+      {
+        "executionId": "1b4bc239-42c9-4349-a5ce-ff68553104d0",
+        "chatSessionId": "sess_f6cd715d-040f-4846-a7cf-28350781b6bd",
+        "timestamp": 1797971370171
+      }
+    ],
+    "6.1 Replace stub with `TopicChips` and `StakeSelector` plus a \"Make your call\" button that calls `startRound`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869499140
+      }
+    ],
+    "6.2 On `startRound` success, transition to `QuestionView`; on answer or timeout call `answerRound` and transition to `RoundResult`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869521405
+      }
+    ],
+    "6.3 On `startRound` error, display inline error message and re-enable the \"Make your call\" button": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869522413
+      }
+    ],
+    "6.4 After round settles, update WalletBadge using `balanceCents` from `answerRound` response": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869523358
+      }
+    ],
+    "6.5 Add Markets section below quiz calls: fetch `listMarkets`, render `MarketCard` list; tap opens `MarketStakeSheet`; confirm calls `stakeOnMarket` and updates balance and pool figures": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869524002
+      }
+    ],
+    "7.1 Replace stub with balance card and transactions list by calling `getWallet` on mount": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869524659
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972303652
+      }
+    ],
+    "7.2 Add \"My Calls\" section calling `listRounds`; show topic, stake, status badge (correct/incorrect/open), and payout per row": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869525290
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972304271
+      }
+    ],
+    "7.3 Add pull-to-refresh that re-fetches `getWallet` and `listRounds` concurrently": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869526180
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972304785
+      }
+    ],
+    "7.4 Show inline error per section on failure; retain stale data": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869526846
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972305160
+      }
+    ],
+    "7.5 Add \"Add Funds\" and \"Withdraw\" buttons that navigate to `app/wallet.tsx`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869527646
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972305834
+      }
+    ],
+    "8.1 Replace stub with sessions list and invites list by calling `listSessions` on mount": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869528537
+      }
+    ],
+    "8.2 Add \"Create session\" and \"Join session\" entry-point buttons": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869529252
+      }
+    ],
+    "8.3 Implement create-session sheet with `TopicChips`, `StakeSelector`, and funding toggle; call `createSession` on confirm; show inline error on failure": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869530024
+      }
+    ],
+    "8.4 Implement join-session sheet with code input; call `joinSession` on submit; show inline error on failure": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869530825
+      }
+    ],
+    "8.5 Allow tapping an invite to call `previewSession` then `joinSession`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869531643
+      }
+    ],
+    "8.6 Wire session navigation: list to `SessionLobby` to `SessionQuestion` to `SessionFinished`, driven by `session.status`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869532225
+      }
+    ],
+    "9.1 Replace stub with weekly/all-time toggle and leaderboard list by calling `getLeaderboard`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869532914
+      }
+    ],
+    "9.2 Highlight the row where `entry.isMe` is true": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869533625
+      }
+    ],
+    "9.3 On period toggle call `getLeaderboard` with the new period and replace the list": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869534230
+      }
+    ],
+    "9.4 Show loading skeleton while fetching and an error state with retry button on failure": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869536142
+      }
+    ],
+    "10.1 Call `getMe` on mount and display display name, email, and favourite topic chips": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869538327
+      }
+    ],
+    "10.2 Display stats card: games played, correct answers, total winnings": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869544127
+      }
+    ],
+    "10.3 Inline edit for display name: show text input on \"Edit\" tap, call `updateProfile` on save, revert on error": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869547378
+      }
+    ],
+    "10.4 Render `TopicChips` in multiSelect mode; on chip toggle call `updateProfile` with updated topics, revert on error": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869548384
+      }
+    ],
+    "10.5 Keep existing sign-out button, ensuring it navigates to `/sign-in` after `signOut`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869549280
+      }
+    ],
+    "11.1 Edit `src/routes/__root.tsx` `head()` to set title to `CALLIT — Call it before it happens`, description to `Pick your topics, back live prediction tickets and build a streak on skill.`, and matching `og:title` / `og:description`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869550227
+      }
+    ],
+    "11.2 Add `og:type`, `twitter:card`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, and `apple-mobile-web-app-title` meta tags to `__root.tsx`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869551645
+      }
+    ],
+    "11.3 Add `rel=\"manifest\"` link to `/manifest.webmanifest` and `rel=\"apple-touch-icon\"` link to `/logo.png` in the `links` array in `__root.tsx`": [
+      {
+        "executionId": "50feaae2-7300-4dd0-acc5-fe16c7bda339",
+        "chatSessionId": "sess_70205f58-d127-411a-aae5-d0c8d7c7272a",
+        "timestamp": 1797869552555
+      }
+    ],
+    "7. Implement Wallet tab screen": [
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797971964322
+      },
+      {
+        "executionId": "8b2e6b8e-59ab-4904-a837-e577ea487e18",
+        "chatSessionId": "sess_0fe0b2ac-6286-4fcb-b52a-7d98051d1083",
+        "timestamp": 1797972306091
+      }
+    ],
+    "8. Implement Group Sessions screen": [
+      {
+        "executionId": "35a5600c-737c-495a-9330-8ef14220aa8f",
+        "chatSessionId": "sess_053f7f44-3f58-430c-93a9-d7ce0675f8c2",
+        "timestamp": 1797972325761
       }
     ]
   }
