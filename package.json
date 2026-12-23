@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:api": "bun scripts/gen-api.ts"
-  },
+    },
   "overrides": {
     "rolldown": "1.2.1",
     "shell-quote": ">=1.11.0",

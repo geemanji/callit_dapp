@@ -1,22 +1,38 @@
 # Roadmap
 
+## Infrastructure and Backend
+
 - [x] callit phone app with sign-in, account screen and the sportsbook screen
 - [x] SportsbookFrame component restored; sportsbook gated behind FEATURE_SPORTSBOOK feature flag
 - [x] Server side that signs requests to Hub88 and opens the sportsbook in practice mode
-- [ ] First live check of the sportsbook against Hub88's test environment (waits on HUB88_OPERATOR_ID and HUB88_PRIVATE_KEY being saved)
-- [ ] Sportsbook bets settled against the callit wallet through Hub88 (after the practice-mode check passes)
-- [ ] My bets: history of bets and results (after the wallet)
-- [x] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
 - [x] Database-driven feature flags; staff admin web UI at /admin
-- [x] "Get the app" install banner on web (once per session, links to APK and App Store)
-- [ ] Home: quiz calls by topic (stake, answer against the clock, instant result)
-- [ ] Group sessions: create, join by code, QR or email invite, play, winner takes the pot
-- [ ] Leaderboard for calls
-- [ ] Profile and wallet with test money (add funds, withdraw)
-- [ ] Future-event questions on the home screen, settled when the result is known
-- [ ] Staff screen to add future-event questions and enter results
-- [ ] Crypto funding and withdrawals (a later build, when the user asks)
 - [x] Bottom tab navigation (Home/Calls/Wallet/Leaderboard/Account)
 - [x] Logo and favicon unified across web and mobile
 - [x] Password visibility toggle on all auth inputs (mobile + web admin)
 - [x] GitHub Actions workflow: gen-api contract check on PR to main
+- [x] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
+- [x] "Get the app" install banner on web (once per session, links to APK and App Store)
+
+## Mobile Screens (spec: callit-mobile-screens)
+
+- [ ] Quiz Calls screen: topic picker, stake selector, timed question, instant call result
+- [ ] My Calls: history of prediction tickets with topic, stake, status and payout (part of Wallet tab)
+- [ ] Wallet tab: balance, transaction history, add funds and withdraw navigation
+- [ ] Group sessions: create, join by code or invite, lobby, live play, winner takes the pot
+- [ ] Leaderboard: weekly and all-time rankings with personal row highlighted
+- [ ] Profile: display name and favourite topics editable, accuracy and stats shown
+- [ ] Live predictions (markets) on the Home screen: back an outcome, see settled results
+- [ ] Web app meta tags: prediction-focused title, description, OG and PWA tags (from MVP)
+
+## Sportsbook Integration
+
+- [ ] First live check of the sportsbook against Hub88's test environment (waits on HUB88_OPERATOR_ID and HUB88_PRIVATE_KEY being saved)
+- [ ] Sportsbook bets settled against the callit wallet through Hub88 (after the practice-mode check passes)
+
+## Staff Tools
+
+- [ ] Staff screen to add future-event questions and enter results (web admin already has market management)
+
+## Later Builds
+
+- [ ] Crypto funding and withdrawals (when the user asks)
