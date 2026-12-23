@@ -15,13 +15,13 @@
 
 ## Mobile Screens (spec: callit-mobile-screens)
 
-- [ ] Quiz Calls screen: topic picker, stake selector, timed question, instant call result
+- [x] Quiz Calls screen: topic picker, stake selector, timed question, instant call result
 - [ ] My Calls: history of prediction tickets with topic, stake, status and payout (part of Wallet tab)
 - [ ] Wallet tab: balance, transaction history, add funds and withdraw navigation
 - [ ] Group sessions: create, join by code or invite, lobby, live play, winner takes the pot
 - [ ] Leaderboard: weekly and all-time rankings with personal row highlighted
 - [ ] Profile: display name and favourite topics editable, accuracy and stats shown
-- [ ] Live predictions (markets) on the Home screen: back an outcome, see settled results
+- [x] Live predictions (markets) on the Home screen: back an outcome, see settled results
 - [ ] Web app meta tags: prediction-focused title, description, OG and PWA tags (from MVP)
 
 ## Sportsbook Integration
