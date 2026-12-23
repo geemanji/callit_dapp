@@ -1,20 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "callit" },
-      {
-        name: "description",
-        content: "Sign in to bet on sports, play quiz calls, and win real money.",
-      },
-      { property: "og:title", content: "callit" },
-      {
-        property: "og:description",
-        content: "Sign in to bet on sports, play quiz calls, and win real money.",
-      },
-    ],
-  }),
   component: Index,
 });
 

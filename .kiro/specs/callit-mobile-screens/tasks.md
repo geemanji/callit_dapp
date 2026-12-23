@@ -74,34 +74,34 @@ Replace the five "Coming soon" placeholder tab screens with working implementati
   - [x] 8.6 Wire session navigation: list to `SessionLobby` to `SessionQuestion` to `SessionFinished`, driven by `session.status`
         _Requirements: 3.6, 3.7, 3.8, 3.9_
 
-- [~] 9. Implement Leaderboard screen
-  - [~] 9.1 Replace stub with weekly/all-time toggle and leaderboard list by calling `getLeaderboard`
+- [x] 9. Implement Leaderboard screen
+  - [x] 9.1 Replace stub with weekly/all-time toggle and leaderboard list by calling `getLeaderboard`
     _Requirements: 4.1, 4.2_
-  - [~] 9.2 Highlight the row where `entry.isMe` is true
+  - [x] 9.2 Highlight the row where `entry.isMe` is true
     _Requirements: 4.3_
-  - [~] 9.3 On period toggle call `getLeaderboard` with the new period and replace the list
+  - [x] 9.3 On period toggle call `getLeaderboard` with the new period and replace the list
     _Requirements: 4.4_
-  - [~] 9.4 Show loading skeleton while fetching and an error state with retry button on failure
+  - [x] 9.4 Show loading skeleton while fetching and an error state with retry button on failure
     _Requirements: 4.5, 4.6_
 
-- [ ] 10. Implement Account screen
-  - [~] 10.1 Call `getMe` on mount and display display name, email, and favourite topic chips
+- [x] 10. Implement Account screen
+  - [x] 10.1 Call `getMe` on mount and display display name, email, and favourite topic chips
     _Requirements: 5.1_
-  - [~] 10.2 Display stats card: games played, correct answers, total winnings
+  - [x] 10.2 Display stats card: games played, correct answers, total winnings
     _Requirements: 5.2_
-  - [~] 10.3 Inline edit for display name: show text input on "Edit" tap, call `updateProfile` on save, revert on error
+  - [x] 10.3 Inline edit for display name: show text input on "Edit" tap, call `updateProfile` on save, revert on error
     _Requirements: 5.3, 5.5_
-  - [~] 10.4 Render `TopicChips` in multiSelect mode; on chip toggle call `updateProfile` with updated topics, revert on error
+  - [x] 10.4 Render `TopicChips` in multiSelect mode; on chip toggle call `updateProfile` with updated topics, revert on error
     _Requirements: 5.4, 5.5_
-  - [~] 10.5 Keep existing sign-out button, ensuring it navigates to `/sign-in` after `signOut`
+  - [x] 10.5 Keep existing sign-out button, ensuring it navigates to `/sign-in` after `signOut`
     _Requirements: 5.6_
 
-- [ ] 11. Update web app meta tags
-  - [~] 11.1 Edit `src/routes/__root.tsx` `head()` to set title to `CALLIT — Call it before it happens`, description to `Pick your topics, back live prediction tickets and build a streak on skill.`, and matching `og:title` / `og:description`
+- [x] 11. Update web app meta tags
+  - [x] 11.1 Edit `src/routes/__root.tsx` `head()` to set title to `CALLIT — Call it before it happens`, description to `Pick your topics, back live prediction tickets and build a streak on skill.`, and matching `og:title` / `og:description`
     _Requirements: 7.1, 7.2, 7.3_
-  - [~] 11.2 Add `og:type`, `twitter:card`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, and `apple-mobile-web-app-title` meta tags to `__root.tsx`
+  - [x] 11.2 Add `og:type`, `twitter:card`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, and `apple-mobile-web-app-title` meta tags to `__root.tsx`
     _Requirements: 7.4, 7.5, 7.6_
-  - [~] 11.3 Add `rel="manifest"` link to `/manifest.webmanifest` and `rel="apple-touch-icon"` link to `/logo.png` in the `links` array in `__root.tsx`
+  - [x] 11.3 Add `rel="manifest"` link to `/manifest.webmanifest` and `rel="apple-touch-icon"` link to `/logo.png` in the `links` array in `__root.tsx`
     _Requirements: 7.7_
 
 ## Notes
