@@ -1,7 +1,10 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { request } from "./client";
 import { useWallet } from "./assets";
 import { Status, useRead } from "./ui";
-export function Transactions({ limit }: { limit?: number }) {
-  const { money } = useWallet();
+export function Transactions({ limit, children }: { limit?: number; children?: React.ReactNode }) {
+  const { money, balance, asset } = useWallet();
   const wallet = useRead<{
     balanceCents: number;
     transactions: {
@@ -17,15 +20,12 @@ export function Transactions({ limit }: { limit?: number }) {
       <Status state={wallet} />
       {wallet.data && (
         <>
-          <div className="row">
-            <div>
-              <p>Available balance</p>
-              <h2 className="accent">{money(wallet.data.balanceCents)}</h2>
-            </div>
-            <button className="secondary" onClick={() => void wallet.refetch()}>
-              Refresh
-            </button>
+          <div>
+            <p>Available balance</p>
+            <h2 className="accent">{balance(wallet.data.balanceCents)}</h2>
           </div>
+          {children}
+          {asset.id === "NGN" && <PendingDeposits />}
           <h2>{limit ? "Recent transactions" : "Activity"}</h2>
           {!wallet.data.transactions.length && <p>No transactions yet.</p>}
           {wallet.data.transactions.slice(0, limit).map((t) => (
@@ -40,5 +40,81 @@ export function Transactions({ limit }: { limit?: number }) {
         </>
       )}
     </>
+  );
+}
+
+type Deposit = { reference: string; amount_kobo: number; created_at: string };
+
+function PendingDeposits() {
+  const payments = useRead<{ deposits: Deposit[] }>("paystack");
+  const [confirmed, setConfirmed] = useState("");
+  if (payments.error) return <Status state={payments} />;
+  return (
+    <>
+      {confirmed && (
+        <p role="status" className="accent">
+          Deposit verified. Your NGN balance has been updated.
+        </p>
+      )}
+      {!!payments.data?.deposits.length && (
+        <section>
+          <h2>Pending deposits</h2>
+          {payments.data.deposits.map((deposit) => (
+            <PendingDeposit key={deposit.reference} deposit={deposit} onConfirmed={setConfirmed} />
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+
+function PendingDeposit({
+  deposit,
+  onConfirmed,
+}: {
+  deposit: Deposit;
+  onConfirmed: (reference: string) => void;
+}) {
+  const client = useQueryClient();
+  const { money } = useWallet();
+  const verify = useMutation({
+    mutationFn: (reference: string) =>
+      request<{ credited: boolean }>("paystack/verify", { reference }),
+    onSuccess: async ({ credited }) => {
+      if (credited) {
+        onConfirmed(deposit.reference);
+        await Promise.all(
+          ["me", "wallet", "paystack"].map((path) =>
+            client.invalidateQueries({ queryKey: ["player", "NGN", path] }),
+          ),
+        );
+      }
+    },
+  });
+  return (
+    <div className="result">
+      <div className="row">
+        <b>Paystack · {money(deposit.amount_kobo)}</b>
+        <a
+          className="verify-payment"
+          href={"/wallet?reference=" + encodeURIComponent(deposit.reference)}
+          aria-disabled={verify.isPending}
+          aria-label={"Refresh deposit " + deposit.reference}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (!verify.isPending) verify.mutate(deposit.reference);
+          }}
+        >
+          {verify.isPending ? "Refreshing…" : "Refresh"}
+        </a>
+      </div>
+      <p>{new Date(deposit.created_at).toLocaleString()}</p>
+      <small>{deposit.reference}</small>
+      {verify.error && <p role="alert">{verify.error.message}</p>}
+      {verify.data?.credited === false && (
+        <p role="status">Payment not confirmed yet. Check again before paying again.</p>
+      )}
+    </div>
   );
 }

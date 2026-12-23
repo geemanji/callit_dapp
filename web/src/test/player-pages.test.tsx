@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+﻿import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
@@ -31,6 +31,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 const responses: Record<string, unknown> = {
   assets: { assets: [] },
+  paystack: { deposits: [] },
+  verify: { credited: true },
   me: {
     email: "player@example.org",
     displayName: "Ada",
@@ -85,9 +87,52 @@ afterEach(() => {
   cleanup();
   sessionStorage.clear();
   responses["assets"] = { assets: [] };
+  responses["paystack"] = { deposits: [] };
   auth.signedIn = true;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+it("previews XLM without presenting the naira balance or initiating a transfer", async () => {
+  const fetcher = mount(Wallet.options.component);
+  fireEvent.click(await screen.findByRole("button", { name: "XLM" }));
+  expect(screen.getByText(/withdrawals are coming soon/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Deposit XLM" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Withdraw XLM" })).toBeDisabled();
+  expect(screen.queryByText("₦123.45")).toBeNull();
+  expect(fetcher.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "NGN" }));
+  expect(await screen.findByText("Available balance")).toBeInTheDocument();
+});
+it("verifies the chosen pending deposit by reference", async () => {
+  const reference = "callit-00000000-0000-4000-8000-000000000001";
+  responses["paystack"] = {
+    deposits: [{ reference, amount_kobo: 50000, created_at: "2026-12-23T12:00:00Z" }],
+  };
+  const fetcher = mount(Wallet.options.component);
+  const verify = await screen.findByRole("link", { name: "Refresh deposit " + reference });
+  expect(verify).toHaveAttribute("href", "/wallet?reference=" + reference);
+  expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
+  responses["paystack"] = { deposits: [] };
+  fireEvent.click(verify);
+  expect(await screen.findByText(/Deposit verified/)).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/public/paystack/verify",
+    expect.objectContaining({ method: "POST", body: JSON.stringify({ reference }) }),
+  );
+  expect(screen.queryByText(reference)).toBeNull();
+});
+it("masks both balances and remembers the choice across pages", async () => {
+  mount(Wallet.options.component);
+  await screen.findByText("Available balance");
+  fireEvent.click(screen.getByRole("button", { name: "Hide balance" }));
+  expect(screen.queryAllByText("₦123.45")).toHaveLength(0);
+  expect(screen.getAllByText("••••••")).toHaveLength(2);
+  cleanup();
+  mount(Home.options.component);
+  await screen.findByText("Live predictions");
+  expect(screen.queryAllByText("₦123.45")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Show balance" }));
+  expect(screen.getAllByText("₦123.45").length).toBeGreaterThan(0);
 });
 it("switches wallets without relabelling or retaining the NGN balance", async () => {
   responses["assets"] = {
@@ -103,21 +148,50 @@ it("switches wallets without relabelling or retaining the NGN balance", async ()
     ],
   };
   mount(Wallet.options.component);
-  await screen.findByText("My calls");
+  await screen.findByText("Available balance");
+  expect(screen.queryByText("My calls")).toBeNull();
   await screen.findByRole("option", { name: /COIN/ });
-  const select = screen.getByLabelText("Wallet asset");
-  fireEvent.change(select, { target: { value: "test:coin" } });
+  fireEvent.click(await screen.findByRole("button", { name: "COIN" }));
+  expect(screen.getByLabelText("Wallet asset")).toHaveValue("test:coin");
   expect((await screen.findAllByText("1.00000001 COIN")).length).toBeGreaterThan(0);
   expect(screen.queryByText("₦123.45")).toBeNull();
   expect(screen.queryByText("Withdraw")).toBeNull();
   fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
   expect((await screen.findAllByText("₦123.45")).length).toBeGreaterThan(0);
 });
+it("sends the preset deposit to Paystack in kobo", async () => {
+  const fetcher = mount(Wallet.options.component);
+  fireEvent.click(await screen.findByRole("button", { name: "Add funds" }));
+  fireEvent.click(screen.getByRole("button", { name: "₦5,000" }));
+  fetcher.mockResolvedValueOnce(Response.json({ error: "Checkout offline" }, { status: 503 }));
+  fireEvent.click(screen.getByRole("button", { name: /Continue to Paystack/ }));
+  expect(await screen.findByText("Checkout offline")).toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/public/paystack",
+    expect.objectContaining({ body: JSON.stringify({ amountCents: 500000 }) }),
+  );
+});
 it("redirects signed-out visitors before requesting player data", async () => {
   auth.signedIn = false;
   const fetcher = mount(Wallet.options.component);
   expect(auth.navigate).toHaveBeenCalledWith({ to: "/sign-in", replace: true });
   expect(fetcher).not.toHaveBeenCalled();
+});
+it("masks the password again when switching modes", () => {
+  auth.signedIn = false;
+  mount(Login.options.component);
+  const password = screen.getByLabelText("Password");
+  expect(password).toHaveAttribute("type", "password");
+  fireEvent.change(password, { target: { value: "sample" } });
+  fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password).toHaveAttribute("type", "text");
+  expect(password).toHaveValue("sample");
+  fireEvent.click(screen.getByText(/New here/));
+  const next = screen.getByLabelText("Password");
+  expect(next).toHaveAttribute("type", "password");
+  fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+  fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(next).toHaveAttribute("type", "password");
 });
 it("requires consent before registration and starts unchecked", () => {
   auth.signedIn = false;
@@ -132,6 +206,15 @@ it("requires consent before registration and starts unchecked", () => {
     "/terms",
   );
 });
+it("opens the side menu and closes on Escape", async () => {
+  mount(Wallet.options.component);
+  fireEvent.click(await screen.findByRole("button", { name: /Open menu, current page Wallet/ }));
+  const menu = await screen.findByRole("dialog", { name: "Main menu" });
+  expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute("href", "/leaderboard");
+  fireEvent.keyDown(menu, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+});
 it("renders the public support contact", () => {
   mount(Terms.options.component);
   expect(screen.getByRole("link", { name: /Contact support/ })).toHaveAttribute(
@@ -140,7 +223,7 @@ it("renders the public support contact", () => {
   );
 });
 it.each([
-  [Wallet, "My calls"],
+  [Wallet, "Recent transactions"],
   [Sessions, "Your sessions"],
   [Home, "Live predictions"],
   [Profile, "Lifetime stats"],

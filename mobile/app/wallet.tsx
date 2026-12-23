@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -43,7 +44,8 @@ export default function WalletScreen() {
     if (session) void load();
   }, [session, load]);
 
-  if (!loading && !session) {
+  if (loading) return <LoadingScreen />;
+  if (!session) {
     router.replace('/sign-in');
     return null;
   }

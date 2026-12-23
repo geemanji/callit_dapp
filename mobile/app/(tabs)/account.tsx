@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
@@ -18,7 +19,7 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
 
-  if (!session) return loading ? null : <Redirect href="/sign-in" />;
+  if (!session) return loading ? <LoadingScreen /> : <Redirect href="/sign-in" />;
 
   return (
     <ScrollView

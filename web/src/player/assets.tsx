@@ -7,15 +7,48 @@ import { request as api } from "./client";
 const Context = createContext<{
   asset: Asset;
   selector: ReactNode;
+  quickSelector: ReactNode;
+  previewXlm: boolean;
+  hidden: boolean;
+  toggleBalance: () => void;
   setLocked: (locked: boolean) => void;
 }>({
   asset: NGN,
   selector: null,
+  quickSelector: null,
+  previewXlm: false,
+  hidden: false,
+  toggleBalance: () => {},
   setLocked: () => {},
 });
 
-export function AssetProvider({ owner, children }: { owner: string; children: ReactNode }) {
+export function AssetProvider({
+  owner,
+  children,
+  allowPreview = false,
+}: {
+  owner: string;
+  children: ReactNode;
+  allowPreview?: boolean;
+}) {
+  const [preview, setPreview] = useState(false);
   const key = "callit.asset." + owner;
+  const visibilityKey = "callit.hideBalance." + owner;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return sessionStorage.getItem(visibilityKey) === "true";
+    } catch {
+      return false;
+    }
+  });
+  function toggleBalance() {
+    setHidden(!hidden);
+    try {
+      sessionStorage.setItem(visibilityKey, String(!hidden));
+    } catch {
+      // Keep the current page usable when browser storage is disabled.
+    }
+  }
   const [selected, setSelected] = useState(() => {
     try {
       return sessionStorage.getItem(key) || NGN.id;
@@ -31,6 +64,11 @@ export function AssetProvider({ owner, children }: { owner: string; children: Re
     retry: false,
   });
   function switchTo(id: string) {
+    if (id === "preview/xlm") {
+      setPreview(true);
+      return;
+    }
+    setPreview(false);
     setSelected(id);
     try {
       sessionStorage.setItem(key, id);
@@ -46,18 +84,28 @@ export function AssetProvider({ owner, children }: { owner: string; children: Re
         <button onClick={() => switchTo(NGN.id)}>Use NGN wallet</button>
       </article>
     );
+  const offerXlm =
+    allowPreview && !catalog.isPending && !catalog.data?.some((a) => a.symbol === "XLM");
+  const previewXlm = offerXlm && preview;
+  const current = previewXlm ? "preview/xlm" : selected;
+  const currencies = [
+    NGN,
+    ...(catalog.data ?? []),
+    ...(offerXlm ? [{ id: "preview/xlm", symbol: "XLM" }] : []),
+  ];
   const selector = (
     <label>
-      Wallet asset
+      <span className="asset-label">Wallet asset</span>
       <select
-        value={selected}
+        value={current}
         disabled={pending > 0 || locked}
         onChange={(e) => switchTo(e.target.value)}
       >
         <option value="NGN">NGN</option>
+        {offerXlm && <option value="preview/xlm">XLM</option>}
         {catalog.data?.map((a) => (
           <option value={a.id} key={a.id}>
-            {formatAsset(a.balance, a)} · {a.id}
+            {a.symbol} · {a.id}
           </option>
         ))}
       </select>
@@ -68,8 +116,29 @@ export function AssetProvider({ owner, children }: { owner: string; children: Re
       )}
     </label>
   );
+  const quickSelector = (
+    <div className="chips" role="group" aria-label="Quick currency selector">
+      {currencies.map((currency) => (
+        <button
+          key={currency.id}
+          type="button"
+          aria-pressed={currency.id === current}
+          disabled={pending > 0 || locked}
+          onClick={() => switchTo(currency.id)}
+        >
+          {currency.symbol}
+          {currencies.some(
+            (other) => other.id !== currency.id && other.symbol === currency.symbol,
+          ) && " · " + currency.id}
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <Context.Provider key={selected} value={{ asset, selector, setLocked }}>
+    <Context.Provider
+      key={current}
+      value={{ asset, selector, quickSelector, previewXlm, setLocked, hidden, toggleBalance }}
+    >
       {children}
     </Context.Provider>
   );
@@ -131,8 +200,20 @@ export function walletClient(asset: Asset) {
   return { asset, money, cents, request };
 }
 export function useWallet() {
-  const { asset, selector, setLocked } = useContext(Context);
-  return { ...walletClient(asset), selector, setLocked };
+  const { asset, selector, quickSelector, previewXlm, setLocked, hidden, toggleBalance } =
+    useContext(Context);
+  const client = walletClient(asset);
+  const balance = (value: string | number) => (hidden ? "••••••" : client.money(value));
+  return {
+    ...client,
+    selector,
+    quickSelector,
+    previewXlm,
+    setLocked,
+    balance,
+    hidden,
+    toggleBalance,
+  };
 }
 
 export function StakeInput() {

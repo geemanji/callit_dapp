@@ -1240,6 +1240,49 @@
       }
     },
     {
+      "name": "pendingPaystackDeposits",
+      "method": "GET",
+      "path": "/api/public/paystack",
+      "file": "src/routes/api/public/paystack.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deposits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "amount_kobo": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reference",
+                "amount_kobo",
+                "created_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "deposits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "previewSession",
       "method": "GET",
       "path": "/api/public/sessions/preview",
@@ -1409,6 +1452,40 @@
         },
         "required": [
           "balanceCents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startPaystackDeposit",
+      "method": "POST",
+      "path": "/api/public/paystack",
+      "file": "src/routes/api/public/paystack.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amountCents": {
+            "type": "integer",
+            "minimum": 50000,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "amountCents"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
         ],
         "additionalProperties": false
       }
@@ -1645,6 +1722,39 @@
       }
     },
     {
+      "name": "verifyPaystackDeposit",
+      "method": "POST",
+      "path": "/api/public/paystack/verify",
+      "file": "src/routes/api/public/paystack.verify.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^callit-[a-f0-9-]{36}$"
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "credited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "credited"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "withdrawFunds",
       "method": "POST",
       "path": "/api/public/wallet/withdraw",
@@ -1680,14 +1790,15 @@
     }
   ],
   "sources": {
-    "expo/lib/lovable-api-version.ts": "sha256:45f41ef04a59668f8499a3bf500c3581f6b16008e7932e137eafc23799a6655c",
-    "src/routes/api/public/assets.ts": "sha256:585f2fea64cb78057d5672b2f56c24cfdf545eb569b5fd148c7eeb08241b5e2f",
+    "src/routes/api/public/assets.ts": "sha256:f39a7b184b5c4c593ee7df0785262f1290ec510d09eab66bd441783a9bc52fb9",
     "src/routes/api/public/features.ts": "sha256:0bf8ce970a3b7269e2931ed57aa8c47a350e0fbf22f9783c0ac0872a202a9ee3",
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",
     "src/routes/api/public/markets.$id.stake.ts": "sha256:809d68c55d02d53d046155ceeef81e6d207b4b05cd3c8e35f194b421850b59d3",
     "src/routes/api/public/markets.ts": "sha256:f7687f4c160d9c65763f388af1fc7d458aca825137a68f3e99df5b1aff073a44",
     "src/routes/api/public/me.ts": "sha256:083af08025ad2a10895df1ea1cadeb20201f9ed1b68d8874b1965a551b6064b9",
+    "src/routes/api/public/paystack.ts": "sha256:7860bc4ebd45f33ad910e1d5d02c6ae5e85cb203f2d9afdd815d9406c87f41f4",
+    "src/routes/api/public/paystack.verify.ts": "sha256:ac1395c5a280b0846069af341259cd12d7b2795f6926f0dcd1d2b22054f2e265",
     "src/routes/api/public/rounds.$id.answer.ts": "sha256:9f1f9796dc34ce291cb7523c3c781256e3831ba430abbfa1a750351449094ec5",
     "src/routes/api/public/rounds.ts": "sha256:2493a4520d3cd36cb19c671c718f82f28b752c3fd27e7eeba074e1861ca2d0ba",
     "src/routes/api/public/sessions.$id.answer.ts": "sha256:ea413fec7617fd6b9ce799c107b94e9cccb5c0868c66e3a46a52ac253fe929c6",
@@ -1700,7 +1811,7 @@
     "src/routes/api/public/sessions.ts": "sha256:3d4f0bdf1960c8e9e3d1d2f7485ca4f466b9bb621e7a4dc4bb8789e89b044d3b",
     "src/routes/api/public/sportsbook.ts": "sha256:bc80ca6b992994af04d677c543eab73bd12ccfd82c11bf45cfae5e41c3f4f3a6",
     "src/routes/api/public/version.ts": "sha256:387308158d67378fb2504cbf7d8469e0f0f4784eb6cf4c61d436f735bd87f248",
-    "src/routes/api/public/wallet.deposit.ts": "sha256:8adcc80b28dc586c517de4aa5eb2580a96364e021fe9458df5f98227e42416a7",
+    "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
     "src/routes/api/public/wallet.ts": "sha256:ce9e63a0e2a1c822174c36fcac25e30d03fcaf7487299cbbeb5b21f1f1e1124b",
     "src/routes/api/public/wallet.withdraw.ts": "sha256:79781506931af2e246b901fdd58a9ab27b71bd8ce39bff615814dc5a3abfcb6d"
   }

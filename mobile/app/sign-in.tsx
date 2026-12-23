@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Image } from "expo-image";
 import { Link, Redirect } from "expo-router";
 import { useState } from "react";
@@ -38,7 +39,7 @@ function problem(error: unknown, mode: Mode): string {
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const { session } = useSession();
+  const { session, loading } = useSession();
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,6 +48,7 @@ export default function SignInScreen() {
   const disabled = busy || (mode === "create" && !accepted);
   const [notice, setNotice] = useState<{ text: string; good: boolean } | null>(null);
 
+  if (loading) return <LoadingScreen />;
   if (session) return <Redirect href="/" />;
 
   const submit = async () => {

@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect } from "expo-router";
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -145,7 +146,8 @@ export default function CallsScreen() {
     dispatch({ type: "playAgain" });
   }
 
-  if (!loading && !session) return <Redirect href="/sign-in" />;
+  if (loading) return <LoadingScreen />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   return (
     <View className="flex-1 bg-background">

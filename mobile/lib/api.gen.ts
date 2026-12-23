@@ -359,6 +359,17 @@ export function openSportsbook(): Promise<OpenSportsbookOutput> {
   return api.post<OpenSportsbookOutput>(`/api/public/sportsbook`);
 }
 
+export interface PendingPaystackDepositsOutput {
+  deposits: {
+    reference: string;
+    amount_kobo: number;
+    created_at: string;
+  }[];
+}
+export function pendingPaystackDeposits(): Promise<PendingPaystackDepositsOutput> {
+  return api.get<PendingPaystackDepositsOutput>(`/api/public/paystack`);
+}
+
 export interface PreviewSessionInput {
   code: string;
 }
@@ -403,6 +414,16 @@ export interface StakeOnMarketOutput {
 export function stakeOnMarket(input: StakeOnMarketInput): Promise<StakeOnMarketOutput> {
   const { id, ...rest } = input;
   return api.post<StakeOnMarketOutput>(`/api/public/markets/${encodeURIComponent(String(id))}/stake`, rest);
+}
+
+export interface StartPaystackDepositInput {
+  amountCents: number;
+}
+export interface StartPaystackDepositOutput {
+  url: string;
+}
+export function startPaystackDeposit(input: StartPaystackDepositInput): Promise<StartPaystackDepositOutput> {
+  return api.post<StartPaystackDepositOutput>(`/api/public/paystack`, input);
 }
 
 export interface StartRoundInput {
@@ -474,6 +495,16 @@ export interface UpdateProfileOutput {
 /** Changes the player's display name or favourite topics. */
 export function updateProfile(input: UpdateProfileInput = {}): Promise<UpdateProfileOutput> {
   return api.patch<UpdateProfileOutput>(`/api/public/me`, input);
+}
+
+export interface VerifyPaystackDepositInput {
+  reference: string;
+}
+export interface VerifyPaystackDepositOutput {
+  credited: boolean;
+}
+export function verifyPaystackDeposit(input: VerifyPaystackDepositInput): Promise<VerifyPaystackDepositOutput> {
+  return api.post<VerifyPaystackDepositOutput>(`/api/public/paystack/verify`, input);
 }
 
 export interface WithdrawFundsInput {

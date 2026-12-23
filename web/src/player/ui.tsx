@@ -1,3 +1,5 @@
+import { Eye, EyeOff } from "lucide-react";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,15 +9,8 @@ import { AssetProvider, useWallet } from "./assets";
 export { StakeInput as Stake } from "./assets";
 import type { Me } from "@/lib/api-schemas/game";
 import "./player.css";
+import { LoadingPage, LogoLoader } from "./LoadingPage";
 
-const pages = [
-  ["/", "Home"],
-  ["/calls", "Calls"],
-  ["/multiplayer", "Multiplayer"],
-  ["/wallet", "Wallet"],
-  ["/leaderboard", "Leaderboard"],
-  ["/account", "Account"],
-] as const;
 export function useRead<T>(path: string, interval = false as number | false) {
   const { asset, request } = useWallet();
   return useQuery({
@@ -44,7 +39,7 @@ export function Status({
         {state.refetch && <button onClick={() => state.refetch?.()}>Retry</button>}
       </p>
     );
-  return state.isPending ? <p role="status">Please wait…</p> : null;
+  return state.isPending ? <LogoLoader /> : null;
 }
 export function Topic() {
   return (
@@ -76,50 +71,47 @@ export function Player({ title, children }: { title: string; children: ReactNode
     });
     return () => data.subscription.unsubscribe();
   }, [navigate, client, id]);
+  if (!id) return <LoadingPage />;
   return (
     <div className="player">
       <div className="wrap">
-        {id ? (
-          <AssetProvider key={id} owner={id}>
-            <Dashboard title={title}>{children}</Dashboard>
-          </AssetProvider>
-        ) : (
-          <p>Checking your session…</p>
-        )}
+        <AssetProvider key={id} owner={id} allowPreview={title === "Wallet"}>
+          <Dashboard title={title}>{children}</Dashboard>
+        </AssetProvider>
       </div>
     </div>
   );
 }
 function Dashboard({ title, children }: { title: string; children: ReactNode }) {
-  const { money, selector } = useWallet();
+  const { balance, selector, hidden, toggleBalance, previewXlm } = useWallet();
+  const VisibilityIcon = hidden ? EyeOff : Eye;
   const me = useRead<typeof Me._output>("me");
   return (
     <>
-      <header>
-        <Link to="/" className="brand">
-          callit
-        </Link>
+      <SiteHeader title={title}>
         {selector}
-        <Link to="/wallet" className="balance">
-          {me.data ? money(me.data.balanceCents) : "Wallet"}
-        </Link>
-      </header>
-      <nav>
-        {pages.map(([to, label]) => (
-          <Link key={to} to={to} activeOptions={{ exact: true }}>
-            {label}
-          </Link>
-        ))}
-      </nav>
+        {!previewXlm && (
+          <div className="balance">
+            <Link to="/wallet" aria-label={hidden ? "Wallet, balance hidden" : undefined}>
+              {me.data ? balance(me.data.balanceCents) : "Wallet"}
+            </Link>
+            <button
+              type="button"
+              className="balance-toggle"
+              onClick={toggleBalance}
+              aria-label={hidden ? "Show balance" : "Hide balance"}
+            >
+              <VisibilityIcon size={18} aria-hidden />
+            </button>
+          </div>
+        )}
+      </SiteHeader>
       <main>
         <h1>{title}</h1>
         <Status state={me} />
         {me.data && children}
       </main>
-      <footer>
-        <Link to="/terms">Terms and Conditions</Link>
-        {me.data?.isStaff && <Link to="/admin">Staff tools</Link>}
-      </footer>
+      <SiteFooter staff={me.data?.isStaff ?? false} />
     </>
   );
 }

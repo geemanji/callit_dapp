@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -15,7 +16,7 @@ export default function LeaderboardScreen() {
   const { session, loading } = useSession();
   const [period, setPeriod] = useState<GetLeaderboardInput["period"]>("week");
   const insets = useSafeAreaInsets();
-  if (!session) return loading ? null : <Redirect href="/sign-in" />;
+  if (!session) return loading ? <LoadingScreen /> : <Redirect href="/sign-in" />;
   return (
     <ScrollView
       className="flex-1 bg-background"

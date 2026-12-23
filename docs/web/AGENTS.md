@@ -42,4 +42,5 @@ use the editor.
 ## Development workflow
 
 - **Branch per change.** Every feature or bugfix gets its own branch cut from `main`. Name branches `feat/<slug>` for features and `fix/<slug>` for bugfixes (e.g. `feat/quiz-calls`, `fix/sportsbook-frame`). Open a PR; do not commit directly to `main`.
-- **Roadmap stays current.** After completing any roadmap item, mark it `[x]` in `roadmap.md` and commit that change on the same branch. Add new items when scope grows.
+- **Documentation location.** Keep Markdown and decision records under the repository's `docs/` directory.
+- **Roadmap stays current.** After completing any roadmap item, mark it `[x]` in `docs/roadmap.md` and commit that change on the same branch. Add new items when scope grows.
