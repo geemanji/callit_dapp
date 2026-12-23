@@ -22,6 +22,7 @@ interface TabConfig {
 const TABS: TabConfig[] = [
   { name: "index", label: "Home", sfSymbol: "house", emoji: "🏠" },
   { name: "calls", label: "Calls", sfSymbol: "phone", emoji: "📞" },
+  { name: "wallet", label: "Wallet", sfSymbol: "creditcard", emoji: "💳" },
   { name: "multiplayer", label: "Multiplayer", sfSymbol: "person.2", emoji: "🎮" },
   { name: "leaderboard", label: "Leaderboard", sfSymbol: "trophy", emoji: "🏆" },
   { name: "account", label: "Account", sfSymbol: "person.circle", emoji: "👤" },
