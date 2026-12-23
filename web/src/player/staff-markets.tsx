@@ -14,9 +14,11 @@ function Management() {
   const data = useRead<{ markets: (typeof Market._output)[]; isStaff: boolean }>("markets");
   const action = useAction();
   return (
-    <section className="player mt-10" style={{ padding: "0", minHeight: 0 }}>
+    <section className="player" style={{ padding: "0", minHeight: 0, background: "transparent" }}>
       <div className="stack">
-        <h2>Manage markets</h2>
+        <h1 className="accent" style={{ fontSize: 24 }}>
+          Manage markets
+        </h1>
         {selector}
         <Status state={data} />
         <Status state={action} />

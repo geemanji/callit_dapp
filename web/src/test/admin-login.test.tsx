@@ -18,7 +18,9 @@ const client = vi.hoisted(() => ({
   order: vi.fn().mockResolvedValue({ data: [] }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: client }));
-vi.mock("@/player/staff-markets", () => ({ StaffMarkets: () => null }));
+vi.mock("@/player/staff-markets", () => ({
+  StaffMarkets: () => <input aria-label="Market question" />,
+}));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -108,6 +110,28 @@ it("does not register if sign-in is rate limited", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Try later");
   expect(post).not.toHaveBeenCalled();
+});
+
+it("switches staff sections without losing the market draft and signs out locally", async () => {
+  mount(true, true);
+  const nav = await screen.findByRole("navigation", { name: "Admin navigation" });
+  expect(nav).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Player home" })).toHaveAttribute("href", "/");
+  const flags = screen.getByRole("tab", { name: "Flags" });
+  const markets = screen.getByRole("tab", { name: "Markets" });
+  expect(flags).toHaveAttribute("aria-selected", "true");
+  fireEvent.mouseDown(markets, { button: 0 });
+  expect(markets).toHaveAttribute("aria-selected", "true");
+  fireEvent.change(screen.getByRole("textbox", { name: "Market question" }), {
+    target: { value: "My draft" },
+  });
+  fireEvent.mouseDown(flags, { button: 0 });
+  expect(screen.queryByRole("textbox", { name: "Market question" })).toBeNull();
+  fireEvent.mouseDown(markets, { button: 0 });
+  expect(screen.getByRole("textbox", { name: "Market question" })).toHaveValue("My draft");
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  expect(await screen.findByText("Staff sign in")).toBeInTheDocument();
+  expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
 });
 
 it("keeps staff signed in", async () => {
