@@ -20,7 +20,7 @@ function SignIn() {
   return (
     <div className="player">
       <main className="auth">
-        <span className="brand">callit</span>
+        <img src="/logo.png" alt="Callit" width={96} height={96} />
         <article>
           <h1>{create ? "Create account" : "Sign in"}</h1>
           <form
