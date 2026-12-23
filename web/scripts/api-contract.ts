@@ -74,10 +74,10 @@ export type LoadedHashes = Iterable<readonly [string, string]>;
 
 export class ContractError extends Error {}
 
-// The two folders Lovable reads a phone app from, taken the way install.sh takes them: the first whose
+// Prefer the sibling mobile app, then check Lovable's default folders for a
 // package.json declares expo.
 export function phoneAppDir(root: string): string | null {
-  for (const dir of ["expo", "mobile"]) {
+  for (const dir of ["../mobile", "expo", "mobile"]) {
     const manifest = path.join(root, dir, "package.json");
     if (!existsSync(manifest)) continue;
     try {
@@ -666,7 +666,7 @@ export async function generateApiContract(
 ): Promise<GenerateResult> {
   const phoneApp = phoneAppDir(root);
   if (!phoneApp)
-    throw new ContractError("no phone app: neither expo/package.json nor mobile/package.json declares expo");
+    throw new ContractError("no phone app: expected a package.json declaring expo in ../mobile, expo or mobile");
   const contract = await buildContract(root, load, options.sources, options.loaded);
   if (options.settled && !options.settled(Object.keys(contract.sources))) throw new SourcesChangedError();
   const files: Record<string, string> = {

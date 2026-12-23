@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { API_VERSION } from "../../expo/lib/lovable-api-version";
+import { API_VERSION } from "../../../mobile/lib/lovable-api-version";
 export { TOPICS, topicName } from "@/lib/api-schemas/game";
 
 export async function request<T>(

@@ -12,7 +12,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { apiContractPlugin } from "./scripts/api-contract";
 
 export default defineConfig({
-  vite: { plugins: [apiContractPlugin()] },
+  vite: { plugins: [apiContractPlugin()], server: { fs: { allow: [".", "../mobile/lib"] } } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

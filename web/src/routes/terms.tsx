@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { TERMS_VERSION, sections, supportEmail } from "../../expo/lib/terms";
+import { TERMS_VERSION, sections, supportEmail } from "../../../mobile/lib/terms";
 import "@/player/player.css";
 export const Route = createFileRoute("/terms")({ component: Terms });
 function Terms() {

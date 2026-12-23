@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
-import { NGN, decimal, formatAsset, parseUnits, type Asset } from "../../expo/lib/assets";
+import { NGN, decimal, formatAsset, parseUnits, type Asset } from "../../../mobile/lib/assets";
 import { assetCatalog, assetReply } from "@/lib/api-schemas/assets";
 import { request as api } from "./client";
 
