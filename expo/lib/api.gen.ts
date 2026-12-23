@@ -66,6 +66,24 @@ export function answerSessionQuestion(input: AnswerSessionQuestionInput): Promis
   return api.post<AnswerSessionQuestionOutput>(`/api/public/sessions/${encodeURIComponent(String(id))}/answer`, rest);
 }
 
+export interface AssetOperationInput {
+  assetId: string;
+  method: "GET" | "POST";
+  path: string;
+  params: {
+    [k: string]: unknown | undefined;
+  };
+}
+export interface AssetOperationOutput {
+  assetId: string;
+  data: {
+    [k: string]: unknown | undefined;
+  };
+}
+export function assetOperation(input: AssetOperationInput): Promise<AssetOperationOutput> {
+  return api.post<AssetOperationOutput>(`/api/public/assets`, input);
+}
+
 export interface CreateMarketInput {
   topic:
     | "football"
@@ -251,6 +269,20 @@ export interface LeaveSessionOutput {
 export function leaveSession(input: LeaveSessionInput): Promise<LeaveSessionOutput> {
   const { id, ...rest } = input;
   return api.post<LeaveSessionOutput>(`/api/public/sessions/${encodeURIComponent(String(id))}/leave`, rest);
+}
+
+export interface ListAssetWalletsOutput {
+  assets: {
+    id: string;
+    symbol: string;
+    decimals: number;
+    minStake: string;
+    maxStake: string;
+    balance: string;
+  }[];
+}
+export function listAssetWallets(): Promise<ListAssetWalletsOutput> {
+  return api.get<ListAssetWalletsOutput>(`/api/public/assets`);
 }
 
 export interface ListMarketsOutput {

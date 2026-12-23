@@ -1,0 +1,15 @@
+# Asset wallets
+
+The current NGN wallet continues to use integer kobo. Other wallets appear only when the authenticated catalog returns them. Changing wallets changes the ledger being queried. It never converts an amount. Asset IDs must uniquely identify a currency and, where applicable, the network and token contract. Symbols are for display only.
+
+## Lovable database work required
+
+Use the connected project's database editor to implement these authenticated RPCs and regenerate the Supabase types. The application must not enable additional assets before the following invariants are tested.
+
+- `list_asset_wallets()` returns `{ "assets": [{ "id": "network:asset", "symbol": "COIN", "decimals": 8, "balance": "250000000", "minStake": "1000", "maxStake": "10000000" }] }`. This is an example, not an enabled asset. Exclude NGN. Derive the player from the authenticated session.
+- `asset_operation(p_asset_id, p_method, p_path, p_params)` returns `{ "assetId": "network:asset", "data": {...} }`. Implement an explicit allowlist of operations matching the existing player API. Never execute a caller-supplied SQL identifier or arbitrary URL. Validate every argument, ownership, eligibility, role, expiry and amount in the database even for direct RPC calls. Reject missing or disabled assets.
+- Mirror the existing GET responses for me, wallet, rounds, leaderboard, markets, sessions, sessions/preview and sessions/{id}. Use the decoded query input as params. Return the full profile with asset-specific stats. Limit lists and rankings to the requested asset.
+- Mirror POST rounds, rounds/{id}/answer, markets, markets/{id}/stake, markets/{id}/settle, sessions, sessions/join and sessions/{id}/{start,invites,answer,leave}. Enforce staff permissions for creation and settlement of markets. Keep profile edits on the existing shared profile endpoint.
+- Replace every monetary field suffix `Cents` with `Units` and use base-10 integer strings for values, including stakeUnits, balanceUnits, payoutUnits, amountUnits, wonUnits, poolUnits, potUnits, myStakeUnits and myPayoutUnits. Use exact integer storage with sufficient precision. Validate limits and reject overflow. Do not sum or compare different currencies.
+- Use separate wallets per user and asset, an immutable ledger, and asset-specific constraints on every round, session, market and related entry. Isolate legacy NGN operations from all new records, including by ID. Never copy existing balances into another asset. Reject mixing assets on join, bet, answer or settle. Use transactional debits, row locks and unique payout/refund references to prevent concurrent overspend or duplicate settlement. Settlement must derive the asset from the original stake.
+- Test wrong-asset joins, simultaneous debits, unauthorised actions, timeout settlement, repeat settlement and refunds. Reconcile ledger totals against balances separately for each asset. Keep external deposits and withdrawals disabled until a provider and network confirmation policy are configured.

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { Round } from "@/lib/api-schemas/game";
-import { request, cents, money } from "@/player/client";
+import { useWallet } from "@/player/assets";
 import { Player, Status, Stake, Topic, useAction } from "@/player/ui";
 import { Markets } from "@/player/markets";
 export const Route = createFileRoute("/calls")({
@@ -14,11 +14,16 @@ export const Route = createFileRoute("/calls")({
 });
 type Result = { status: string; correctIndex: number; payoutCents: number; balanceCents: number };
 function Quiz() {
+  const { money, request, cents, setLocked } = useWallet();
   const [round, setRound] = useState<typeof Round._output>(),
     [end, setEnd] = useState(0),
     [left, setLeft] = useState(0),
     [result, setResult] = useState<Result>();
   const action = useAction();
+  useEffect(() => {
+    setLocked(Boolean(round && !result));
+    return () => setLocked(false);
+  }, [round, result, setLocked]);
   const answer = (pickedIndex: number | null) => {
     if (round && !result && !action.isPending)
       action.mutate(async () => {

@@ -30,6 +30,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 const responses: Record<string, unknown> = {
+  assets: { assets: [] },
   me: {
     email: "player@example.org",
     displayName: "Ada",
@@ -53,6 +54,14 @@ function mount(component: unknown) {
   const fetcher = vi.fn(async (url: string, init: RequestInit) => {
     const path = url.split("?")[0]!.split("/").pop()!;
     let result = responses[path];
+    if (path === "assets" && init.method === "POST") {
+      const { assetId, path: operation } = JSON.parse(String(init.body));
+      return Response.json({
+        assetId,
+        data:
+          operation === "rounds" ? { rounds: [] } : { balanceUnits: "100000001", transactions: [] },
+      });
+    }
     if (path === "rounds" && init.method === "POST")
       result = {
         id: "quiz",
@@ -74,9 +83,35 @@ function mount(component: unknown) {
 }
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
+  responses["assets"] = { assets: [] };
   auth.signedIn = true;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+it("switches wallets without relabelling or retaining the NGN balance", async () => {
+  responses["assets"] = {
+    assets: [
+      {
+        id: "test:coin",
+        symbol: "COIN",
+        decimals: 8,
+        balance: "100000001",
+        minStake: "1",
+        maxStake: "900000000",
+      },
+    ],
+  };
+  mount(Wallet.options.component);
+  await screen.findByText("My calls");
+  await screen.findByRole("option", { name: /COIN/ });
+  const select = screen.getByLabelText("Wallet asset");
+  fireEvent.change(select, { target: { value: "test:coin" } });
+  expect((await screen.findAllByText("1.00000001 COIN")).length).toBeGreaterThan(0);
+  expect(screen.queryByText("₦123.45")).toBeNull();
+  expect(screen.queryByText("Withdraw")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
+  expect((await screen.findAllByText("₦123.45")).length).toBeGreaterThan(0);
 });
 it("redirects signed-out visitors before requesting player data", async () => {
   auth.signedIn = false;

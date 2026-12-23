@@ -38,4 +38,8 @@
 
 ## Later Builds
 
+- [x] Asset selection, precision-safe amounts and separate TanStack queries for supported wallets
+- [ ] Provision asset wallets, isolated game ledgers and transactional stake and payout operations in Lovable (see ASSET_WALLETS.md)
+- [ ] Connect the Expo player screens to the new asset catalog and game operations
+
 - [ ] Crypto funding and withdrawals (when the user asks)

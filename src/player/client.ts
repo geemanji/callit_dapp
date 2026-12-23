@@ -1,7 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
 import { API_VERSION } from "../../expo/lib/lovable-api-version";
-const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
-export const money = (kobo: number) => naira.format(kobo / 100);
 export { TOPICS, topicName } from "@/lib/api-schemas/game";
 
 export async function request<T>(
@@ -29,7 +27,4 @@ export async function request<T>(
 }
 export function withInput(path: string, params: object) {
   return path + "?input=" + encodeURIComponent(JSON.stringify(params));
-}
-export function cents(form: FormData) {
-  return Math.round(Number(form.get("amount")) * 100);
 }

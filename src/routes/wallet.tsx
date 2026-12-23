@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { money, request, cents } from "@/player/client";
+import { useWallet } from "@/player/assets";
 import { Player, Status, useRead, useAction } from "@/player/ui";
 import { useState } from "react";
 import { Transactions } from "@/player/transactions";
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/wallet")({
   ),
 });
 function Overview() {
+  const { money } = useWallet();
   const calls = useRead<{
     rounds: {
       id: string;
@@ -50,8 +51,11 @@ function Overview() {
 }
 
 function WalletActions() {
+  const { money, request, cents, asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
   const action = useAction();
+  if (asset.id !== "NGN")
+    return <p>Deposits and withdrawals for {asset.symbol} are unavailable.</p>;
   return (
     <>
       <div className="chips">

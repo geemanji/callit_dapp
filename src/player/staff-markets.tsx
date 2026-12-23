@@ -1,14 +1,23 @@
 import type { Market } from "@/lib/api-schemas/game";
 import { Topic, Status, useAction, useRead } from "./ui";
-import { request, money } from "./client";
+import { AssetProvider, useWallet } from "./assets";
 
 export function StaffMarkets() {
+  return (
+    <AssetProvider owner="staff">
+      <Management />
+    </AssetProvider>
+  );
+}
+function Management() {
+  const { money, request, selector } = useWallet();
   const data = useRead<{ markets: (typeof Market._output)[]; isStaff: boolean }>("markets");
   const action = useAction();
   return (
     <section className="player mt-10" style={{ padding: "0", minHeight: 0 }}>
       <div className="stack">
         <h2>Manage markets</h2>
+        {selector}
         <Status state={data} />
         <Status state={action} />
         {data.data?.isStaff && (

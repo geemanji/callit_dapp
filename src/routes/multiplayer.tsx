@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Player, Status, Stake, Topic, useRead, useAction } from "@/player/ui";
-import { request, cents, money, withInput } from "@/player/client";
+import { withInput } from "@/player/client";
+import { useWallet } from "@/player/assets";
 import type { SessionState } from "@/lib/api-schemas/game";
 export const Route = createFileRoute("/multiplayer")({
   component: () => (
@@ -22,6 +23,7 @@ type Preview = {
   status: string;
 };
 function Sessions() {
+  const { money, request, cents } = useWallet();
   const [id, open] = useState(""),
     [preview, show] = useState<Preview>();
   const list = useRead<{
@@ -167,6 +169,11 @@ function Sessions() {
   );
 }
 function Room({ id, close }: { id: string; close: () => void }) {
+  const { money, request, setLocked } = useWallet();
+  useEffect(() => {
+    setLocked(true);
+    return () => setLocked(false);
+  }, [setLocked]);
   const path = "sessions/" + encodeURIComponent(id);
   const room = useRead<typeof SessionState._output>(path, 2000),
     action = useAction();
