@@ -1558,7 +1558,7 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:45f41ef04a59668f8499a3bf500c3581f6b16008e7932e137eafc23799a6655c",
-    "src/routes/api/public/features.ts": "sha256:5a135ec2f2c3d3aaee7a0befd5b815e19754c67a4d90e3252bc83c76821bce14",
+    "src/routes/api/public/features.ts": "sha256:0bf8ce970a3b7269e2931ed57aa8c47a350e0fbf22f9783c0ac0872a202a9ee3",
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",
     "src/routes/api/public/markets.$id.stake.ts": "sha256:809d68c55d02d53d046155ceeef81e6d207b4b05cd3c8e35f194b421850b59d3",
