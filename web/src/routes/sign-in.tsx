@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { TERMS_VERSION } from "../../expo/lib/terms";
+import { TERMS_VERSION } from "../../../mobile/lib/terms";
 import "@/player/player.css";
 export const Route = createFileRoute("/sign-in")({ component: SignIn });
 function SignIn() {
