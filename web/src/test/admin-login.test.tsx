@@ -10,6 +10,7 @@ const client = vi.hoisted(() => ({
     getSession: vi.fn(),
     signOut: vi.fn(),
     signInWithPassword: vi.fn(),
+    resend: vi.fn(),
   },
   rpc: vi.fn(),
   from: vi.fn().mockReturnThis(),
@@ -20,6 +21,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: client }));
 vi.mock("@/player/staff-markets", () => ({ StaffMarkets: () => null }));
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -64,6 +66,50 @@ it("clears player credentials entered on the staff form", async () => {
   expect(screen.getByPlaceholderText("Email")).toHaveValue("");
   expect(client.auth.signOut).toHaveBeenCalledTimes(1);
 });
+it("uses the entered credentials for a new staff account and requests email confirmation", async () => {
+  mount(false);
+  client.auth.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
+  client.auth.resend.mockResolvedValueOnce({ error: null });
+  const post = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
+  vi.stubGlobal("fetch", post);
+  fireEvent.change(await screen.findByPlaceholderText("Email"), {
+    target: { value: "Staff@Example.org" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: " pass word " } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect(await screen.findByText(/Check your email/)).toBeInTheDocument();
+  expect(post).toHaveBeenCalledWith(
+    "/api/staff-signup",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ email: "staff@example.org", password: " pass word " }),
+    }),
+  );
+  expect(client.auth.resend).toHaveBeenCalledWith({
+    type: "signup",
+    email: "staff@example.org",
+    options: { emailRedirectTo: window.location.origin + "/admin" },
+  });
+  expect(screen.getByPlaceholderText("Password")).toHaveValue("");
+  expect(client.rpc).not.toHaveBeenCalled();
+});
+
+it("does not register if sign-in is rate limited", async () => {
+  mount(false);
+  client.auth.signInWithPassword.mockResolvedValueOnce({
+    error: { code: "over_request_rate_limit", message: "Try later" },
+  });
+  const post = vi.fn();
+  vi.stubGlobal("fetch", post);
+  fireEvent.change(await screen.findByPlaceholderText("Email"), {
+    target: { value: "staff@example.org" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: "password" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Try later");
+  expect(post).not.toHaveBeenCalled();
+});
+
 it("keeps staff signed in", async () => {
   mount(true, true);
   expect(await screen.findByText("Feature flags")).toBeInTheDocument();

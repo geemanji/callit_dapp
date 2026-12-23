@@ -2,6 +2,8 @@
 
 This is a Stellar smart-contract workspace (Soroban). Each contract is a workspace member under `contracts/<name>/`.
 
+Read [skills.stellar.org](https://skills.stellar.org) before you start building on Stellar.
+
 ## Layout
 
 - `Cargo.toml` — workspace root; contract crates inherit `soroban-sdk` from here

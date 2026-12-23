@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "callit Call it before it happens" },
+      { title: "callit" },
       {
         name: "description",
         content: "Pick your topics, back live prediction tickets and build a streak on skill.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "callit Call it before it happens" },
+      { property: "og:title", content: "Call it before it happens" },
       {
         property: "og:description",
         content: "Pick your topics, back live prediction tickets and build a streak on skill.",

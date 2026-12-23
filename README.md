@@ -44,6 +44,8 @@ bun run dev
 
 Open `/sign-in` for a player account. The staff page at `/admin` requires a staff role and signs out non-staff accounts locally.
 
+For first-time staff registration, configure `SUPABASE_SERVICE_ROLE_KEY` on the server, enable email confirmation and allow the app's `/admin` URL in Supabase Auth redirects. Add the lowercase email to `public.staff_emails`. On the staff sign-in page, enter that email and a new password. Confirm the email to activate access. Signing in with an incorrect password never resets an existing account.
+
 ### Mobile
 
 Create `mobile/.env.local` with `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EXPO_PUBLIC_LOVABLE_API_URL`. Use the same Supabase project as the web app. Set the API URL to the web server origin reachable from the device.

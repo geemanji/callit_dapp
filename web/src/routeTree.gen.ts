@@ -21,6 +21,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ApiPaystackWebhookRouteImport } from './routes/api/paystack-webhook'
+import { Route as ApiStaffSignupRouteImport } from './routes/api/staff-signup'
 import { Route as ApiPublicAssetsRouteImport } from './routes/api/public/assets'
 import { Route as ApiPublicFeaturesRouteImport } from './routes/api/public/features'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
@@ -104,6 +105,11 @@ const WalletRoute = WalletRouteImport.update({
 const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
   id: '/api/paystack-webhook',
   path: '/api/paystack-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStaffSignupRoute = ApiStaffSignupRouteImport.update({
+  id: '/api/staff-signup',
+  path: '/api/staff-signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAssetsRoute = ApiPublicAssetsRouteImport.update({
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
+  '/api/staff-signup': typeof ApiStaffSignupRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
+  '/api/staff-signup': typeof ApiStaffSignupRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
   '/api/paystack-webhook': typeof ApiPaystackWebhookRoute
+  '/api/staff-signup': typeof ApiStaffSignupRoute
   '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/api/paystack-webhook'
+    | '/api/staff-signup'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/api/paystack-webhook'
+    | '/api/staff-signup'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/wallet'
     | '/api/paystack-webhook'
+    | '/api/staff-signup'
     | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
@@ -478,6 +490,7 @@ export interface RootRouteChildren {
   TransactionsRoute: typeof TransactionsRoute
   WalletRoute: typeof WalletRoute
   ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
+  ApiStaffSignupRoute: typeof ApiStaffSignupRoute
   ApiPublicAssetsRoute: typeof ApiPublicAssetsRoute
   ApiPublicFeaturesRoute: typeof ApiPublicFeaturesRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
@@ -575,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/api/paystack-webhook'
       fullPath: '/api/paystack-webhook'
       preLoaderRoute: typeof ApiPaystackWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/staff-signup': {
+      id: '/api/staff-signup'
+      path: '/api/staff-signup'
+      fullPath: '/api/staff-signup'
+      preLoaderRoute: typeof ApiStaffSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/assets': {
@@ -843,6 +863,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransactionsRoute: TransactionsRoute,
   WalletRoute: WalletRoute,
   ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
+  ApiStaffSignupRoute: ApiStaffSignupRoute,
   ApiPublicAssetsRoute: ApiPublicAssetsRoute,
   ApiPublicFeaturesRoute: ApiPublicFeaturesRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,

@@ -1,5 +1,9 @@
 # Repository Guidelines
 
+## Stellar development
+
+Read [skills.stellar.org](https://skills.stellar.org) before you start building on Stellar.
+
 ## Project Structure
 
 - `web/` contains the Vite app. Put routes in `src/routes/`, reusable UI in `src/components/`, hooks in `src/hooks/`, and static assets in `public/`. Supabase files live in `web/supabase/`.

@@ -20,6 +20,7 @@ function AdminPage() {
   const [password, setPassword] = useState("");
 
   const [signInError, setSignInError] = useState<string | null>(null);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [user, setUser] = useState<string | null>();
   const [signingIn, setSigningIn] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
@@ -42,9 +43,38 @@ function AdminPage() {
     if (signingIn) return;
     setSigningIn(true);
     setSignInError(null);
+    setConfirmationSent(false);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setSignInError(error.message);
+      const credentials = { email: email.trim().toLowerCase(), password };
+      const { error } = await supabase.auth.signInWithPassword(credentials);
+      if (!error) return;
+      if (error.code === "invalid_credentials") {
+        const response = await fetch("/api/staff-signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(credentials),
+          redirect: "error",
+        });
+        if (response.status !== 201) {
+          if (response.status === 422)
+            setSignInError("Choose a stronger password for your staff account.");
+          else if (response.status === 409 || response.status === 400)
+            setSignInError("Invalid email or password.");
+          else setSignInError("Could not check staff registration. Please try again.");
+          return;
+        }
+      } else if (error.code !== "email_not_confirmed") {
+        setSignInError(error.message);
+        return;
+      }
+      setPassword("");
+      const confirmation = await supabase.auth.resend({
+        type: "signup",
+        email: credentials.email,
+        options: { emailRedirectTo: window.location.origin + "/admin" },
+      });
+      if (confirmation.error) setSignInError(confirmation.error.message);
+      else setConfirmationSent(true);
     } catch {
       setSignInError("Could not sign in. Please try again.");
     } finally {
@@ -133,6 +163,7 @@ function AdminPage() {
               placeholder="Email"
               aria-label="Email"
               autoComplete="email"
+              disabled={signingIn}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={authField}
@@ -141,15 +172,25 @@ function AdminPage() {
             <PasswordInput
               aria-label="Password"
               autoComplete="current-password"
+              disabled={signingIn}
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={authField}
               required
             />
-            {signInError && <p className="text-red-400 text-sm">{signInError}</p>}
+            {confirmationSent && (
+              <p role="status" className="text-sm text-slate-200">
+                Check your email to confirm your account, then return here to sign in.
+              </p>
+            )}
+            {signInError && (
+              <p role="alert" className="text-red-400 text-sm">
+                {signInError}
+              </p>
+            )}
             <button type="submit" disabled={signingIn} className={authSubmit}>
-              Sign in
+              {signingIn ? "Signing in…" : "Sign in"}
             </button>
           </form>
         </AuthCard>
