@@ -37,6 +37,9 @@ export default function AccountScreen() {
       </View>
 
       <Profile key={session.user.id} />
+      <Button variant="ghost" className="mt-group" onPress={() => router.push("/terms")}>
+        Terms and Conditions
+      </Button>
       <Button
         variant="tinted"
         className="mt-group"

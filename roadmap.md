@@ -9,6 +9,7 @@
 - [x] Bottom tab navigation (Home/Calls/Wallet/Leaderboard/Account)
 - [x] Logo and favicon unified across web and mobile
 - [x] Password visibility toggle on all auth inputs (mobile + web admin)
+- [x] Require an 18+ declaration and acceptance of versioned terms at registration, with terms available from Account
 - [x] GitHub Actions workflow: gen-api contract check on PR to main
 - [x] Sharper logo (waits on a logo file of 1024px or larger; the app now uses the uploaded 32px favicon, enlarged)
 - [x] "Get the app" install banner on web (once per session, links to APK and App Store)

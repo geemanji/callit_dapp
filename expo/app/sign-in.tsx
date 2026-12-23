@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Redirect } from "expo-router";
+import { Link, Redirect } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -14,7 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Input, PasswordInput } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
-import { signIn, signUp, useSession } from "@/lib/supabase-auth";
+import { signIn, useSession } from "@/lib/supabase-auth";
+import { registerWithTerms } from "@/lib/registration";
 import { useThemeColors } from "@/lib/theme";
 
 type Mode = "signIn" | "create";
@@ -42,11 +43,14 @@ export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const disabled = busy || (mode === "create" && !accepted);
   const [notice, setNotice] = useState<{ text: string; good: boolean } | null>(null);
 
   if (session) return <Redirect href="/" />;
 
   const submit = async () => {
+    if (disabled) return;
     const address = email.trim();
     if (!address || !password) {
       setNotice({ text: "Enter your email and password.", good: false });
@@ -57,7 +61,8 @@ export default function SignInScreen() {
     try {
       if (mode === "signIn") await signIn(address, password);
       else {
-        await signUp(address, password);
+        await registerWithTerms(address, password, accepted);
+        setAccepted(false);
         setNotice({
           text: "Almost there: open the link we emailed you, then sign in.",
           good: true,
@@ -136,6 +141,32 @@ export default function SignInScreen() {
             placeholderTextColor={colors.mutedForeground}
             className="min-h-[52px]"
           />
+          {mode === "create" && (
+            <View>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: accepted, disabled: busy }}
+                accessibilityLabel="I am at least 18 years old and agree to the Terms and Conditions"
+                disabled={busy}
+                onPress={() => setAccepted((value) => !value)}
+                className="min-h-[44px] flex-row items-center gap-3"
+              >
+                <View className="h-6 w-6 items-center justify-center rounded-md border border-primary">
+                  {accepted && <Text className="font-bold text-primary">✓</Text>}
+                </View>
+                <Text className="flex-1 text-sm">
+                  I am at least 18 years old and agree to the Terms and Conditions.
+                </Text>
+              </Pressable>
+              <Link
+                href="/terms"
+                push
+                className="ml-9 py-3 text-sm font-semibold text-primary underline"
+              >
+                Read Terms and Conditions
+              </Link>
+            </View>
+          )}
           <Text
             className={
               notice?.good
@@ -149,8 +180,9 @@ export default function SignInScreen() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ busy }}
-          disabled={busy}
+          accessibilityState={{ busy, disabled }}
+          disabled={disabled}
+          style={{ opacity: disabled && !busy ? 0.45 : 1 }}
           onPress={() => void submit()}
           className="mt-stack min-h-[52px] items-center justify-center rounded-control bg-primary active:bg-primary/85"
         >
@@ -164,7 +196,9 @@ export default function SignInScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
+          disabled={busy}
           onPress={() => {
+            setAccepted(false);
             setMode(mode === "signIn" ? "create" : "signIn");
             setNotice(null);
           }}
@@ -174,10 +208,6 @@ export default function SignInScreen() {
             {mode === "signIn" ? "New here? Create an account" : "Have an account? Sign in"}
           </Text>
         </Pressable>
-
-        <Text className="mt-group text-center text-sm text-muted-foreground">
-          For adults aged 18 and over.
-        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
