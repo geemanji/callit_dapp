@@ -1,0 +1,12 @@
+{
+  // Vite reads the nearest config for these shared modules even in web-only installs.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "files": ["assets.ts", "lovable-api-version.ts", "terms.ts"]
+}
