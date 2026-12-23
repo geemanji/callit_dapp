@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { money, withInput } from "@/player/client";
+import { withInput } from "@/player/client";
+import { useWallet } from "@/player/assets";
 import { Player, Status, useRead } from "@/player/ui";
 export const Route = createFileRoute("/leaderboard")({
   component: () => (
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/leaderboard")({
   ),
 });
 function Rankings() {
+  const { money } = useWallet();
   const [period, change] = useState("week");
   const board = useRead<{
     entries: {

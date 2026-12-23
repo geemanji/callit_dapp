@@ -1,6 +1,7 @@
-import { money } from "./client";
+import { useWallet } from "./assets";
 import { Status, useRead } from "./ui";
 export function Transactions({ limit }: { limit?: number }) {
+  const { money } = useWallet();
   const wallet = useRead<{
     balanceCents: number;
     transactions: {

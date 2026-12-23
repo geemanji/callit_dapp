@@ -1,0 +1,170 @@
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { NGN, decimal, formatAsset, parseUnits, type Asset } from "../../expo/lib/assets";
+import { assetCatalog, assetReply } from "@/lib/api-schemas/assets";
+import { request as api } from "./client";
+
+const Context = createContext<{
+  asset: Asset;
+  selector: ReactNode;
+  setLocked: (locked: boolean) => void;
+}>({
+  asset: NGN,
+  selector: null,
+  setLocked: () => {},
+});
+
+export function AssetProvider({ owner, children }: { owner: string; children: ReactNode }) {
+  const key = "callit.asset." + owner;
+  const [selected, setSelected] = useState(() => {
+    try {
+      return sessionStorage.getItem(key) || NGN.id;
+    } catch {
+      return NGN.id;
+    }
+  });
+  const pending = useIsMutating();
+  const [locked, setLocked] = useState(false);
+  const catalog = useQuery({
+    queryKey: ["player", "assets", owner],
+    queryFn: async () => assetCatalog.parse(await api("assets")).assets,
+    retry: false,
+  });
+  function switchTo(id: string) {
+    setSelected(id);
+    try {
+      sessionStorage.setItem(key, id);
+    } catch {
+      /* Storage can be disabled in private browsing. */
+    }
+  }
+  const asset = selected === NGN.id ? NGN : catalog.data?.find((a) => a.id === selected);
+  if (!asset)
+    return (
+      <article>
+        <p>{catalog.isPending ? "Checking wallets…" : "The selected wallet is unavailable."}</p>
+        <button onClick={() => switchTo(NGN.id)}>Use NGN wallet</button>
+      </article>
+    );
+  const selector = (
+    <label>
+      Wallet asset
+      <select
+        value={selected}
+        disabled={pending > 0 || locked}
+        onChange={(e) => switchTo(e.target.value)}
+      >
+        <option value="NGN">NGN</option>
+        {catalog.data?.map((a) => (
+          <option value={a.id} key={a.id}>
+            {formatAsset(a.balance, a)} · {a.id}
+          </option>
+        ))}
+      </select>
+      {catalog.error && (
+        <button className="secondary" onClick={() => void catalog.refetch()}>
+          Retry other wallets
+        </button>
+      )}
+    </label>
+  );
+  return (
+    <Context.Provider key={selected} value={{ asset, selector, setLocked }}>
+      {children}
+    </Context.Provider>
+  );
+}
+
+// The v1 view models use *Cents fields. Translate v2 atomic-unit strings at the
+// boundary without ever converting them to a floating-point number.
+function toView(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(toView);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => {
+        if (k.endsWith("Cents")) throw Error("Legacy amount in asset response");
+        if (!k.endsWith("Units")) return [k, toView(v)];
+        if (typeof v !== "string" || !/^-?(0|[1-9]\d{0,77})$/.test(v))
+          throw Error("Invalid asset amount");
+        return [k.slice(0, -5) + "Cents", v];
+      }),
+    );
+  }
+  return value;
+}
+export function walletClient(asset: Asset) {
+  const money = (value: string | number) => formatAsset(value, asset);
+  function cents(form: FormData) {
+    const units = parseUnits(String(form.get("amount")), asset);
+    if (asset.id !== NGN.id) return units;
+    const value = Number(units);
+    if (!Number.isSafeInteger(value)) throw Error("Amount outside supported range");
+    return value;
+  }
+  async function request<T>(
+    route: string,
+    body?: object,
+    method = body ? "POST" : "GET",
+  ): Promise<T> {
+    if (asset.id === NGN.id || route === "features" || (route === "me" && method === "PATCH"))
+      return api<T>(route, body, method);
+    const [path, query] = route.split("?");
+    const params = body ? { ...body } : JSON.parse(new URLSearchParams(query).get("input") || "{}");
+    if ("stakeCents" in params) {
+      params.stakeUnits = params.stakeCents;
+      delete params.stakeCents;
+      if (
+        typeof params.stakeUnits !== "string" ||
+        !/^[1-9]\d{0,77}$/.test(params.stakeUnits) ||
+        BigInt(params.stakeUnits) < BigInt(asset.minStake) ||
+        BigInt(params.stakeUnits) > BigInt(asset.maxStake)
+      )
+        throw Error("Stake outside the allowed range.");
+    }
+    if (path?.startsWith("wallet/")) throw Error("Crypto transfers are not enabled.");
+    const reply = assetReply.parse(
+      await api("assets", { assetId: asset.id, method, path, params }),
+    );
+    if (reply.assetId !== asset.id) throw Error("Wallet mismatch");
+    return toView(reply.data) as T;
+  }
+  return { asset, money, cents, request };
+}
+export function useWallet() {
+  const { asset, selector, setLocked } = useContext(Context);
+  return { ...walletClient(asset), selector, setLocked };
+}
+
+export function StakeInput() {
+  const { asset, money } = useWallet();
+  const min = decimal(asset.minStake, asset.decimals);
+  return (
+    <label>
+      Stake ({money(asset.minStake)} – {money(asset.maxStake)})
+      <input
+        name="amount"
+        required
+        type={asset.id === "NGN" ? "number" : "text"}
+        inputMode="decimal"
+        min={min}
+        max={decimal(asset.maxStake, asset.decimals)}
+        step={decimal("1", asset.decimals)}
+        placeholder={min}
+        onChange={(e) => {
+          const input = e.currentTarget;
+          input.setCustomValidity("");
+          if (!input.value) return;
+          try {
+            const n = BigInt(parseUnits(input.value, asset));
+            if (n < BigInt(asset.minStake) || n > BigInt(asset.maxStake))
+              input.setCustomValidity("Stake outside the allowed range.");
+          } catch {
+            input.setCustomValidity(
+              "Enter a positive amount with up to " + asset.decimals + " decimal places.",
+            );
+          }
+        }}
+      />
+    </label>
+  );
+}

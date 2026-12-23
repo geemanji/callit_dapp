@@ -2,7 +2,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { TOPICS, money, request } from "./client";
+import { TOPICS } from "./client";
+import { AssetProvider, useWallet } from "./assets";
+export { StakeInput as Stake } from "./assets";
 import type { Me } from "@/lib/api-schemas/game";
 import "./player.css";
 
@@ -15,8 +17,9 @@ const pages = [
   ["/account", "Account"],
 ] as const;
 export function useRead<T>(path: string, interval = false as number | false) {
+  const { asset, request } = useWallet();
   return useQuery({
-    queryKey: ["player", path],
+    queryKey: ["player", asset.id, path],
     queryFn: () => request<T>(path),
     refetchInterval: interval,
     retry: false,
@@ -42,22 +45,6 @@ export function Status({
       </p>
     );
   return state.isPending ? <p role="status">Please wait…</p> : null;
-}
-export function Stake() {
-  return (
-    <label>
-      Stake (₦100 – ₦100,000)
-      <input
-        name="amount"
-        required
-        type="number"
-        min="100"
-        max="100000"
-        step="0.01"
-        placeholder="100.00"
-      />
-    </label>
-  );
 }
 export function Topic() {
   return (
@@ -93,9 +80,9 @@ export function Player({ title, children }: { title: string; children: ReactNode
     <div className="player">
       <div className="wrap">
         {id ? (
-          <Dashboard key={id} title={title}>
-            {children}
-          </Dashboard>
+          <AssetProvider key={id} owner={id}>
+            <Dashboard title={title}>{children}</Dashboard>
+          </AssetProvider>
         ) : (
           <p>Checking your session…</p>
         )}
@@ -104,6 +91,7 @@ export function Player({ title, children }: { title: string; children: ReactNode
   );
 }
 function Dashboard({ title, children }: { title: string; children: ReactNode }) {
+  const { money, selector } = useWallet();
   const me = useRead<typeof Me._output>("me");
   return (
     <>
@@ -111,6 +99,7 @@ function Dashboard({ title, children }: { title: string; children: ReactNode }) 
         <Link to="/" className="brand">
           callit
         </Link>
+        {selector}
         <Link to="/wallet" className="balance">
           {me.data ? money(me.data.balanceCents) : "Wallet"}
         </Link>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { money, request } from "@/player/client";
+import { useWallet } from "@/player/assets";
 import { Player, Status, useAction, useRead } from "@/player/ui";
 import type { Me } from "@/lib/api-schemas/game";
 export const Route = createFileRoute("/account")({
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/account")({
   ),
 });
 function Profile() {
+  const { money, request } = useWallet();
   const { data: me } = useRead<typeof Me._output>("me"),
     save = useAction();
   if (!me) return null;

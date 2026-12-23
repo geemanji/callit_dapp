@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Player, Status, useRead, useAction } from "@/player/ui";
 import { Markets } from "@/player/markets";
 import { request } from "@/player/client";
+import { useWallet } from "@/player/assets";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -37,10 +38,11 @@ function Index() {
   );
 }
 function Sportsbook() {
+  const { asset } = useWallet();
   const flags = useRead<{ flags: Record<string, boolean> }>("features");
   const [url, setUrl] = useState("");
   const launch = useAction();
-  if (!flags.data?.flags["sportsbook"]) return null;
+  if (asset.id !== "NGN" || !flags.data?.flags["sportsbook"]) return null;
   return (
     <article>
       <h2>Practice sportsbook</h2>

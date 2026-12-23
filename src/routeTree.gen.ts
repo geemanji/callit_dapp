@@ -19,6 +19,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiPublicAssetsRouteImport } from './routes/api/public/assets'
 import { Route as ApiPublicFeaturesRouteImport } from './routes/api/public/features'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
 import { Route as ApiPublicMarketsRouteImport } from './routes/api/public/markets'
@@ -89,6 +90,11 @@ const TransactionsRoute = TransactionsRouteImport.update({
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAssetsRoute = ApiPublicAssetsRouteImport.update({
+  id: '/api/public/assets',
+  path: '/api/public/assets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFeaturesRoute = ApiPublicFeaturesRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/wallet': typeof WalletRoute
+  '/api/public/assets': typeof ApiPublicAssetsRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -382,6 +393,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transactions'
     | '/wallet'
+    | '/api/public/assets'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TransactionsRoute: typeof TransactionsRoute
   WalletRoute: typeof WalletRoute
+  ApiPublicAssetsRoute: typeof ApiPublicAssetsRoute
   ApiPublicFeaturesRoute: typeof ApiPublicFeaturesRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
   ApiPublicMarketsRoute: typeof ApiPublicMarketsRouteWithChildren
@@ -497,6 +510,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assets': {
+      id: '/api/public/assets'
+      path: '/api/public/assets'
+      fullPath: '/api/public/assets'
+      preLoaderRoute: typeof ApiPublicAssetsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/features': {
@@ -731,6 +751,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TransactionsRoute: TransactionsRoute,
   WalletRoute: WalletRoute,
+  ApiPublicAssetsRoute: ApiPublicAssetsRoute,
   ApiPublicFeaturesRoute: ApiPublicFeaturesRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
   ApiPublicMarketsRoute: ApiPublicMarketsRouteWithChildren,

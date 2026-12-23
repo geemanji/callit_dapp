@@ -125,6 +125,69 @@
       }
     },
     {
+      "name": "assetOperation",
+      "method": "POST",
+      "path": "/api/public/assets",
+      "file": "src/routes/api/public/assets.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,95}$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^(?:wallet|me|leaderboard|rounds|markets|sessions|sessions\\/(join|preview)|sessions\\/[0-9a-f-]{36}(?:\\/(answer|start|leave|invites))?|markets\\/[0-9a-f-]{36}\\/(settle|stake)|rounds\\/[0-9a-f-]{36}\\/answer)$"
+          },
+          "params": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "assetId",
+          "method",
+          "path",
+          "params"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,95}$"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "assetId",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createMarket",
       "method": "POST",
       "path": "/api/public/markets",
@@ -791,6 +854,66 @@
         },
         "required": [
           "left"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listAssetWallets",
+      "method": "GET",
+      "path": "/api/public/assets",
+      "file": "src/routes/api/public/assets.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,95}$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9]{2,15}$"
+                },
+                "decimals": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                },
+                "minStake": {
+                  "type": "string",
+                  "pattern": "^[1-9]\\d{0,77}$"
+                },
+                "maxStake": {
+                  "type": "string",
+                  "pattern": "^[1-9]\\d{0,77}$"
+                },
+                "balance": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,77})$"
+                }
+              },
+              "required": [
+                "id",
+                "symbol",
+                "decimals",
+                "minStake",
+                "maxStake",
+                "balance"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "assets"
         ],
         "additionalProperties": false
       }
@@ -1558,6 +1681,7 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:45f41ef04a59668f8499a3bf500c3581f6b16008e7932e137eafc23799a6655c",
+    "src/routes/api/public/assets.ts": "sha256:585f2fea64cb78057d5672b2f56c24cfdf545eb569b5fd148c7eeb08241b5e2f",
     "src/routes/api/public/features.ts": "sha256:0bf8ce970a3b7269e2931ed57aa8c47a350e0fbf22f9783c0ac0872a202a9ee3",
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
 import { Stake, Status, useAction, useRead } from "./ui";
-import { cents, money, request } from "./client";
+import { useWallet } from "./assets";
 type Event = typeof Market._output;
 export function Markets() {
   const events = useRead<{ isStaff: boolean; markets: Event[] }>("markets", 30000);
@@ -27,6 +27,7 @@ export function Markets() {
   );
 }
 function MarketCard({ market: m }: { market: Event }) {
+  const { money, request, cents } = useWallet();
   const [pick, choose] = useState<number>();
   const action = useAction();
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
