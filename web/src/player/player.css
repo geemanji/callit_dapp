@@ -87,6 +87,18 @@ input[name="password"]::-ms-reveal {
   opacity: 0.5;
   cursor: wait;
 }
+.player nav button:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 400px) {
+  .player nav button.secondary {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .player nav button.secondary svg {
+    display: none;
+  }
+}
 .player main,
 .player article,
 .player form,

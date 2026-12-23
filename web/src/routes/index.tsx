@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Player, Status, useRead, useAction } from "@/player/ui";
 import { Markets } from "@/player/markets";
@@ -12,26 +12,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <Player title="Call it before it happens">
-      <div className="grid-cards">
-        <article>
-          <h2>Quiz calls</h2>
-          <p>Choose a topic and answer before the clock runs out.</p>
-          <div>
-            <Link className="cta" to="/calls">
-              Make a call →
-            </Link>
-          </div>
-        </article>
-        <article>
-          <h2>Multiplayer</h2>
-          <p>Host a quiz with friends or join a session by code.</p>
-          <div>
-            <Link className="cta" to="/multiplayer">
-              Find a session →
-            </Link>
-          </div>
-        </article>
-      </div>
       <Sportsbook />
       <Markets />
     </Player>

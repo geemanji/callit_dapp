@@ -20,7 +20,9 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
-      onAuthStateChange: (listener: Function) => {
+      onAuthStateChange: (
+        listener: (event: string, session: { user: { id: string } } | null) => void,
+      ) => {
         listener("INITIAL_SESSION", auth.signedIn ? { user: { id: "test" } } : null);
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
@@ -88,6 +90,7 @@ afterEach(() => {
   sessionStorage.clear();
   responses["assets"] = { assets: [] };
   responses["paystack"] = { deposits: [] };
+  responses["markets"] = { markets: [] };
   auth.signedIn = true;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -248,6 +251,86 @@ it("opens the side menu and closes on Escape", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
 });
+it("shows pool shares, stake and selection, and keeps expired predictions closed", async () => {
+  const market = {
+    topic: "Football",
+    question: "Who wins the match?",
+    status: "open",
+    closesAt: "2099-01-01T00:00:00Z",
+    poolCents: 40000,
+    resultIndex: null,
+    options: [
+      { label: "Home", poolCents: 30000, myStakeCents: 10000 },
+      { label: "Away", poolCents: 10000, myStakeCents: 0 },
+    ],
+  };
+  responses["markets"] = {
+    markets: [
+      { ...market, id: "first" },
+      {
+        ...market,
+        id: "second",
+        question: "Previous match",
+        closesAt: "2020-01-01T00:00:00Z",
+        options: [{ label: "Draw", poolCents: 40000, myStakeCents: 0 }],
+      },
+    ],
+  };
+  mount(Home.options.component);
+  const home = await screen.findByRole("button", { name: /Home.*Your stake.*75% of pool/ });
+  expect(screen.getByText("25% of pool")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Draw/ })).toBeDisabled();
+  expect(screen.getByText("closed")).toBeInTheDocument();
+  fireEvent.click(home);
+  expect(home).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Back Home" })).toBeInTheDocument();
+  fireEvent.click(home);
+  expect(screen.queryByRole("button", { name: "Back Home" })).toBeNull();
+});
+
+it("pages through live predictions and returns to the section heading", async () => {
+  responses["markets"] = {
+    markets: Array.from({ length: 7 }, (_, i) => ({
+      id: String(i),
+      question: `Prediction ${i + 1}`,
+      topic: "Football",
+      closesAt: "2099-01-01T00:00:00Z",
+      status: "open",
+      poolCents: 0,
+      options: [
+        { label: "Yes", poolCents: 0 },
+        { label: "No", poolCents: 0 },
+      ],
+    })),
+  };
+  mount(Home.options.component);
+  expect(await screen.findByText("Prediction 6")).toBeInTheDocument();
+  expect(screen.queryByText(/% of pool/)).toBeNull();
+  expect(screen.queryByText("Prediction 7")).toBeNull();
+  const previous = screen.getByRole("button", { name: "Previous" });
+  const next = screen.getByRole("button", { name: "Next" });
+  expect(previous).toBeDisabled();
+  fireEvent.click(next);
+  expect(screen.getByText("Live predictions")).toHaveFocus();
+  expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+  expect(screen.getByText("Prediction 7")).toBeInTheDocument();
+  expect(screen.queryByText("Prediction 1")).toBeNull();
+  expect(next).toBeDisabled();
+  fireEvent.click(previous);
+  expect(screen.getByText("Prediction 1")).toBeInTheDocument();
+});
+
+it("keeps live predictions on home without quiz or multiplayer shortcuts", async () => {
+  mount(Home.options.component);
+  expect(await screen.findByText("No markets available right now.")).toBeInTheDocument();
+  expect(screen.queryByRole("navigation", { name: "Live predictions pagination" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Live predictions" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Make a call|Find a session/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Open menu/ }));
+  expect(await screen.findByRole("link", { name: "Calls" })).toHaveAttribute("href", "/calls");
+  expect(screen.getByRole("link", { name: "Multiplayer" })).toHaveAttribute("href", "/multiplayer");
+});
+
 it("renders the public support contact", () => {
   mount(Terms.options.component);
   expect(screen.getByRole("link", { name: /Contact support/ })).toHaveAttribute(
