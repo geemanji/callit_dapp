@@ -103,13 +103,46 @@ it("previews XLM without presenting the naira balance or initiating a transfer",
   fireEvent.click(screen.getByRole("button", { name: "NGN" }));
   expect(await screen.findByText("Available balance")).toBeInTheDocument();
 });
+it("verifies the Paystack return without showing the transaction reference", async () => {
+  const reference = "callit-00000000-0000-4000-8000-000000000002";
+  window.history.replaceState(null, "", "/wallet?reference=" + reference + "&trxref=" + reference);
+  const previous = responses["wallet"];
+  responses["wallet"] = {
+    balanceCents: 12345,
+    transactions: [
+      {
+        id: reference,
+        kind: "deposit",
+        amountCents: 50000,
+        note: "Paystack " + reference,
+        createdAt: "2026-12-23T12:00:00Z",
+      },
+    ],
+  };
+  try {
+    const fetcher = mount(Wallet.options.component);
+    expect(await screen.findByText(/Payment confirmed/)).toBeInTheDocument();
+    expect(await screen.findByText("Paystack deposit")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain(reference);
+    expect(window.location.search).toBe("");
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/public/paystack/verify",
+      expect.objectContaining({ body: JSON.stringify({ reference }) }),
+    );
+  } finally {
+    responses["wallet"] = previous;
+    window.history.replaceState(null, "", "/");
+  }
+});
 it("verifies the chosen pending deposit by reference", async () => {
   const reference = "callit-00000000-0000-4000-8000-000000000001";
   responses["paystack"] = {
     deposits: [{ reference, amount_kobo: 50000, created_at: "2026-12-23T12:00:00Z" }],
   };
   const fetcher = mount(Wallet.options.component);
-  const verify = await screen.findByRole("link", { name: "Refresh deposit " + reference });
+  const verify = await screen.findByRole("link", { name: /Refresh deposit of/ });
+  expect(screen.queryByText(reference)).toBeNull();
+  expect(verify).not.toHaveAccessibleName(expect.stringContaining(reference));
   expect(verify).toHaveAttribute("href", "/wallet?reference=" + reference);
   expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
   responses["paystack"] = { deposits: [] };

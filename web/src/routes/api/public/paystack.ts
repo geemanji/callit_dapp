@@ -25,9 +25,9 @@ export const Route = createFileRoute("/api/public/paystack")({
         name: "startPaystackDeposit",
         input: z.object({ amountCents: z.number().int().min(50000).max(100000000) }),
         output: z.object({ url: z.string() }),
-        handler: async ({ userId, input }) => {
+        handler: async ({ userId, input, request }) => {
           const { startPayment } = await import("@/lib/paystack.server");
-          return startPayment(userId, input.amountCents);
+          return startPayment(userId, input.amountCents, request);
         },
       }),
     ),

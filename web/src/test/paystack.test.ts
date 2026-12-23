@@ -40,7 +40,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-it("initializes checkout using the authenticated email and stored reference", async () => {
+it.each([
+  ["https://example.org", "https://example.org/wallet"],
+  ["http://localhost:8080", "http://localhost:5173/wallet"],
+])("initializes checkout with a wallet callback for %s", async (origin, callback) => {
+  vi.stubEnv("VITE_APP_URL", origin);
   db.auth.admin.getUserById.mockResolvedValue({ data: { user: { email: "player@example.org" } } });
   db.insert.mockResolvedValue({ error: null });
   vi.mocked(fetch).mockImplementationOnce(async (_url, init) => {
@@ -49,14 +53,17 @@ it("initializes checkout using the authenticated email and stored reference", as
       email: "player@example.org",
       amount: 50000,
       currency: "NGN",
-      callback_url: "https://example.org/wallet",
+      callback_url: callback,
     });
     return Response.json({
       status: true,
       data: { reference: body.reference, authorization_url: "https://checkout.paystack.com/test" },
     });
   });
-  expect(await startPayment("player", 50000)).toEqual({
+  const request = new Request("http://localhost:5173/api/public/paystack", {
+    headers: { Origin: "http://localhost:5173" },
+  });
+  expect(await startPayment("player", 50000, request)).toEqual({
     url: "https://checkout.paystack.com/test",
   });
   expect(db.insert).toHaveBeenCalledWith({

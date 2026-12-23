@@ -31,7 +31,9 @@ export function Transactions({ limit, children }: { limit?: number; children?: R
           {wallet.data.transactions.slice(0, limit).map((t) => (
             <div key={t.id} className="row result">
               <div>
-                {t.note || t.kind}
+                {t.kind === "deposit" && t.note?.startsWith("Paystack ")
+                  ? "Paystack deposit"
+                  : t.note || t.kind}
                 <p>{new Date(t.createdAt).toLocaleString()}</p>
               </div>
               <b>{money(t.amountCents)}</b>
@@ -99,7 +101,7 @@ function PendingDeposit({
           className="verify-payment"
           href={"/wallet?reference=" + encodeURIComponent(deposit.reference)}
           aria-disabled={verify.isPending}
-          aria-label={"Refresh deposit " + deposit.reference}
+          aria-label={`Refresh deposit of ${money(deposit.amount_kobo)} from ${new Date(deposit.created_at).toLocaleString()}`}
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
@@ -110,7 +112,6 @@ function PendingDeposit({
         </a>
       </div>
       <p>{new Date(deposit.created_at).toLocaleString()}</p>
-      <small>{deposit.reference}</small>
       {verify.error && <p role="alert">{verify.error.message}</p>}
       {verify.data?.credited === false && (
         <p role="status">Payment not confirmed yet. Check again before paying again.</p>

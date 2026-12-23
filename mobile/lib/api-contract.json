@@ -1797,7 +1797,7 @@
     "src/routes/api/public/markets.$id.stake.ts": "sha256:809d68c55d02d53d046155ceeef81e6d207b4b05cd3c8e35f194b421850b59d3",
     "src/routes/api/public/markets.ts": "sha256:f7687f4c160d9c65763f388af1fc7d458aca825137a68f3e99df5b1aff073a44",
     "src/routes/api/public/me.ts": "sha256:083af08025ad2a10895df1ea1cadeb20201f9ed1b68d8874b1965a551b6064b9",
-    "src/routes/api/public/paystack.ts": "sha256:731c38b2db5ea01b9ed3e8ea4a7a1d53c9d020ec1a9c552fd8e69186c0577b31",
+    "src/routes/api/public/paystack.ts": "sha256:1037584c02dc76b38251722a908491d176c3b80ab6decc5fb2af7d777047ea20",
     "src/routes/api/public/paystack.verify.ts": "sha256:67db67999ff87bd3f2f2ef078be4403089bbde1f4f91a8fd6d2ed26e422a9f5a",
     "src/routes/api/public/rounds.$id.answer.ts": "sha256:9f1f9796dc34ce291cb7523c3c781256e3831ba430abbfa1a750351449094ec5",
     "src/routes/api/public/rounds.ts": "sha256:2493a4520d3cd36cb19c671c718f82f28b752c3fd27e7eeba074e1861ca2d0ba",
@@ -1812,7 +1812,7 @@
     "src/routes/api/public/sportsbook.ts": "sha256:bc80ca6b992994af04d677c543eab73bd12ccfd82c11bf45cfae5e41c3f4f3a6",
     "src/routes/api/public/version.ts": "sha256:387308158d67378fb2504cbf7d8469e0f0f4784eb6cf4c61d436f735bd87f248",
     "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
-    "src/routes/api/public/wallet.ts": "sha256:ce9e63a0e2a1c822174c36fcac25e30d03fcaf7487299cbbeb5b21f1f1e1124b",
+    "src/routes/api/public/wallet.ts": "sha256:e14d7c8f3ed2dc12362fc8e4bf60e678013e973fbb6eb338f3f1acf8939accd7",
     "src/routes/api/public/wallet.withdraw.ts": "sha256:79781506931af2e246b901fdd58a9ab27b71bd8ce39bff615814dc5a3abfcb6d"
   }
 }

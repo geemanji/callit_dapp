@@ -38,7 +38,10 @@ export const Route = createFileRoute("/api/public/wallet")({
               id: row.id,
               kind: row.kind,
               amountCents: row.amount_cents,
-              note: row.note,
+              note:
+                row.kind === "deposit" && row.note?.startsWith("Paystack ")
+                  ? "Paystack deposit"
+                  : row.note,
               createdAt: new Date(row.created_at).toISOString(),
             })),
           };

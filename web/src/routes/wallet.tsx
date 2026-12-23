@@ -37,7 +37,17 @@ function Overview() {
 
 function PaymentReturn() {
   const client = useQueryClient();
-  const reference = new URLSearchParams(window.location.search).get("reference");
+  const [reference] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("reference") || params.get("trxref");
+  });
+  useEffect(() => {
+    if (!reference) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("reference");
+    url.searchParams.delete("trxref");
+    window.history.replaceState(window.history.state, "", url);
+  }, [reference]);
   const result = useQuery({
     queryKey: ["player", "paystack", reference],
     enabled: !!reference,

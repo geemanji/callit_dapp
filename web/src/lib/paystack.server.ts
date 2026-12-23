@@ -37,14 +37,25 @@ async function paystack(path: string, body?: object) {
   return result.data;
 }
 
-export async function startPayment(userId: string, amount: number) {
+export async function startPayment(userId: string, amount: number, request: Request) {
   const { domain } = config();
-  const origin = process.env["VITE_APP_URL"];
+  let origin = process.env["VITE_APP_URL"];
+  const app = new URL(request.url);
+  const local = (host: string) => ["localhost", "127.0.0.1", "[::1]"].includes(host);
+  // A local development URL may point to a different port than the running app.
+  if (
+    domain === "test" &&
+    (!origin || local(new URL(origin).hostname)) &&
+    request.headers.get("origin") === app.origin &&
+    (local(app.hostname) || app.protocol === "https:")
+  ) {
+    origin = app.origin;
+  }
   if (!origin || !process.env["SUPABASE_SERVICE_ROLE_KEY"])
     throw apiError(503, "Paystack checkout is not configured yet.");
   const callback = new URL("/wallet", origin);
-  if (domain === "live" && callback.protocol !== "https:")
-    throw apiError(503, "HTTPS is required.");
+  if (domain === "live" && (callback.protocol !== "https:" || local(callback.hostname)))
+    throw apiError(503, "Configure a public HTTPS app URL for live payments.");
   const {
     data: { user },
     error,
