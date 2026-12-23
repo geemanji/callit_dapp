@@ -10,7 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CallsRouteImport } from './routes/calls'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as MultiplayerRouteImport } from './routes/multiplayer'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TransactionsRouteImport } from './routes/transactions'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ApiPublicFeaturesRouteImport } from './routes/api/public/features'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
 import { Route as ApiPublicMarketsRouteImport } from './routes/api/public/markets'
@@ -38,9 +46,49 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CallsRoute = CallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MultiplayerRoute = MultiplayerRouteImport.update({
+  id: '/multiplayer',
+  path: '/multiplayer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransactionsRoute = TransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFeaturesRoute = ApiPublicFeaturesRouteImport.update({
@@ -157,7 +205,15 @@ const ApiPublicSessionsIdStartRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/calls': typeof CallsRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/multiplayer': typeof MultiplayerRoute
+  '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -182,7 +238,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/calls': typeof CallsRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/multiplayer': typeof MultiplayerRoute
+  '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -208,7 +272,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/calls': typeof CallsRoute
+  '/leaderboard': typeof LeaderboardRoute
+  '/multiplayer': typeof MultiplayerRoute
+  '/sign-in': typeof SignInRoute
+  '/terms': typeof TermsRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
   '/api/public/features': typeof ApiPublicFeaturesRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/markets': typeof ApiPublicMarketsRouteWithChildren
@@ -235,7 +307,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
+    | '/calls'
+    | '/leaderboard'
+    | '/multiplayer'
+    | '/sign-in'
+    | '/terms'
+    | '/transactions'
+    | '/wallet'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -260,7 +340,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/admin'
+    | '/calls'
+    | '/leaderboard'
+    | '/multiplayer'
+    | '/sign-in'
+    | '/terms'
+    | '/transactions'
+    | '/wallet'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -285,7 +373,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
+    | '/calls'
+    | '/leaderboard'
+    | '/multiplayer'
+    | '/sign-in'
+    | '/terms'
+    | '/transactions'
+    | '/wallet'
     | '/api/public/features'
     | '/api/public/leaderboard'
     | '/api/public/markets'
@@ -311,7 +407,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  CallsRoute: typeof CallsRoute
+  LeaderboardRoute: typeof LeaderboardRoute
+  MultiplayerRoute: typeof MultiplayerRoute
+  SignInRoute: typeof SignInRoute
+  TermsRoute: typeof TermsRoute
+  TransactionsRoute: typeof TransactionsRoute
+  WalletRoute: typeof WalletRoute
   ApiPublicFeaturesRoute: typeof ApiPublicFeaturesRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
   ApiPublicMarketsRoute: typeof ApiPublicMarketsRouteWithChildren
@@ -332,11 +436,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calls': {
+      id: '/calls'
+      path: '/calls'
+      fullPath: '/calls'
+      preLoaderRoute: typeof CallsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/multiplayer': {
+      id: '/multiplayer'
+      path: '/multiplayer'
+      fullPath: '/multiplayer'
+      preLoaderRoute: typeof MultiplayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transactions': {
+      id: '/transactions'
+      path: '/transactions'
+      fullPath: '/transactions'
+      preLoaderRoute: typeof TransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/features': {
@@ -562,7 +722,15 @@ const ApiPublicWalletRouteWithChildren = ApiPublicWalletRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  CallsRoute: CallsRoute,
+  LeaderboardRoute: LeaderboardRoute,
+  MultiplayerRoute: MultiplayerRoute,
+  SignInRoute: SignInRoute,
+  TermsRoute: TermsRoute,
+  TransactionsRoute: TransactionsRoute,
+  WalletRoute: WalletRoute,
   ApiPublicFeaturesRoute: ApiPublicFeaturesRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
   ApiPublicMarketsRoute: ApiPublicMarketsRouteWithChildren,

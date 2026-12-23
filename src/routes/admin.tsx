@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { StaffMarkets } from "@/player/staff-markets";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -181,7 +182,10 @@ function AdminPage() {
   return (
     <main className="bg-[#05070b] min-h-screen px-4 py-10">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-[#eef20a] text-2xl font-bold mb-8">Feature flags</h1>
+        <a href="/" className="text-white">
+          ← Player home
+        </a>
+        <h1 className="text-[#eef20a] text-2xl font-bold my-8">Feature flags</h1>
         {flagsLoading && <p className="text-muted-foreground">Loading flags…</p>}
         {flagsError && <p className="text-red-400">Failed to load flags.</p>}
         {flags && (
@@ -211,6 +215,7 @@ function AdminPage() {
             ))}
           </div>
         )}
+        <StaffMarkets />
       </div>
     </main>
   );
