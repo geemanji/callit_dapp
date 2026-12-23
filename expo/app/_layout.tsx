@@ -1,7 +1,6 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
-import { InstallBanner } from "../components/install-banner";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -117,7 +116,6 @@ export default function RootLayout() {
           </LovablePreviewSafeArea>
         </LovablePreviewErrorReporter>
       </SafeAreaProvider>
-      <InstallBanner />
     </GestureHandlerRootView>
   );
 }

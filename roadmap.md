@@ -32,7 +32,9 @@
 
 ## Staff Tools
 
-- [ ] Staff screen to add future-event questions and enter results (web admin already has market management)
+- [x] Staff screen to add future-event questions and enter results on the web admin page
+- [x] TanStack player routes for sign-in, registration, terms, home, calls, multiplayer, wallet, transactions, leaderboard and account
+- [x] Keep the Expo install prompt off authentication screens
 
 ## Later Builds
 

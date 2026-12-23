@@ -1,7 +1,7 @@
 import { supabase } from "../integrations/supabase/client";
 
-// Bump when the terms shown on the registration screen change.
-export const TERMS_VERSION = "1.0";
+import { TERMS_VERSION } from "./terms";
+export { TERMS_VERSION };
 
 export async function registerWithTerms(email: string, password: string, accepted: boolean) {
   if (!accepted) throw new Error("Please confirm your age and accept the terms.");
