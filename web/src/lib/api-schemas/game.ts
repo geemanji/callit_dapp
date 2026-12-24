@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { NGN } from "../../../../mobile/lib/assets";
 
 // The topics players can follow and take quiz calls on. Ids are stored on questions and profiles: never rename one.
 export const TOPICS = [
@@ -23,8 +24,8 @@ export const MarketInput = z.object({
 });
 export const topicName = (id: string) => TOPICS.find((topic) => topic.id === id)?.name ?? id;
 
-// Stakes are whole kobo: ₦100 to ₦100,000.
-export const StakeCents = z.number().int().min(10000).max(10000000);
+// Only the NGN endpoints accept stakes in whole kobo.
+export const StakeCents = z.number().int().min(Number(NGN.minStake)).max(Number(NGN.maxStake));
 
 export const Me = z.object({
   id: z.uuid(),
@@ -63,7 +64,12 @@ export const SessionState = z.object({
   isCreator: z.boolean(),
   finished: z.boolean(),
   question: z
-    .object({ index: z.number(), question: z.string(), options: z.array(z.string()), secondsLeft: z.number() })
+    .object({
+      index: z.number(),
+      question: z.string(),
+      options: z.array(z.string()),
+      secondsLeft: z.number(),
+    })
     .nullable(),
   players: z.array(
     z.object({
@@ -88,5 +94,7 @@ export const Market = z.object({
   resultIndex: z.number().nullable(),
   poolCents: z.number(),
   myPayoutCents: z.number(),
-  options: z.array(z.object({ label: z.string(), poolCents: z.number(), myStakeCents: z.number() })),
+  options: z.array(
+    z.object({ label: z.string(), poolCents: z.number(), myStakeCents: z.number() }),
+  ),
 });

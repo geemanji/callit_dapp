@@ -1,18 +1,20 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
+import { NGN } from "@/lib/assets";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-// Preset stakes in cents, shared by the Quiz Calls picker and the session create sheet.
-export const DEFAULT_STAKE_PRESETS = [10, 25, 50, 100] as const;
+// Preset stakes in kobo for calls, markets and sessions.
+const minimum = Number(NGN.minStake);
+export const DEFAULT_STAKE_PRESETS = [minimum, minimum * 2, minimum * 4, minimum * 8] as const;
 
 interface StakeSelectorProps {
-  /** The currently picked stake, in cents. */
+  /** The currently picked stake, in kobo. */
   value: number;
-  /** Called with the picked amount in cents when a preset button is tapped. */
+  /** Called with the picked amount in kobo when a preset button is tapped. */
   onChange: (cents: number) => void;
-  /** Preset amounts in cents; defaults to 10¢ / 25¢ / 50¢ / $1. */
+  /** Preset amounts in kobo. */
   presets?: number[];
 }
 

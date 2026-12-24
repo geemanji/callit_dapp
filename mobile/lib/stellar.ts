@@ -121,9 +121,10 @@ export class StellarWallet {
       throw Error("Could not read " + method + " on " + stellar.name + ".");
     return scValToNative(simulation.result.retval);
   }
-  async walletBalance(): Promise<bigint> {
+  async walletBalance(address = this.address): Promise<bigint> {
+    const holder = Address.fromString(address).toScVal();
     const sim = await this.rpc.simulateTransaction(
-      await this.build("balance", [this.user], undefined, native),
+      await this.build("balance", [holder], undefined, native),
     );
     if (!Api.isSimulationSuccess(sim) || !sim.result)
       throw Error("Cannot read wallet XLM.");

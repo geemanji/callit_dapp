@@ -7,6 +7,7 @@ import { request as api } from "@/player/client";
 import { ArrowUpRight } from "lucide-react";
 import { Transactions } from "@/player/transactions";
 import { StellarPanel } from "@/components/StellarWallet";
+import { BankWithdrawal } from "@/components/BankWithdrawal";
 export const Route = createFileRoute("/wallet")({
   component: () => (
     <Player title="Wallet">
@@ -15,13 +16,12 @@ export const Route = createFileRoute("/wallet")({
   ),
 });
 function Overview() {
-  const { quickSelector, previewXlm } = useWallet();
+  const { quickSelector, previewXlm, setupOwner } = useWallet();
   if (previewXlm)
     return (
       <article>
         {quickSelector}
-        <h2>Stellar (XLM)</h2>
-        <StellarPanel />
+        <StellarPanel setupOwner={setupOwner} />
       </article>
     );
   return (
@@ -85,7 +85,7 @@ function PaymentReturn() {
 }
 
 function WalletActions() {
-  const { money, request, cents, asset } = useWallet();
+  const { request, cents, asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
   const [amount, setAmount] = useState("");
   const action = useAction();
@@ -109,7 +109,8 @@ function WalletActions() {
           </button>
         ))}
       </div>
-      {mode && (
+      {mode === "withdraw" && <BankWithdrawal />}
+      {mode === "deposit" && (
         <form
           key={mode}
           onSubmit={(e) => {
@@ -117,14 +118,8 @@ function WalletActions() {
             const form = new FormData(e.currentTarget);
             action.mutate(async () => {
               const amountCents = cents(form);
-              if (mode === "deposit") {
-                const { url } = await request<{ url: string }>("paystack", { amountCents });
-                window.location.assign(url);
-                return;
-              }
-              if (!confirm("Withdraw " + money(amountCents) + " from your wallet?")) return;
-              await request("wallet/" + mode, { amountCents });
-              setMode(undefined);
+              const { url } = await request<{ url: string }>("paystack", { amountCents });
+              window.location.assign(url);
             });
           }}
         >
@@ -159,13 +154,9 @@ function WalletActions() {
             </div>
           )}
           <button disabled={action.isPending}>
-            {mode === "deposit" ? (
-              <span className="inline-flex items-center gap-2">
-                Continue to Paystack <ArrowUpRight size={17} />
-              </span>
-            ) : (
-              "Review withdrawal"
-            )}
+            <span className="inline-flex items-center gap-2">
+              Continue to Paystack <ArrowUpRight size={17} />
+            </span>
           </button>
         </form>
       )}

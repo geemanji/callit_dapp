@@ -162,6 +162,27 @@ it("masks both balances and remembers the choice across pages", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Show balance" }));
   expect(screen.getAllByText("₦123.45").length).toBeGreaterThan(0);
 });
+it("resets the stake to each currency's own minimum when switching wallets", async () => {
+  responses["assets"] = {
+    assets: [
+      {
+        id: "test:coin",
+        symbol: "COIN",
+        decimals: 8,
+        balance: "100000001",
+        minStake: "7",
+        maxStake: "900000000",
+      },
+    ],
+  };
+  mount(Calls.options.component);
+  expect(await screen.findByRole("spinbutton")).toHaveValue(25);
+  await screen.findByRole("option", { name: /COIN/ });
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "test:coin" } });
+  expect(await screen.findByDisplayValue("0.00000007")).toHaveAttribute("min", "0.00000007");
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
+  expect(await screen.findByRole("spinbutton")).toHaveValue(25);
+});
 it("switches wallets without relabelling or retaining the NGN balance", async () => {
   responses["assets"] = {
     assets: [
@@ -187,6 +208,41 @@ it("switches wallets without relabelling or retaining the NGN balance", async ()
   fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
   expect((await screen.findAllByText("₦123.45")).length).toBeGreaterThan(0);
 });
+it("reviews a Nigerian bank account before confirming only the reviewed withdrawal", async () => {
+  const fetcher = mount(Wallet.options.component);
+  const reference = "wd-12345678-1234-4123-8123-123456789012";
+  const options = { banks: [{ name: "Example Bank", code: "044" }], domain: "test", latest: null };
+  const calls: object[] = [];
+  fetcher.mockImplementation(async (url: string, init: RequestInit) => {
+    if (!url.endsWith("/wallet/withdraw")) return Response.json(responses[url.split("/").pop()!]);
+    if (init.method === "GET")
+      return Response.json(
+        calls.length < 2
+          ? options
+          : { ...options, latest: { reference, amountCents: 50001, status: "pending" } },
+      );
+    calls.push(JSON.parse(String(init.body)));
+    return Response.json({
+      reference,
+      status: calls.length === 1 ? "review" : "pending",
+      accountName: "Ada Test",
+    });
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
+  fireEvent.change(await screen.findByLabelText("Bank"), { target: { value: "044" } });
+  fireEvent.change(screen.getByLabelText("Account number"), { target: { value: "0123456789" } });
+  fireEvent.change(screen.getByLabelText(/Amount in naira/), { target: { value: "500.01" } });
+  fireEvent.click(screen.getByText("Review withdrawal"));
+  await screen.findByText("Ada Test");
+  expect(calls).toEqual([{ bankCode: "044", accountNumber: "0123456789", amountCents: 50001 }]);
+  expect(screen.getByLabelText("Account number")).toBeDisabled();
+  await waitFor(() => expect(screen.getByText("Confirm withdrawal")).toBeEnabled());
+  fireEvent.click(screen.getByText("Confirm withdrawal"));
+  await screen.findByText(/Funds are reserved/);
+  expect(calls[1]).toEqual({ reference, amountCents: 50001 });
+  expect(screen.queryByText("Confirm withdrawal")).toBeNull();
+});
+
 it("sends the preset deposit to Paystack in kobo", async () => {
   const fetcher = mount(Wallet.options.component);
   fireEvent.click(await screen.findByRole("button", { name: "Add funds" }));
@@ -343,7 +399,10 @@ it.each([
 });
 it("sends kobo and submits a timeout once", async () => {
   const fetcher = mount(Calls.options.component);
-  fireEvent.change(await screen.findByRole("spinbutton"), { target: { value: "100.25" } });
+  const stake = await screen.findByRole("spinbutton");
+  expect(stake).toHaveValue(25);
+  expect(stake).toHaveAttribute("min", "25.00");
+  fireEvent.change(stake, { target: { value: "100.25" } });
   expect(screen.queryByText("Live predictions")).toBeNull();
   expect(fetcher.mock.calls.some(([url]) => url.includes("/markets"))).toBe(false);
   fireEvent.click(screen.getByText("Make your call"));

@@ -352,7 +352,7 @@ export default function MultiplayerScreen() {
             </Text>
             {invites.length === 0 ? (
               <Text className="mt-item text-muted-foreground">
-                No invites waiting — friends can invite you by email.
+                No invites waiting. Friends can invite you using your Callit email.
               </Text>
             ) : null}
             {invites.map((invite) => (

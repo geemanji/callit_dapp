@@ -2,9 +2,9 @@ import { useState } from "react";
 import { stellar } from "@/lib/stellar-config";
 import { Alert, Linking, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { getRandomBytesAsync } from "expo-crypto";
+import { deviceKey, devicePair, setupDeviceAccount } from "@/lib/device-account";
 import { Keypair } from "@stellar/stellar-sdk/base";
-import { provisionSmartAccount, smartSigner } from "@/lib/stellar-smart";
+import { smartSigner } from "@/lib/stellar-smart";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -17,28 +17,9 @@ import {
 } from "@/lib/stellar";
 
 async function deviceWallet(owner: string, smart = false) {
-  const key = "callit." + stellar.name + "." + owner;
-  const existing = await SecureStore.getItemAsync(key);
-  const pair = existing
-    ? Keypair.fromSecret(existing)
-    : Keypair.fromRawEd25519Seed(await getRandomBytesAsync(32));
-  if (!existing)
-    await SecureStore.setItemAsync(key, pair.secret(), {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    });
-  let address = pair.publicKey();
-  if (smart) {
-    address = await provisionSmartAccount(
-      {
-        address,
-        async sign(tx) {
-          tx.sign(pair);
-          return tx.toXDR();
-        },
-      },
-      pair,
-    );
-  }
+  const key = deviceKey(owner);
+  const pair = await devicePair(owner);
+  const address = smart ? await setupDeviceAccount(owner, true) : pair.publicKey();
   const pending =
     (stellar.testnet ? "pending." : "pending.mainnet.") +
     contractId +
@@ -67,7 +48,7 @@ async function deviceWallet(owner: string, smart = false) {
   );
 }
 
-export function StellarPanel({ owner }: { owner: string }) {
+export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: boolean }) {
   const [wallet, setWallet] = useState<StellarWallet>();
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState<bigint>();
@@ -93,6 +74,14 @@ export function StellarPanel({ owner }: { owner: string }) {
         setPrediction(undefined);
         setAmount("");
         action = undefined;
+      }
+      if (!current && autoSetup && stellar.testnet) {
+        try {
+          await setupDeviceAccount(owner);
+          current = await deviceWallet(owner, true);
+        } catch {
+          setNotice("Smart account setup incomplete. Check device funding and retry.");
+        }
       }
       current ??= await deviceWallet(owner);
       setWallet(current);

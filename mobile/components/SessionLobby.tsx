@@ -142,7 +142,7 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
       </View>
 
       <View className="gap-stack" accessibilityLabel="Invite a player">
-        <Text variant="subtitle">Invite by email</Text>
+        <Text variant="subtitle">Invite in Callit</Text>
         <Input
           value={email}
           onChangeText={(text) => setEmail(text)}
@@ -157,11 +157,11 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
           onPress={() => void invite()}
           disabled={inviting || email.trim() === ""}
         >
-          {inviting ? "Sending…" : "Send invite"}
+          {inviting ? "Saving…" : "Invite player"}
         </Button>
         {invitedEmail !== null ? (
           <Text variant="caption" className="text-primary">
-            Invite saved. Email queued for {invitedEmail}.
+            Invitation saved in Callit for {invitedEmail}.
           </Text>
         ) : null}
         {inviteError !== null ? <Text className="text-destructive">{inviteError}</Text> : null}

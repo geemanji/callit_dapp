@@ -10,6 +10,7 @@ export async function registerWithTerms(email: string, password: string, accepte
     password,
     options: {
       data: {
+        setup_stellar: "device",
         terms_version: TERMS_VERSION,
         terms_accepted_at: new Date().toISOString(),
         age_18_plus_declared: true,

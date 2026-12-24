@@ -287,12 +287,14 @@ function Room({ id, close }: { id: string; close: () => void }) {
                         setNotice("");
                         action.mutate(async () => {
                           await request(path + "/invites", { email });
-                          setNotice("Invite saved. Email queued for delivery.");
+                          setNotice(
+                            "Invitation saved. It will appear in the player’s Callit account.",
+                          );
                         });
                       }}
                     >
                       <label>
-                        Invite by email
+                        Invite in Callit using the player’s email
                         <input required type="email" name="email" />
                       </label>
                       <button className="secondary" disabled={action.isPending}>

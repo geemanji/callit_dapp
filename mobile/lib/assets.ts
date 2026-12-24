@@ -10,7 +10,7 @@ export const NGN: Asset = {
   id: "NGN",
   symbol: "NGN",
   decimals: 2,
-  minStake: "10000",
+  minStake: "2500",
   maxStake: "10000000",
 };
 

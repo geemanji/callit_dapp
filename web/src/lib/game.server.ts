@@ -15,7 +15,13 @@ const PROBLEMS: Record<string, { status: number; message: string }> = {
 };
 
 /** Turns a database error into the answer the phone shows; anything unknown stays a server error. */
-export function gameError(error: { message?: string } | null): never {
+export function checkSessionError(error: { code?: string; message?: string } | null) {
+  if (error?.code === "PGRST303" || error?.code === "PGRST301")
+    throw apiError(401, "Sign in again to continue.");
+}
+
+export function gameError(error: { code?: string; message?: string } | null): never {
+  checkSessionError(error);
   const text = error?.message ?? "";
   for (const [code, problem] of Object.entries(PROBLEMS)) {
     if (text.includes(code)) throw apiError(problem.status, problem.message);

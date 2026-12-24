@@ -1,7 +1,7 @@
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { apiError } from "./api-route";
 
-function config() {
+export function config() {
   const key = process.env["PAYSTACK_SECRET_KEY"];
   const domain = key?.startsWith("sk_test_") ? "test" : "live";
   if (
@@ -225,6 +225,16 @@ export async function webhook(request: Request) {
       { onConflict: "domain,transfer_code,event", ignoreDuplicates: true },
     );
     if (error) return respond(503);
+    if (typeof data.reference === "string" && /^wd-[a-f0-9-]{36}$/.test(data.reference)) {
+      const { reconcileTransfer } = await import("./withdrawal.server");
+      const status = await reconcileTransfer(data.reference, domain);
+      if (
+        !status ||
+        status === "pending" ||
+        (event === "transfer.reversed" && status === "success")
+      )
+        return respond(503);
+    }
   }
   return respond(200);
 }

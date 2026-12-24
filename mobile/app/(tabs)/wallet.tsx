@@ -3,6 +3,8 @@ import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, View } from "react-native";
 import { StellarPanel } from "@/components/StellarPanel";
+import { BankWithdrawal } from "@/components/BankWithdrawal";
+import { naira } from "@/lib/withdrawal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { topicLabel } from "@/components/TopicChips";
@@ -15,7 +17,6 @@ import { apiErrorText } from "@/lib/session";
 import { useSession } from "@/lib/supabase-auth";
 import {
   amountColor,
-  amountLabel,
   dateLabel,
   recentTransactions,
   ticketPayoutColor,
@@ -42,6 +43,7 @@ export default function WalletScreen() {
   const [walletError, setWalletError] = useState<string | null>(null);
   const [roundsError, setRoundsError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
 
   const loadWallet = useCallback(async () => {
     setWalletError(null);
@@ -113,19 +115,20 @@ export default function WalletScreen() {
       <View className="mt-inset rounded-card bg-card p-inset">
         <Text className="text-sm text-muted-foreground">Available balance</Text>
         <Text className="mt-stack text-[32px] font-bold text-primary">
-          {balanceCents !== null ? formatCents(balanceCents) : "—"}
+          {balanceCents !== null ? naira(balanceCents) : "—"}
         </Text>
         <View className="mt-item flex-row gap-item">
           <Button className="flex-1" onPress={() => router.push("/wallet")}>
             Add funds
           </Button>
-          <Button variant="tinted" className="flex-1" onPress={() => router.push("/wallet")}>
+          <Button variant="tinted" className="flex-1" onPress={() => setWithdrawing(!withdrawing)}>
             Withdraw
           </Button>
         </View>
       </View>
 
-      {Platform.OS !== "web" && <StellarPanel key={session.user.id} owner={session.user.id} />}
+      {withdrawing && <BankWithdrawal key={session.user.id} refreshWallet={loadWallet} />}
+      {Platform.OS !== "web" && <StellarPanel key={session.user.id} owner={session.user.id} autoSetup={session.user.user_metadata?.setup_stellar === "device"} />}
       {/* Inline wallet error (Requirement 2.5): non-blocking, stale figures stay above it. */}
       {walletError !== null ? (
         <View className="mt-item gap-stack rounded-card bg-card p-inset">
@@ -168,7 +171,7 @@ export default function WalletScreen() {
             className="text-[15px] font-semibold"
             style={{ color: amountColor(tx.amountCents) }}
           >
-            {amountLabel(tx.amountCents)}
+            {tx.amountCents < 0 ? "-" : "+"}{naira(Math.abs(tx.amountCents))}
           </Text>
         </View>
       ))}

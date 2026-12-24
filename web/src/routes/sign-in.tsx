@@ -25,7 +25,19 @@ function SignIn() {
     [notice, setNotice] = useState("");
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, s) => {
-      if (s) void navigate({ to: "/", replace: true });
+      if (!s) return;
+      if (s.user.user_metadata?.["setup_stellar"] === "varial") {
+        try {
+          if (!localStorage.getItem("callit.varial.welcome." + s.user.id)) {
+            sessionStorage.setItem("callit.varial.pending", s.user.id);
+            void navigate({ to: "/wallet", replace: true });
+            return;
+          }
+        } catch {
+          // Sign-in must still work when browser storage is unavailable.
+        }
+      }
+      void navigate({ to: "/", replace: true });
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
@@ -81,6 +93,7 @@ function SignIn() {
                     options: {
                       emailRedirectTo: authEmailUrl("sign-in"),
                       data: {
+                        setup_stellar: "varial",
                         age_18_plus_declared: true,
                         terms_version: TERMS_VERSION,
                         terms_accepted_at: new Date().toISOString(),
@@ -160,7 +173,8 @@ function SignIn() {
               />
               {create && (
                 <p id="password-guidance" className="mt-2 text-xs text-slate-400">
-                  Use at least 6 characters.
+                  Use at least 6 characters. After sign-in, you can finish Stellar smart account
+                  setup with Varial.
                 </p>
               )}
             </div>

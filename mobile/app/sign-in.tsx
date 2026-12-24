@@ -23,6 +23,7 @@ import {
   recoverySuccess,
 } from "@/lib/password-recovery";
 import { registerWithTerms } from "@/lib/registration";
+import { stellar } from "@/lib/stellar-config";
 import { useThemeColors } from "@/lib/theme";
 
 type Mode = "signIn" | "create" | "email" | "code" | "password";
@@ -251,6 +252,9 @@ export default function SignInScreen() {
           )}
           {mode === "create" && (
             <View>
+              {stellar.testnet && (
+                <Text className="text-sm">After sign-in, the native app sets up a Stellar testnet wallet on this device. Your password cannot recover it.</Text>
+              )}
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: accepted, disabled: busy }}

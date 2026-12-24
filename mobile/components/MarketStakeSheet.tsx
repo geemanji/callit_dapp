@@ -7,7 +7,8 @@ import { topicLabel } from "@/components/TopicChips";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { backedOptionIndex, closesLabel, parseStakeCents, settledOutcomeLabel } from "@/lib/market";
+import { NGN, decimal, parseUnits } from "@/lib/assets";
+import { backedOptionIndex, closesLabel, settledOutcomeLabel } from "@/lib/market";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +29,20 @@ interface MarketStakeSheetProps {
   error?: string | null;
 }
 
-// The smallest preset stake; the input starts there and the player can type any cent amount.
-const DEFAULT_STAKE_CENTS = 25;
+const defaultStake = decimal(NGN.minStake, NGN.decimals);
+
+function stakeInKobo(text: string) {
+  try {
+    const amount = Number(parseUnits(text, NGN));
+    return amount >= Number(NGN.minStake) && amount <= Number(NGN.maxStake) ? amount : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The prediction sheet opened from a MarketCard (Requirement 6.3): every outcome with its pool size and
- * the player's existing stake, a cent-amount stake input with preset chips, and a "Back this call"
+ * the player's existing stake, a naira stake input with preset chips, and a "Back this call"
  * confirm button. A settled market swaps the input for the winning outcome and the player's payout
  * (Requirement 6.5); a stake error shows inline and never dismisses the sheet (Requirement 6.6).
  */
@@ -50,15 +59,15 @@ export function MarketStakeSheet({
   const winningLabel = settledOutcomeLabel(market);
 
   const [selected, setSelected] = useState<number | null>(() => backedOptionIndex(market));
-  const [stake, setStake] = useState(String(DEFAULT_STAKE_CENTS));
+  const [stake, setStake] = useState(defaultStake);
 
   // A different market resets the pick and the stake; sheet state never leaks across predictions.
   useEffect(() => {
     setSelected(backedOptionIndex(market));
-    setStake(String(DEFAULT_STAKE_CENTS));
+    setStake(defaultStake);
   }, [market]);
 
-  const stakeCents = parseStakeCents(stake);
+  const stakeCents = stakeInKobo(stake);
   const canConfirm = accepting && selected !== null && stakeCents !== null && !submitting;
 
   return (
@@ -140,13 +149,13 @@ export function MarketStakeSheet({
               {!accepting ? (
                 <Text variant="caption">Calls on this prediction are closed.</Text>
               ) : null}
-              <Text variant="caption">Your stake in cents</Text>
+              <Text variant="caption">Your stake in naira (minimum {formatCents(Number(NGN.minStake))})</Text>
               <Input
                 value={stake}
-                onChangeText={(text) => setStake(text.replace(/[^0-9]/g, ""))}
-                keyboardType="number-pad"
-                accessibilityLabel="Stake in cents"
-                placeholder={String(DEFAULT_STAKE_CENTS)}
+                onChangeText={setStake}
+                keyboardType="decimal-pad"
+                accessibilityLabel="Stake in naira"
+                placeholder={defaultStake}
               />
               <Text variant="caption">
                 Backing {selected !== null ? market.options[selected].label : "an outcome"} for{" "}
@@ -154,7 +163,7 @@ export function MarketStakeSheet({
               </Text>
               <StakeSelector
                 value={stakeCents ?? 0}
-                onChange={(cents) => setStake(String(cents))}
+                onChange={(cents) => setStake(decimal(cents, NGN.decimals))}
               />
             </View>
           )}

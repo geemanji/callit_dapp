@@ -537,12 +537,34 @@ export function verifyStaffDeposit(input: VerifyStaffDepositInput): Promise<Veri
   return api.post<VerifyStaffDepositOutput>(`/api/public/staff/transactions`, input);
 }
 
+export interface WithdrawalOptionsOutput {
+  banks: {
+    name: string;
+    code: string;
+  }[];
+  domain: "test" | "live" | "__unknown__";
+  latest: {
+    reference: string;
+    amountCents: number;
+    status: "pending" | "success" | "failed" | "reversed" | "__unknown__";
+  } | null;
+}
+export function withdrawalOptions(): Promise<WithdrawalOptionsOutput> {
+  return api.get<WithdrawalOptionsOutput>(`/api/public/wallet/withdraw`).then((data) => _knownEnums(data, {"props":{"domain":{"enum":["test","live"]},"latest":{"anyOf":{"object":{"props":{"status":{"enum":["pending","success","failed","reversed"]}}}}}}}) as WithdrawalOptionsOutput);
+}
+
 export interface WithdrawFundsInput {
   amountCents: number;
+  bankCode?: string;
+  accountNumber?: string;
+  reference?: string;
 }
 export interface WithdrawFundsOutput {
   balanceCents: number;
+  reference: string;
+  accountName?: string;
+  status: "review" | "pending" | "success" | "failed" | "reversed" | "__unknown__";
 }
 export function withdrawFunds(input: WithdrawFundsInput): Promise<WithdrawFundsOutput> {
-  return api.post<WithdrawFundsOutput>(`/api/public/wallet/withdraw`, input);
+  return api.post<WithdrawFundsOutput>(`/api/public/wallet/withdraw`, input).then((data) => _knownEnums(data, {"props":{"status":{"enum":["review","pending","success","failed","reversed"]}}}) as WithdrawFundsOutput);
 }

@@ -1,9 +1,9 @@
 type Settings = {
-  network?: string;
-  contractId?: string;
-  rpcUrl?: string;
-  verifier?: string;
-  accountHash?: string;
+  network?: string | undefined;
+  contractId?: string | undefined;
+  rpcUrl?: string | undefined;
+  verifier?: string | undefined;
+  accountHash?: string | undefined;
 };
 
 export function stellarConfig(settings: Settings) {

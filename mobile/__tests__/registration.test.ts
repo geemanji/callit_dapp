@@ -23,6 +23,7 @@ describe("registration consent", () => {
       password: "example",
       options: {
         data: {
+          setup_stellar: "device",
           terms_version: TERMS_VERSION,
           age_18_plus_declared: true,
           terms_accepted_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),

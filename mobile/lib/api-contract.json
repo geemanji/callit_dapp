@@ -275,7 +275,7 @@
           },
           "stakeCents": {
             "type": "integer",
-            "minimum": 10000,
+            "minimum": 2500,
             "maximum": 10000000
           },
           "funding": {
@@ -1532,7 +1532,7 @@
           },
           "stakeCents": {
             "type": "integer",
-            "minimum": 10000,
+            "minimum": 2500,
             "maximum": 10000000
           }
         },
@@ -1618,7 +1618,7 @@
           },
           "stakeCents": {
             "type": "integer",
-            "minimum": 10000,
+            "minimum": 2500,
             "maximum": 10000000
           }
         },
@@ -1888,6 +1888,85 @@
       }
     },
     {
+      "name": "withdrawalOptions",
+      "method": "GET",
+      "path": "/api/public/wallet/withdraw",
+      "file": "src/routes/api/public/wallet.withdraw.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "banks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ]
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string"
+                  },
+                  "amountCents": {
+                    "type": "number"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "success",
+                      "failed",
+                      "reversed"
+                    ]
+                  }
+                },
+                "required": [
+                  "reference",
+                  "amountCents",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "banks",
+          "domain",
+          "latest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "withdrawFunds",
       "method": "POST",
       "path": "/api/public/wallet/withdraw",
@@ -1901,6 +1980,18 @@
             "type": "integer",
             "minimum": 50000,
             "maximum": 100000000
+          },
+          "bankCode": {
+            "type": "string",
+            "pattern": "^\\d{2,10}$"
+          },
+          "accountNumber": {
+            "type": "string",
+            "pattern": "^\\d{10}$"
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^wd-[a-f0-9-]{36}$"
           }
         },
         "required": [
@@ -1913,17 +2004,35 @@
         "properties": {
           "balanceCents": {
             "type": "number"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "review",
+              "pending",
+              "success",
+              "failed",
+              "reversed"
+            ]
           }
         },
         "required": [
-          "balanceCents"
+          "balanceCents",
+          "reference",
+          "status"
         ],
         "additionalProperties": false
       }
     }
   ],
   "sources": {
-    "src/routes/api/public/assets.ts": "sha256:f39a7b184b5c4c593ee7df0785262f1290ec510d09eab66bd441783a9bc52fb9",
+    "src/routes/api/public/assets.ts": "sha256:82700fb1c99cf0ecb5d97ad71a8ba186bac46e45b04e72175f7796b0e6a67351",
     "src/routes/api/public/features.ts": "sha256:0bf8ce970a3b7269e2931ed57aa8c47a350e0fbf22f9783c0ac0872a202a9ee3",
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",
@@ -1947,6 +2056,6 @@
     "src/routes/api/public/version.ts": "sha256:387308158d67378fb2504cbf7d8469e0f0f4784eb6cf4c61d436f735bd87f248",
     "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
     "src/routes/api/public/wallet.ts": "sha256:e14d7c8f3ed2dc12362fc8e4bf60e678013e973fbb6eb338f3f1acf8939accd7",
-    "src/routes/api/public/wallet.withdraw.ts": "sha256:79781506931af2e246b901fdd58a9ab27b71bd8ce39bff615814dc5a3abfcb6d"
+    "src/routes/api/public/wallet.withdraw.ts": "sha256:c40a6aaf9a2e13513dc5c15a8b7f8788b8de5ee4b2630636225465e0b234a66c"
   }
 }

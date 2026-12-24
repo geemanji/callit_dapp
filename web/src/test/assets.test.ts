@@ -3,6 +3,13 @@ import { NGN, formatAsset, parseUnits } from "../../../mobile/lib/assets";
 import { walletClient } from "@/player/assets";
 import { assetAction, assetCatalog } from "@/lib/api-schemas/assets";
 import { request } from "@/player/client";
+import { StakeCents } from "@/lib/api-schemas/game";
+
+it("accepts 25 naira and rejects one kobo less", () => {
+  expect(NGN.minStake).toBe("2500");
+  expect(StakeCents.safeParse(2499).success).toBe(false);
+  expect(StakeCents.parse(2500)).toBe(2500);
+});
 
 vi.mock("@/player/client", () => ({ request: vi.fn() }));
 afterEach(() => vi.resetAllMocks());
