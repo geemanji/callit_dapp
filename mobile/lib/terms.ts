@@ -1,5 +1,5 @@
 export const TERMS_VERSION = "1.1";
-export const supportEmail = "callit_dapp@gmail.com";
+export const supportEmail = "callitdapp@gmail.com";
 export const sections = [
   [
     "Who can use CALLIT",

@@ -13,9 +13,7 @@ function Privacy() {
           <section>
             <h2>Your account</h2>
             <p>
-              Callit uses Supabase to sign you in with your email and password. Your account ID
-              connects your profile, game history and wallet. Your email also determines whether you
-              have staff access.
+              Callit handles and stores your user data safely and securedly, you can always request and deleted your data at will.
             </p>
           </section>
           <section>

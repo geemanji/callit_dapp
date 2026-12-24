@@ -327,7 +327,7 @@ it("renders the public support contact", () => {
   mount(Terms.options.component);
   expect(screen.getByRole("link", { name: /Contact support/ })).toHaveAttribute(
     "href",
-    "mailto:callit_dapp@gmail.com",
+    "mailto:callitdapp@gmail.com",
   );
 });
 it.each([
