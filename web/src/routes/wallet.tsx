@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request as api } from "@/player/client";
 import { ArrowUpRight } from "lucide-react";
 import { Transactions } from "@/player/transactions";
+import { StellarPanel } from "@/components/StellarWallet";
 export const Route = createFileRoute("/wallet")({
   component: () => (
     <Player title="Wallet">
@@ -20,7 +21,7 @@ function Overview() {
       <article>
         {quickSelector}
         <h2>Stellar (XLM)</h2>
-        <XlmTransfers />
+        <StellarPanel />
       </article>
     );
   return (
@@ -83,28 +84,11 @@ function PaymentReturn() {
   );
 }
 
-function XlmTransfers() {
-  return (
-    <div className="stack">
-      <p>XLM deposits and withdrawals are coming soon.</p>
-      <div className="chips">
-        <button className="secondary" disabled>
-          Deposit XLM
-        </button>
-        <button className="secondary" disabled>
-          Withdraw XLM
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function WalletActions() {
   const { money, request, cents, asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
   const [amount, setAmount] = useState("");
   const action = useAction();
-  if (asset.symbol === "XLM") return <XlmTransfers />;
   if (asset.id !== "NGN")
     return <p>Deposits and withdrawals for {asset.symbol} are unavailable.</p>;
   return (

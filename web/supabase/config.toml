@@ -1,5 +1,8 @@
 project_id="uzboafhfxewngbqjzczl"
 
+[auth]
+site_url = "env(VITE_APP_URL)"
+
 [auth.email.template.recovery]
 subject = "Your Callit password reset code"
 content_path = "./supabase/templates/recovery.html"

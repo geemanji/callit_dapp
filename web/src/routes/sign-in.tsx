@@ -1,4 +1,5 @@
 import { LogoLoader } from "@/player/LoadingPage";
+import { authEmailUrl } from "@/lib/auth-email-url";
 import { AuthCard, authField, authSubmit } from "@/components/AuthCard";
 import { PasswordInput } from "@/player/PasswordInput";
 import { SiteFooter } from "@/player/SiteChrome";
@@ -46,7 +47,9 @@ function SignIn() {
             setNotice("");
             try {
               if (step === "email") {
-                const { error } = await supabase.auth.resetPasswordForEmail(credentials.email);
+                const { error } = await supabase.auth.resetPasswordForEmail(credentials.email, {
+                  redirectTo: authEmailUrl("sign-in"),
+                });
                 if (error) throw new Error("Couldn’t send a code. Wait a moment and try again.");
                 setAddress(credentials.email);
                 setStep("code");
@@ -76,7 +79,7 @@ function SignIn() {
                 ? await supabase.auth.signUp({
                     ...credentials,
                     options: {
-                      emailRedirectTo: location.origin + "/sign-in",
+                      emailRedirectTo: authEmailUrl("sign-in"),
                       data: {
                         age_18_plus_declared: true,
                         terms_version: TERMS_VERSION,

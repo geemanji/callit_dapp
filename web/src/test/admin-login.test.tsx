@@ -24,6 +24,7 @@ vi.mock("@/player/staff-markets", () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
 });
 
@@ -69,6 +70,7 @@ it("clears player credentials entered on the staff form", async () => {
   expect(client.auth.signOut).toHaveBeenCalledTimes(1);
 });
 it("uses the entered credentials for a new staff account and requests email confirmation", async () => {
+  vi.stubEnv("VITE_APP_URL", "https://callit.example/");
   mount(false);
   client.auth.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
   client.auth.resend.mockResolvedValueOnce({ error: null });
@@ -90,7 +92,7 @@ it("uses the entered credentials for a new staff account and requests email conf
   expect(client.auth.resend).toHaveBeenCalledWith({
     type: "signup",
     email: "staff@example.org",
-    options: { emailRedirectTo: window.location.origin + "/admin" },
+    options: { emailRedirectTo: "https://callit.example/admin" },
   });
   expect(screen.getByPlaceholderText("Password")).toHaveValue("");
   expect(client.rpc).not.toHaveBeenCalled();

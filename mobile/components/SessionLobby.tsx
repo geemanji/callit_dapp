@@ -161,7 +161,7 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
         </Button>
         {invitedEmail !== null ? (
           <Text variant="caption" className="text-primary">
-            Invite sent to {invitedEmail}
+            Invite saved. Email queued for {invitedEmail}.
           </Text>
         ) : null}
         {inviteError !== null ? <Text className="text-destructive">{inviteError}</Text> : null}

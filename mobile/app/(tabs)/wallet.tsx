@@ -1,7 +1,8 @@
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Platform, RefreshControl, ScrollView, View } from "react-native";
+import { StellarPanel } from "@/components/StellarPanel";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { topicLabel } from "@/components/TopicChips";
@@ -124,6 +125,7 @@ export default function WalletScreen() {
         </View>
       </View>
 
+      {Platform.OS !== "web" && <StellarPanel key={session.user.id} owner={session.user.id} />}
       {/* Inline wallet error (Requirement 2.5): non-blocking, stale figures stay above it. */}
       {walletError !== null ? (
         <View className="mt-item gap-stack rounded-card bg-card p-inset">

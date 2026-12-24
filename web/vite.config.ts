@@ -10,9 +10,31 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 import { apiContractPlugin } from "./scripts/api-contract";
+import { loadEnv, type Plugin } from "vite";
+
+// Map only public Stellar settings into the shared Expo wallet modules.
+const stellarEnv: Plugin = {
+  name: "callit-stellar-env",
+  config(_, { mode }) {
+    const env = loadEnv(mode, process.cwd(), "VITE_STELLAR_");
+    const keys = ["NETWORK", "CONTRACT_ID", "RPC_URL", "VERIFIER_ID", "ACCOUNT_WASM_HASH"];
+    return {
+      define: Object.fromEntries(
+        keys.map((key) => [
+          "process.env.EXPO_PUBLIC_STELLAR_" + key,
+          JSON.stringify(env["VITE_STELLAR_" + key] ?? ""),
+        ]),
+      ),
+    };
+  },
+};
 
 export default defineConfig({
-  vite: { plugins: [apiContractPlugin()], server: { fs: { allow: [".", "../mobile/lib"] } } },
+  vite: {
+    plugins: [stellarEnv, apiContractPlugin()],
+    server: { fs: { allow: [".", "../mobile/lib"] } },
+    resolve: { dedupe: ["@supabase/supabase-js", "@stellar/stellar-sdk"] },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

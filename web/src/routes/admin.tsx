@@ -1,6 +1,7 @@
 ﻿import { PasswordInput } from "@/player/PasswordInput";
 import { AuthCard, authField, authSubmit } from "@/components/AuthCard";
 import { LoadingPage } from "@/player/LoadingPage";
+import { authEmailUrl } from "@/lib/auth-email-url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback } from "react";
@@ -87,7 +88,7 @@ function AdminPage() {
       const confirmation = await supabase.auth.resend({
         type: "signup",
         email: credentials.email,
-        options: { emailRedirectTo: window.location.origin + "/admin" },
+        options: { emailRedirectTo: authEmailUrl("admin") },
       });
       if (confirmation.error) setSignInError(confirmation.error.message);
       else setConfirmationSent(true);

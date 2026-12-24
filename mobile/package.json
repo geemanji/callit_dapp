@@ -17,6 +17,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "@expo/ui": "~58.1.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@stellar/stellar-sdk": "^17.5.0",
     "@supabase/supabase-js": "^2.120.1",
     "clsx": "^2.1.1",
     "expo": "~58.1.3",

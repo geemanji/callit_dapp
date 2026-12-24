@@ -2,3 +2,4 @@
 <p>Enter this one-time code on the Callit password reset screen.</p>
 <p style="font-size: 28px; letter-spacing: 4px"><strong>{{ .Token }}</strong></p>
 <p>Never share this code. If you didn't request a reset, you can ignore this email.</p>
+<p><a href="{{ if .RedirectTo }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}{{ end }}">Open Callit</a></p>

@@ -284,9 +284,10 @@ function Room({ id, close }: { id: string; close: () => void }) {
                       onSubmit={(e) => {
                         e.preventDefault();
                         const email = new FormData(e.currentTarget).get("email");
+                        setNotice("");
                         action.mutate(async () => {
                           await request(path + "/invites", { email });
-                          setNotice("Invite sent.");
+                          setNotice("Invite saved. Email queued for delivery.");
                         });
                       }}
                     >

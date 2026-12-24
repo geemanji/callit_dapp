@@ -98,7 +98,7 @@ afterEach(() => {
 it("previews XLM without presenting the naira balance or initiating a transfer", async () => {
   const fetcher = mount(Wallet.options.component);
   fireEvent.click(await screen.findByRole("button", { name: "XLM" }));
-  expect(screen.getByText(/withdrawals are coming soon/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Connect Varial" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Deposit XLM" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Withdraw XLM" })).toBeDisabled();
   expect(screen.queryByText("₦123.45")).toBeNull();

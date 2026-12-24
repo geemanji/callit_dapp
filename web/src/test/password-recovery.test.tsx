@@ -21,9 +21,13 @@ vi.mock("../../../mobile/lib/password-recovery", () => ({
   recoveryPrompt: "Check your inbox",
   recoverySuccess: "Password updated",
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 it("recovers a password, retries a rejected code and returns to sign-in", async () => {
+  vi.stubEnv("VITE_APP_URL", "https://callit.example/app/");
   const Page = Route.options.component as ComponentType;
   auth.resetPasswordForEmail.mockResolvedValue({ error: null });
   flow.verify.mockRejectedValueOnce(new Error()).mockResolvedValue(undefined);
@@ -35,7 +39,9 @@ it("recovers a password, retries a rejected code and returns to sign-in", async 
   enter("Email", "player@example.org");
   fireEvent.click(screen.getByText("Send reset code"));
   await screen.findByText("Check your inbox");
-  expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("player@example.org");
+  expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("player@example.org", {
+    redirectTo: "https://callit.example/app/sign-in",
+  });
   enter("Reset code", "123456");
   fireEvent.click(screen.getByText("Verify code"));
   await screen.findByText(/Check your code/);
