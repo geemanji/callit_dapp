@@ -1,4 +1,4 @@
-﻿import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
@@ -137,25 +137,17 @@ it("verifies the Paystack return without showing the transaction reference", asy
     window.history.replaceState(null, "", "/");
   }
 });
-it("verifies the chosen pending deposit by reference", async () => {
+it("shows pending deposits without manual retry controls", async () => {
   const reference = "callit-00000000-0000-4000-8000-000000000001";
   responses["paystack"] = {
     deposits: [{ reference, amount_kobo: 50000, created_at: "2026-12-23T12:00:00Z" }],
   };
   const fetcher = mount(Wallet.options.component);
-  const verify = await screen.findByRole("link", { name: /Refresh deposit of/ });
+  await screen.findByText("Pending deposits");
   expect(screen.queryByText(reference)).toBeNull();
-  expect(verify).not.toHaveAccessibleName(expect.stringContaining(reference));
-  expect(verify).toHaveAttribute("href", "/wallet?reference=" + reference);
-  expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
-  responses["paystack"] = { deposits: [] };
-  fireEvent.click(verify);
-  expect(await screen.findByText(/Deposit verified/)).toBeInTheDocument();
-  expect(fetcher).toHaveBeenCalledWith(
-    "/api/public/paystack/verify",
-    expect.objectContaining({ method: "POST", body: JSON.stringify({ reference }) }),
-  );
-  expect(screen.queryByText(reference)).toBeNull();
+  expect(screen.queryByRole("link", { name: /Refresh deposit/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Retry|Refresh|Check payment again/ })).toBeNull();
+  expect(fetcher.mock.calls.some(([url]) => url.endsWith("/paystack/verify"))).toBe(false);
 });
 it("masks both balances and remembers the choice across pages", async () => {
   mount(Wallet.options.component);
@@ -352,6 +344,8 @@ it.each([
 it("sends kobo and submits a timeout once", async () => {
   const fetcher = mount(Calls.options.component);
   fireEvent.change(await screen.findByRole("spinbutton"), { target: { value: "100.25" } });
+  expect(screen.queryByText("Live predictions")).toBeNull();
+  expect(fetcher.mock.calls.some(([url]) => url.includes("/markets"))).toBe(false);
   fireEvent.click(screen.getByText("Make your call"));
   await waitFor(() => expect(screen.getByText(/Correct answer/)).toBeInTheDocument());
   const posts = fetcher.mock.calls.filter(([, init]) => init.method === "POST");
@@ -359,4 +353,48 @@ it("sends kobo and submits a timeout once", async () => {
     { topic: "football", stakeCents: 10025 },
     { pickedIndex: null },
   ]);
+});
+
+it("joins a multiplayer invite, answers and shows the payout", async () => {
+  responses["preview"] = {
+    code: "ABCD",
+    topic: "football",
+    funding: "creator",
+    stakeCents: 10000,
+    hostName: "Ada",
+    status: "lobby",
+    joined: false,
+    players: 2,
+  };
+  responses["join"] = { id: "room" };
+  const room = {
+    topic: "football",
+    status: "live",
+    questionCount: 1,
+    potCents: 10000,
+    question: { index: 0, question: "Pick a team", options: ["Red", "Blue"], secondsLeft: 20 },
+    players: [{ name: "Sam", isMe: true, score: 0, payoutCents: 0 }],
+  };
+  responses["room"] = room;
+  const fetcher = mount(Sessions.options.component);
+  fireEvent.change(await screen.findByLabelText("Invite code"), { target: { value: "ABCD" } });
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  await screen.findByText(/Free to join/);
+  fireEvent.click(screen.getByRole("button", { name: "Join session" }));
+  const option = await screen.findByRole("button", { name: "Blue" });
+  responses["room"] = {
+    ...room,
+    status: "finished",
+    question: null,
+    players: [{ name: "Sam", isMe: true, score: 1, payoutCents: 10000 }],
+  };
+  fireEvent.click(option);
+  expect(await screen.findByText(/You won/)).toBeInTheDocument();
+  expect(screen.getByText("Final scores")).toBeInTheDocument();
+  const answers = fetcher.mock.calls.filter(([url]) => url.endsWith("/room/answer"));
+  expect(answers.map(([, init]) => JSON.parse(String(init.body)))).toEqual([
+    { index: 0, pickedIndex: 1 },
+  ]);
+  fireEvent.click(screen.getByText("Back to sessions"));
+  expect(await screen.findByText("Your sessions")).toBeInTheDocument();
 });

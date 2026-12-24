@@ -27,6 +27,20 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["feature_flags"]["Row"]>
         Relationships: []
       }
+      paystack_transfer_events: {
+        Row: {
+          domain: string
+          transfer_code: string
+          reference: string | null
+          event: string
+          amount: number
+          currency: string
+          received_at: string
+        }
+        Insert: Omit<Database["public"]["Tables"]["paystack_transfer_events"]["Row"], "received_at">
+        Update: never
+        Relationships: []
+      }
       paystack_deposits: {
         Row: {
           reference: string
@@ -35,6 +49,7 @@ export type Database = {
           domain: string
           created_at: string
           credited_at: string | null
+          failed_at: string | null
         }
         Insert: {
           reference: string
@@ -43,6 +58,7 @@ export type Database = {
           domain: string
           created_at?: string
           credited_at?: string | null
+          failed_at?: string | null
         }
         Update: Partial<Database["public"]["Tables"]["paystack_deposits"]["Row"]>
         Relationships: [{

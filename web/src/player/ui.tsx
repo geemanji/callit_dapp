@@ -29,14 +29,16 @@ export function useAction() {
 }
 export function Status({
   state,
+  allowRetry = true,
 }: {
+  allowRetry?: boolean;
   state: { isPending: boolean; error: Error | null; refetch?: () => unknown };
 }) {
   if (state.error)
     return (
       <p role="alert">
         {state.error.message}{" "}
-        {state.refetch && <button onClick={() => state.refetch?.()}>Retry</button>}
+        {allowRetry && state.refetch && <button onClick={() => state.refetch?.()}>Retry</button>}
       </p>
     );
   return state.isPending ? <LogoLoader /> : null;
@@ -108,7 +110,7 @@ function Dashboard({ title, children }: { title: string; children: ReactNode }) 
       </SiteHeader>
       <main>
         <h1>{title}</h1>
-        <Status state={me} />
+        <Status state={me} allowRetry={title !== "Wallet"} />
         {me.data && children}
       </main>
       <SiteFooter staff={me.data?.isStaff ?? false} />

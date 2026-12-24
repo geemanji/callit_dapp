@@ -109,7 +109,7 @@ export function AssetProvider({
           </option>
         ))}
       </select>
-      {catalog.error && (
+      {catalog.error && !allowPreview && (
         <button className="secondary" onClick={() => void catalog.refetch()}>
           Retry other wallets
         </button>

@@ -3,12 +3,10 @@ import { useEffect, useState } from "react";
 import type { Round } from "@/lib/api-schemas/game";
 import { useWallet } from "@/player/assets";
 import { Player, Status, Stake, Topic, useAction } from "@/player/ui";
-import { Markets } from "@/player/markets";
 export const Route = createFileRoute("/calls")({
   component: () => (
     <Player title="Calls">
       <Quiz />
-      <Markets />
     </Player>
   ),
 });

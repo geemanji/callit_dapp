@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { Copy, Trophy, Users } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Player, Status, Stake, Topic, useRead, useAction } from "@/player/ui";
 import { withInput } from "@/player/client";
 import { useWallet } from "@/player/assets";
@@ -7,7 +9,7 @@ import type { SessionState } from "@/lib/api-schemas/game";
 export const Route = createFileRoute("/multiplayer")({
   component: () => (
     <Player title="Multiplayer">
-      <Sessions />
+      <WalletSessions />
     </Player>
   ),
 });
@@ -22,8 +24,12 @@ type Preview = {
   players: number;
   status: string;
 };
+function WalletSessions() {
+  const { asset } = useWallet();
+  return <Sessions key={asset.id} />;
+}
 function Sessions() {
-  const { money, request, cents } = useWallet();
+  const { money, request, cents, setLocked } = useWallet();
   const [id, open] = useState(""),
     [preview, show] = useState<Preview>();
   const list = useRead<{
@@ -34,10 +40,16 @@ function Sessions() {
       players: number;
       potCents: number;
       code: string;
+      payoutCents: number;
+      isCreator: boolean;
     }[];
     invites: { code: string; topic: string; hostName: string }[];
-  }>("sessions");
+  }>("sessions", id ? false : 10000);
   const action = useAction();
+  useEffect(() => {
+    setLocked(action.isPending || Boolean(id));
+    return () => setLocked(false);
+  }, [action.isPending, id, setLocked]);
   function inspect(code: string) {
     show(undefined);
     action.mutate(async () => {
@@ -58,6 +70,10 @@ function Sessions() {
   return (
     <>
       <Status state={action} />
+      <p>
+        Challenge friends to a timed quiz. Highest score wins the pot. Speed breaks ties, and exact
+        ties split the pot.
+      </p>
       <div className="grid-cards">
         <article>
           <h2>Create session</h2>
@@ -88,6 +104,10 @@ function Sessions() {
               </select>
             </label>
             <button disabled={action.isPending}>Create session</button>
+            <small>
+              Your wallet is charged when you create the lobby. At least two players are needed to
+              start.
+            </small>
           </form>
         </article>
         <article>
@@ -102,6 +122,7 @@ function Sessions() {
               Invite code
               <input
                 name="code"
+                disabled={action.isPending}
                 required
                 minLength={4}
                 maxLength={20}
@@ -112,6 +133,7 @@ function Sessions() {
               Preview
             </button>
           </form>
+          {!!list.data?.invites.length && <h3>Invitations</h3>}
           {list.data?.invites.map((invite) => (
             <button
               key={invite.code}
@@ -128,9 +150,12 @@ function Sessions() {
                 {preview.hostName} · {preview.topic} · {preview.players} players · {preview.code}
               </p>
               <p>
-                {preview.funding === "each" ? "Stake per player" : "Host funded"} ·{" "}
+                {preview.funding === "each" ? "Stake per player" : "Free to join · Host funded"} ·{" "}
                 {money(preview.stakeCents)}
               </p>
+              {!preview.joined && preview.status !== "lobby" && (
+                <p>This session is closed to new players.</p>
+              )}
               <button
                 disabled={action.isPending || (!preview.joined && preview.status !== "lobby")}
                 onClick={() =>
@@ -155,12 +180,26 @@ function Sessions() {
         <Status state={list} />
         {list.data?.sessions.length === 0 && <p>Your sessions will appear here.</p>}
         {list.data?.sessions.map((s) => (
-          <button className="secondary row" key={s.id} onClick={() => open(s.id)}>
+          <button
+            className="secondary row"
+            key={s.id}
+            disabled={action.isPending}
+            onClick={() => open(s.id)}
+          >
             <span>
-              {s.topic} · {s.code}
+              {s.topic} · {s.code} {s.isCreator && "· Host"}
             </span>
             <span>
-              {s.players} players · {money(s.potCents)} · {s.status}
+              {s.players} players · Pot {money(s.potCents)} · {s.status}
+            </span>
+            <span className="accent">
+              {s.status === "finished"
+                ? s.payoutCents > 0
+                  ? "Won " + money(s.payoutCents)
+                  : "View results"
+                : s.status === "live"
+                  ? "Resume"
+                  : "Open lobby"}
             </span>
           </button>
         ))}
@@ -169,30 +208,42 @@ function Sessions() {
   );
 }
 function Room({ id, close }: { id: string; close: () => void }) {
-  const { money, request, setLocked } = useWallet();
-  useEffect(() => {
-    setLocked(true);
-    return () => setLocked(false);
-  }, [setLocked]);
+  const { money, request, asset } = useWallet();
+  const client = useQueryClient();
   const path = "sessions/" + encodeURIComponent(id);
-  const room = useRead<typeof SessionState._output>(path, 2000),
+  const [ended, setEnded] = useState(false);
+  const room = useRead<typeof SessionState._output>(path, ended ? false : 2000),
     action = useAction();
   const s = room.data,
     q = s?.question;
   const [notice, setNotice] = useState("");
   const [answered, setAnswered] = useState<number>();
+  const [now, setNow] = useState(Date.now);
+  const deadline = room.dataUpdatedAt + (q?.secondsLeft ?? 0) * 1000;
+  const left = Math.max(0, Math.ceil((deadline - Math.max(now, room.dataUpdatedAt)) / 1000));
   useEffect(() => {
-    if (!q || q.secondsLeft > 0 || answered === q.index || action.isPending || action.error) return;
+    if (!q) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [q]);
+  useEffect(() => {
+    if (s?.status !== "finished" && s?.status !== "cancelled") return;
+    setEnded(true);
+    void client.invalidateQueries({ queryKey: ["player", asset.id, "me"] });
+  }, [s?.status, client, asset.id]);
+  useEffect(() => {
+    if (!q || left > 0 || answered === q.index || action.isPending || action.error) return;
     action.mutate(async () => {
       await request(path + "/answer", { index: q.index, pickedIndex: null });
       setAnswered(q.index);
       setNotice("Time’s up.");
     });
-  }, [q, answered, action.isPending, action.error, action.mutate, path]);
+  }, [q, left, answered, action.isPending, action.error, action.mutate, path]);
+  const me = s?.players.find((p) => p.isMe);
   return (
     <>
       <div>
-        <button onClick={close} className="secondary">
+        <button onClick={close} disabled={action.isPending} className="secondary">
           ← Your sessions
         </button>
       </div>
@@ -213,6 +264,20 @@ function Room({ id, close }: { id: string; close: () => void }) {
                   Invite code <strong>{s.code}</strong> · {money(s.stakeCents)} ·{" "}
                   {s.funding === "each" ? "Each player pays" : "Host funded"}
                 </p>
+                <button
+                  className="secondary inline-flex items-center justify-center gap-2"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(s.code);
+                      setNotice("Code copied.");
+                    } catch {
+                      setNotice("Copy the invite code above manually.");
+                    }
+                  }}
+                >
+                  <Copy size={16} aria-hidden />
+                  Copy code
+                </button>
                 {s.isCreator ? (
                   <>
                     <form
@@ -233,6 +298,8 @@ function Room({ id, close }: { id: string; close: () => void }) {
                         Invite
                       </button>
                     </form>
+                    {s.invites.length > 0 && <small>Invited · {s.invites.join(", ")}</small>}
+                    {s.players.length < 2 && <p>Waiting for another player to join.</p>}
                     <button
                       disabled={action.isPending || s.players.length < 2}
                       onClick={() =>
@@ -267,28 +334,34 @@ function Room({ id, close }: { id: string; close: () => void }) {
               (q ? (
                 <>
                   <p>
-                    Question {q.index + 1} of {s.questionCount} · {q.secondsLeft}s
+                    Question {q.index + 1} of {s.questionCount} · {left}s remaining
                   </p>
+                  <progress
+                    aria-label="Seconds remaining"
+                    className="w-full accent-[#eef20a]"
+                    max={20}
+                    value={left}
+                  />
                   <h2>{q.question}</h2>
-                  {q.secondsLeft <= 0 && action.error && (
+                  {left <= 0 && action.error && (
                     <button onClick={() => action.reset()}>Retry timeout</button>
                   )}
                   {q.options.map((o, i) => (
                     <button
                       key={i}
                       className="secondary"
-                      disabled={action.isPending || answered === q.index || q.secondsLeft <= 0}
+                      disabled={action.isPending || answered === q.index || left <= 0}
                       onClick={() =>
                         action.mutate(async () => {
                           const result = await request<{ correct: boolean; correctIndex: number }>(
                             path + "/answer",
-                            { index: q.index, pickedIndex: i },
+                            { index: q.index, pickedIndex: Date.now() < deadline ? i : null },
                           );
                           setAnswered(q.index);
                           setNotice(
                             result.correct
-                              ? "Correct!"
-                              : "Correct answer · " + q.options[result.correctIndex],
+                              ? `Question ${q.index + 1} · Correct!`
+                              : `Question ${q.index + 1} · Correct answer · ${q.options[result.correctIndex]}`,
                           );
                         })
                       }
@@ -300,19 +373,38 @@ function Room({ id, close }: { id: string; close: () => void }) {
               ) : (
                 <p>Waiting for the other players…</p>
               ))}
-            {notice && <p role="status">{notice}</p>}
+            {s.status === "cancelled" && <p>The host cancelled this session.</p>}
+            {s.status === "finished" && me && (
+              <>
+                <Trophy className="accent" size={36} aria-hidden />
+                <h2>
+                  {me.payoutCents > 0 ? "You won " + money(me.payoutCents) : "Session complete"}
+                </h2>
+                <p>
+                  You scored {me.score} out of {s.questionCount}.
+                </p>
+                <button onClick={close}>Back to sessions</button>
+              </>
+            )}
+            {notice && !ended && <p role="status">{notice}</p>}
           </article>
           <article>
-            <h2>{s.status === "finished" ? "Final scores" : "Players"}</h2>
+            <h2 className="flex items-center gap-2">
+              <Users size={22} aria-hidden />
+              {s.status === "finished" ? "Final scores" : `Players (${s.players.length})`}
+            </h2>
             {s.players.map((p, i) => (
               <div className="row" key={i}>
                 <span>
+                  {s.status === "finished" && (p.payoutCents > 0 ? "🏆 " : "")}
                   {p.name}
                   {p.isHost ? " · host" : ""}
                   {p.isMe ? " (you)" : ""}
                 </span>
                 <strong>
-                  {p.score} pts {p.payoutCents > 0 && money(p.payoutCents)}
+                  {s.status === "lobby" ? "Joined" : `${p.score} pts`}{" "}
+                  {s.status === "live" && p.finished && "· Done"}{" "}
+                  {p.payoutCents > 0 && money(p.payoutCents)}
                 </strong>
               </div>
             ))}

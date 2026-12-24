@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "./client";
 import { useWallet } from "./assets";
 import { Status, useRead } from "./ui";
@@ -17,7 +17,7 @@ export function Transactions({ limit, children }: { limit?: number; children?: R
   }>("wallet");
   return (
     <>
-      <Status state={wallet} />
+      <Status state={wallet} allowRetry={!limit} />
       {wallet.data && (
         <>
           <div>
@@ -48,74 +48,36 @@ export function Transactions({ limit, children }: { limit?: number; children?: R
 type Deposit = { reference: string; amount_kobo: number; created_at: string };
 
 function PendingDeposits() {
-  const payments = useRead<{ deposits: Deposit[] }>("paystack");
-  const [confirmed, setConfirmed] = useState("");
-  if (payments.error) return <Status state={payments} />;
-  return (
-    <>
-      {confirmed && (
-        <p role="status" className="accent">
-          Deposit verified. Your NGN balance has been updated.
-        </p>
-      )}
-      {!!payments.data?.deposits.length && (
-        <section>
-          <h2>Pending deposits</h2>
-          {payments.data.deposits.map((deposit) => (
-            <PendingDeposit key={deposit.reference} deposit={deposit} onConfirmed={setConfirmed} />
-          ))}
-        </section>
-      )}
-    </>
-  );
-}
-
-function PendingDeposit({
-  deposit,
-  onConfirmed,
-}: {
-  deposit: Deposit;
-  onConfirmed: (reference: string) => void;
-}) {
-  const client = useQueryClient();
   const { money } = useWallet();
-  const verify = useMutation({
-    mutationFn: (reference: string) =>
-      request<{ credited: boolean }>("paystack/verify", { reference }),
-    onSuccess: async ({ credited }) => {
-      if (credited) {
-        onConfirmed(deposit.reference);
-        await Promise.all(
-          ["me", "wallet", "paystack"].map((path) =>
-            client.invalidateQueries({ queryKey: ["player", "NGN", path] }),
-          ),
-        );
-      }
-    },
+  const client = useQueryClient();
+  const previous = useRef<Deposit[]>([]);
+  const payments = useQuery({
+    queryKey: ["player", "NGN", "paystack"],
+    queryFn: () => request<{ deposits: Deposit[] }>("paystack"),
+    refetchInterval: (query) => (query.state.data?.deposits.length ? 10000 : false),
+    retry: 2,
   });
+  const deposits = payments.data?.deposits;
+  useEffect(() => {
+    if (!deposits) return;
+    if (previous.current.some((old) => !deposits.some((row) => row.reference === old.reference))) {
+      for (const path of ["wallet", "me"])
+        void client.invalidateQueries({ queryKey: ["player", "NGN", path] });
+    }
+    previous.current = deposits;
+  }, [client, deposits]);
+  if (payments.error) return <Status state={payments} allowRetry={false} />;
+  if (!deposits?.length) return null;
   return (
-    <div className="result">
-      <div className="row">
-        <b>Paystack · {money(deposit.amount_kobo)}</b>
-        <a
-          className="verify-payment"
-          href={"/wallet?reference=" + encodeURIComponent(deposit.reference)}
-          aria-disabled={verify.isPending}
-          aria-label={`Refresh deposit of ${money(deposit.amount_kobo)} from ${new Date(deposit.created_at).toLocaleString()}`}
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            if (!verify.isPending) verify.mutate(deposit.reference);
-          }}
-        >
-          {verify.isPending ? "Refreshing…" : "Refresh"}
-        </a>
-      </div>
-      <p>{new Date(deposit.created_at).toLocaleString()}</p>
-      {verify.error && <p role="alert">{verify.error.message}</p>}
-      {verify.data?.credited === false && (
-        <p role="status">Payment not confirmed yet. Check again before paying again.</p>
-      )}
-    </div>
+    <section>
+      <h2>Pending deposits</h2>
+      <p>Payments update automatically. If charged, wait for confirmation before paying again.</p>
+      {deposits.map((deposit) => (
+        <div key={deposit.reference} className="row result">
+          <b>Paystack · {money(deposit.amount_kobo)}</b>
+          <small>{new Date(deposit.created_at).toLocaleString()}</small>
+        </div>
+      ))}
+    </section>
   );
 }

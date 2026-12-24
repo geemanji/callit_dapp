@@ -8,7 +8,6 @@ import {
   Trophy,
   User,
   Menu,
-  ChevronRight,
   Mail,
   ArrowUpRight,
   History,
@@ -32,21 +31,28 @@ export function SiteHeader({ title, children }: { title: string; children?: Reac
   const current = title === "Call it before it happens" ? "Home" : title;
   return (
     <header className="site-header">
-      <Link to="/">
+      <Link to="/" className="site-brand">
         <img src="/logo.png" alt="Callit" width={40} height={40} />
+        <span aria-hidden>callit</span>
       </Link>
       {children && <div className="site-wallet">{children}</div>}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger className="crumb" aria-label={`Open menu, current page ${current}`}>
-          <Menu size={19} /> Menu <ChevronRight size={15} /> <span>{current}</span>
-        </SheetTrigger>
+        <nav className="site-tabs" aria-label="Quick navigation">
+          {pages.map(([to, label, Icon]) => (
+            <Link key={to} to={to} activeOptions={{ exact: true }}>
+              <Icon size={20} aria-hidden /> {label}
+            </Link>
+          ))}
+          <SheetTrigger aria-label={`Open menu, current page ${current}`}>
+            <Menu size={20} aria-hidden /> Menu
+          </SheetTrigger>
+        </nav>
         <SheetContent
           side="right"
           aria-describedby={undefined}
           className="overflow-y-auto border-[#29303a] bg-[#0c1016] text-white"
         >
-          <SheetTitle className="sr-only">Main menu</SheetTitle>
-          <img src="/logo.png" alt="Callit" width={36} height={36} />
+          <SheetTitle className="text-white">Main menu</SheetTitle>
           <nav className="site-menu" aria-label="Main">
             {pages.map(([to, label, Icon]) => (
               <Link key={to} to={to} activeOptions={{ exact: true }} onClick={() => setOpen(false)}>

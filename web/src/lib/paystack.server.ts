@@ -96,6 +96,7 @@ export async function pendingPayments(userId: string) {
     .eq("user_id", userId)
     .eq("domain", domain)
     .is("credited_at", null)
+    .is("failed_at", null)
     .order("created_at", { ascending: false });
   if (error) throw apiError(503, "Unable to load pending deposits.");
   return { deposits: data };
@@ -131,24 +132,99 @@ export async function confirmPayment(reference: string, owner?: string) {
   return { credited: true };
 }
 
-export async function webhook(request: Request) {
-  const signature = request.headers.get("x-paystack-signature") ?? "";
-  if (!/^[a-f0-9]{128}$/i.test(signature)) return new Response(null, { status: 401 });
-  const raw = await request.arrayBuffer();
+async function signed(request: Request, raw: ArrayBuffer) {
+  const header = request.headers.get("paystack-signature");
+  const secret = process.env["PAYSTACK_WEBHOOK_SECRET"]?.trim();
+  // Once a signing secret is configured, never downgrade to the API key.
+  if (secret && !secret.startsWith("whsec_")) return false;
+  let signatures = [request.headers.get("x-paystack-signature") ?? ""];
+  let payload = raw;
+  if (header !== null) {
+    if (!secret) return false;
+    const fields = header.split(",").map((part) => part.trim());
+    const timestamp = fields.find((v) => v.startsWith("t="))?.slice(2);
+    if (
+      !timestamp ||
+      !/^\d+$/.test(timestamp) ||
+      Math.abs(Date.now() / 1000 - Number(timestamp)) > 300
+    )
+      return false;
+    signatures = fields
+      .filter((v) => /^v1=whk_[^:]+:/.test(v))
+      .map((v) => v.slice(v.indexOf(":") + 1));
+    const prefix = new TextEncoder().encode(timestamp + ".");
+    const bytes = new Uint8Array(prefix.length + raw.byteLength);
+    bytes.set(prefix);
+    bytes.set(new Uint8Array(raw), prefix.length);
+    payload = bytes.buffer;
+  } else if (secret) return false;
+  const valid = signatures.filter((s) => /^[a-f0-9]{128}$/i.test(s));
+  if (!valid.length) return false;
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(config().key),
+    new TextEncoder().encode(secret || config().key),
     { name: "HMAC", hash: "SHA-512" },
     false,
     ["verify"],
   );
-  const bytes = Uint8Array.from(signature.match(/../g)!, (pair) => parseInt(pair, 16));
-  if (!(await crypto.subtle.verify("HMAC", key, bytes, raw)))
-    return new Response(null, { status: 401 });
-  const event = JSON.parse(new TextDecoder().decode(raw));
-  if (event.event === "charge.success" && /^callit-[a-f0-9-]{36}$/.test(event.data?.reference)) {
-    const result = await confirmPayment(event.data.reference);
-    if (!result.credited) return new Response(null, { status: 503 });
+  for (const signature of valid) {
+    const bytes = Uint8Array.from(signature.match(/../g)!, (pair) => parseInt(pair, 16));
+    if (await crypto.subtle.verify("HMAC", key, bytes, payload)) return true;
   }
-  return new Response(null, { status: 200 });
+  return false;
+}
+
+export async function webhook(request: Request) {
+  const respond = (status: number) => new Response(null, { status });
+  const raw = await request.arrayBuffer();
+  if (!(await signed(request, raw))) return respond(401);
+  let body;
+  try {
+    body = JSON.parse(new TextDecoder().decode(raw));
+  } catch {
+    return respond(400);
+  }
+  if (typeof body?.event !== "string") return respond(400);
+  const { event, data } = body;
+  const { domain } = config();
+  if (data?.domain && data.domain !== domain) return respond(200);
+  if (event === "charge.success" || event === "charge.failed") {
+    const reference = data?.reference;
+    if (typeof reference !== "string" || !/^callit-[a-f0-9-]{36}$/.test(reference))
+      return respond(200);
+    if (event === "charge.success") {
+      const result = await confirmPayment(reference);
+      return respond(result.credited ? 200 : 503);
+    }
+    const { error } = await db
+      .from("paystack_deposits")
+      .update({ failed_at: new Date().toISOString() })
+      .eq("domain", domain)
+      .eq("reference", reference)
+      .is("credited_at", null)
+      .is("failed_at", null);
+    if (error) return respond(503);
+  } else if (["transfer.success", "transfer.failed", "transfer.reversed"].includes(event)) {
+    if (
+      typeof data?.transfer_code !== "string" ||
+      !data.transfer_code ||
+      !Number.isSafeInteger(data.amount) ||
+      data.amount <= 0 ||
+      typeof data.currency !== "string"
+    )
+      return respond(400);
+    const { error } = await db.from("paystack_transfer_events").upsert(
+      {
+        domain,
+        event,
+        transfer_code: data.transfer_code,
+        reference: typeof data.reference === "string" ? data.reference : null,
+        amount: data.amount,
+        currency: data.currency,
+      },
+      { onConflict: "domain,transfer_code,event", ignoreDuplicates: true },
+    );
+    if (error) return respond(503);
+  }
+  return respond(200);
 }

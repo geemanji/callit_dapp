@@ -37,6 +37,7 @@ export async function listStaffTransactions(
         .select("reference,user_id,amount_kobo,created_at")
         .eq("domain", domain)
         .is("credited_at", null)
+        .is("failed_at", null)
         .order("created_at", { ascending: false })
         .order("reference")
         .range(start, start + size)

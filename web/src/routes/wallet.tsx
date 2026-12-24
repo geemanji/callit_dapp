@@ -54,6 +54,10 @@ function PaymentReturn() {
     queryFn: () => api<{ credited: boolean }>("paystack/verify", { reference }),
     retry: false,
     refetchOnWindowFocus: false,
+    refetchInterval: (query) =>
+      query.state.data?.credited || query.state.dataUpdateCount + query.state.errorUpdateCount >= 6
+        ? false
+        : 10000,
   });
   useEffect(() => {
     if (result.data?.credited) {
@@ -73,11 +77,8 @@ function PaymentReturn() {
     <div className="stack">
       <p role="status">
         {result.error?.message ??
-          "Payment is not confirmed yet. If you were charged, check again before making another payment."}
+          "Payment is not confirmed yet. If you were charged, wait for confirmation before making another payment."}
       </p>
-      <button className="secondary" onClick={() => void result.refetch()}>
-        Check payment again
-      </button>
     </div>
   );
 }

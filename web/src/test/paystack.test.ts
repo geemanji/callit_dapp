@@ -11,6 +11,8 @@ const db = vi.hoisted(() => ({
   order: vi.fn(),
   maybeSingle: vi.fn(),
   insert: vi.fn(),
+  update: vi.fn().mockReturnThis(),
+  upsert: vi.fn().mockResolvedValue({ error: null }),
   rpc: vi.fn(),
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: db }));
@@ -25,6 +27,7 @@ const payment = {
   status: "success",
 };
 beforeEach(() => {
+  vi.stubEnv("PAYSTACK_WEBHOOK_SECRET", undefined);
   vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_dummy");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "dummy");
   vi.stubEnv("VITE_APP_URL", "https://example.org");
@@ -129,4 +132,65 @@ it("verifies signed callbacks before crediting the saved deposit", async () => {
 it("rejects unsigned webhooks", async () => {
   expect((await webhook(new Request("https://example.org", { method: "POST" }))).status).toBe(401);
   expect(db.rpc).not.toHaveBeenCalled();
+});
+
+function deliver(
+  event: string,
+  timestamp = Math.floor(Date.now() / 1000),
+  signingKey = "whsec_dummy",
+) {
+  vi.stubGlobal("crypto", webcrypto);
+  vi.stubEnv("PAYSTACK_WEBHOOK_SECRET", "whsec_dummy");
+  const data = {
+    ...payment,
+    reference: "callit-00000000-0000-4000-8000-000000000001",
+    transfer_code: "TRF_123",
+  };
+  const body = JSON.stringify({ event, data });
+  const signature = createHmac("sha512", signingKey)
+    .update(timestamp + "." + body)
+    .digest("hex");
+  return webhook(
+    new Request("https://example.org/api/paystack-webhook", {
+      method: "POST",
+      body,
+      headers: {
+        "Paystack-Signature": `t=${timestamp},v1=whk_old:${"0".repeat(128)},v1=whk_new:${signature}`,
+      },
+    }),
+  );
+}
+it("requires the configured signing secret and rejects fallback to the API key", async () => {
+  expect((await deliver("charge.failed", undefined, "whsec_wrong")).status).toBe(401);
+  const body = JSON.stringify({ event: "transfer.success", data: payment });
+  const legacy = createHmac("sha512", "sk_test_dummy").update(body).digest("hex");
+  for (const headers of [new Headers(), new Headers({ "x-paystack-signature": legacy })]) {
+    const request = new Request("https://example.org", { method: "POST", body, headers });
+    expect((await webhook(request)).status).toBe(401);
+  }
+  expect(db.from).not.toHaveBeenCalled();
+  expect(db.rpc).not.toHaveBeenCalled();
+});
+it("marks only unsettled deposits failed", async () => {
+  expect((await deliver("charge.failed")).status).toBe(200);
+  expect(db.update).toHaveBeenCalledWith({ failed_at: expect.any(String) });
+  expect(db.is).toHaveBeenCalledWith("credited_at", null);
+  expect(db.rpc).not.toHaveBeenCalled();
+});
+it.each(["transfer.success", "transfer.failed", "transfer.reversed"])(
+  "records %s idempotently without changing balances",
+  async (event) => {
+    for (let count = 0; count < 2; count++) expect((await deliver(event)).status).toBe(200);
+    expect(db.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: "test", event, transfer_code: "TRF_123" }),
+      { onConflict: "domain,transfer_code,event", ignoreDuplicates: true },
+    );
+    expect(db.rpc).not.toHaveBeenCalled();
+  },
+);
+it("rejects stale signed events and asks for redelivery on storage errors", async () => {
+  expect((await deliver("transfer.failed", 1)).status).toBe(401);
+  expect(db.upsert).not.toHaveBeenCalled();
+  db.upsert.mockResolvedValueOnce({ error: { message: "offline" } });
+  expect((await deliver("transfer.failed")).status).toBe(503);
 });
