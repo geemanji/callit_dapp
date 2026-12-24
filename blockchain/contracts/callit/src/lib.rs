@@ -1,5 +1,7 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracterror, contracttype, symbol_short, Address, Env, Symbol};
+use soroban_sdk::{
+    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
+};
 
 // ── Storage key helpers ──────────────────────────────────────────────────────
 
@@ -9,6 +11,8 @@ pub enum DataKey {
     PredCount,
     Pred(u64),
     Stake(Address, u64),
+    Balance(Address),
+    Pool(u64, u32),
 }
 
 // ── On-chain types ───────────────────────────────────────────────────────────
@@ -46,6 +50,11 @@ pub enum Error {
     InvalidOutcome = 6,
     InvalidAmount = 7,
     InvalidOutcomeCount = 8,
+    InsufficientBalance = 9,
+    NotFinal = 10,
+    NoStake = 11,
+    AlreadyStaked = 12,
+    Overflow = 13,
 }
 
 // ── Contract ─────────────────────────────────────────────────────────────────
@@ -55,13 +64,53 @@ pub struct CallitContract;
 
 #[contractimpl]
 impl CallitContract {
-    /// Set the admin. Can only be called once.
-    pub fn initialize(env: Env, admin: Address) -> Result<(), Error> {
-        if env.storage().persistent().has(&DataKey::Admin) {
-            return Err(Error::AlreadyInitialized);
-        }
+    pub fn __constructor(env: Env, admin: Address) {
         env.storage().persistent().set(&DataKey::Admin, &admin);
-        Ok(())
+    }
+
+    pub fn xlm(env: Env) -> Address {
+        #[cfg(test)]
+        if let Some(asset) = env.storage().instance().get(&symbol_short!("mock")) {
+            return asset;
+        }
+        // XDR Asset::Native is the four-byte discriminant 0.
+        env.deployer()
+            .with_stellar_asset(soroban_sdk::Bytes::from_array(&env, &[0; 4]))
+            .deployed_address()
+    }
+
+    pub fn balance(env: Env, user: Address) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Balance(user))
+            .unwrap_or(0)
+    }
+
+    pub fn deposit(env: Env, user: Address, amount: i128) -> Result<i128, Error> {
+        user.require_auth();
+        if amount <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        soroban_sdk::token::Client::new(&env, &Self::xlm(env.clone())).transfer(
+            &user,
+            &env.current_contract_address(),
+            &amount,
+        );
+        adjust(&env, user, amount)
+    }
+
+    pub fn withdraw(env: Env, user: Address, amount: i128) -> Result<i128, Error> {
+        user.require_auth();
+        if amount <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        let available = adjust(&env, user.clone(), -amount)?;
+        soroban_sdk::token::Client::new(&env, &Self::xlm(env.clone())).transfer(
+            &env.current_contract_address(),
+            &user,
+            &amount,
+        );
+        Ok(available)
     }
 
     /// Admin creates a prediction. Returns the new prediction ID.
@@ -101,7 +150,7 @@ impl CallitContract {
         Ok(id)
     }
 
-    /// Any caller places (or updates) a stake on an outcome.
+    /// One funded position per user per prediction.
     pub fn place_stake(
         env: Env,
         caller: Address,
@@ -124,6 +173,15 @@ impl CallitContract {
         if outcome_index >= pred.outcome_count {
             return Err(Error::InvalidOutcome);
         }
+        if Self::get_stake(env.clone(), caller.clone(), prediction_id).is_some() {
+            return Err(Error::AlreadyStaked);
+        }
+        adjust(&env, caller.clone(), -amount)?;
+        let pool = Self::pool(env.clone(), prediction_id, outcome_index);
+        env.storage().persistent().set(
+            &DataKey::Pool(prediction_id, outcome_index),
+            &pool.checked_add(amount).ok_or(Error::Overflow)?,
+        );
         let stake = Stake {
             user: caller.clone(),
             prediction_id,
@@ -171,6 +229,62 @@ impl CallitContract {
         Ok(())
     }
 
+    pub fn pool(env: Env, prediction_id: u64, outcome: u32) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Pool(prediction_id, outcome))
+            .unwrap_or(0)
+    }
+
+    pub fn cancel(env: Env, prediction_id: u64) -> Result<(), Error> {
+        let admin: Address = env
+            .storage()
+            .persistent()
+            .get(&DataKey::Admin)
+            .ok_or(Error::NotInitialized)?;
+        admin.require_auth();
+        let mut pred = Self::get_prediction(env.clone(), prediction_id)?;
+        if pred.status != symbol_short!("open") {
+            return Err(Error::PredictionNotOpen);
+        }
+        pred.status = symbol_short!("cancelled");
+        env.storage()
+            .persistent()
+            .set(&DataKey::Pred(prediction_id), &pred);
+        Ok(())
+    }
+
+    pub fn claim(env: Env, user: Address, prediction_id: u64) -> Result<i128, Error> {
+        user.require_auth();
+        let pred = Self::get_prediction(env.clone(), prediction_id)?;
+        if pred.status == symbol_short!("open") {
+            return Err(Error::NotFinal);
+        }
+        let stake =
+            Self::get_stake(env.clone(), user.clone(), prediction_id).ok_or(Error::NoStake)?;
+        let winners = Self::pool(env.clone(), prediction_id, pred.winning_outcome);
+        let payout = if winners == 0 {
+            // Cancelled or no winning positions.
+            stake.amount
+        } else if stake.outcome_index != pred.winning_outcome {
+            0
+        } else {
+            let mut total = 0i128;
+            for i in 0..pred.outcome_count {
+                total = total
+                    .checked_add(Self::pool(env.clone(), prediction_id, i))
+                    .ok_or(Error::Overflow)?;
+            }
+            // XLM supply fits in i64, so its square fits in i128.
+            total.checked_mul(stake.amount).ok_or(Error::Overflow)? / winners
+        };
+        env.storage()
+            .persistent()
+            .remove(&DataKey::Stake(user.clone(), prediction_id));
+        adjust(&env, user, payout)?;
+        Ok(payout)
+    }
+
     /// Read a prediction.
     pub fn get_prediction(env: Env, prediction_id: u64) -> Result<Prediction, Error> {
         env.storage()
@@ -180,15 +294,24 @@ impl CallitContract {
     }
 
     /// Read a user's stake on a prediction, if any.
-    pub fn get_stake(
-        env: Env,
-        user: Address,
-        prediction_id: u64,
-    ) -> Option<Stake> {
+    pub fn get_stake(env: Env, user: Address, prediction_id: u64) -> Option<Stake> {
         env.storage()
             .persistent()
             .get(&DataKey::Stake(user, prediction_id))
     }
+}
+
+fn adjust(env: &Env, user: Address, delta: i128) -> Result<i128, Error> {
+    let next = CallitContract::balance(env.clone(), user.clone())
+        .checked_add(delta)
+        .ok_or(Error::Overflow)?;
+    if next < 0 {
+        return Err(Error::InsufficientBalance);
+    }
+    env.storage()
+        .persistent()
+        .set(&DataKey::Balance(user), &next);
+    Ok(next)
 }
 
 mod test;
