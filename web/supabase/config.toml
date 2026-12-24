@@ -1,1 +1,5 @@
 project_id="uzboafhfxewngbqjzczl"
+
+[auth.email.template.recovery]
+subject = "Your Callit password reset code"
+content_path = "./supabase/templates/recovery.html"
