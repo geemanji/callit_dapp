@@ -100,10 +100,11 @@ it("parses XLM and prediction IDs without floating point conversion", () => {
     "922337203685.4775808",
   ])
     expect(() => stroops(value)).toThrow();
-  expect(scValToNative(predictionId("9007199254740993"))).toBe(
-    9007199254740993n,
+  const id = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+  expect(scValToNative(predictionId(id))).toBe(
+    BigInt("0x" + id.replaceAll("-", "")),
   );
-  expect(() => predictionId("18446744073709551616")).toThrow();
+  expect(() => predictionId("1")).toThrow();
 });
 
 it("retains an ambiguous submission until confirmation and prevents resubmission", async () => {

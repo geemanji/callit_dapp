@@ -1710,6 +1710,64 @@
       }
     },
     {
+      "name": "stellarStakeTerms",
+      "method": "GET",
+      "path": "/api/public/markets/stellar",
+      "file": "src/routes/api/public/markets.stellar.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "closes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "decision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "closes",
+          "count",
+          "decision",
+          "signature"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateProfile",
       "method": "PATCH",
       "path": "/api/public/me",
@@ -2037,6 +2095,7 @@
     "src/routes/api/public/leaderboard.ts": "sha256:e708712f819af57cb893c542c4640861e1bb35593d1d23bcfee5a6544533c793",
     "src/routes/api/public/markets.$id.settle.ts": "sha256:5fe08471b00d3a8b934f0bbb26f489375cc856972d454770f6cffe65216939fb",
     "src/routes/api/public/markets.$id.stake.ts": "sha256:809d68c55d02d53d046155ceeef81e6d207b4b05cd3c8e35f194b421850b59d3",
+    "src/routes/api/public/markets.stellar.ts": "sha256:99dcebacd4e3960107f3463437f6acf93d9ec7c7d8a8daea34c8b35c37fb7325",
     "src/routes/api/public/markets.ts": "sha256:602b68b6b904fee7d8250c24ed6e1f04afc8ec8248296a3014421cb3cf0a6ae1",
     "src/routes/api/public/me.ts": "sha256:083af08025ad2a10895df1ea1cadeb20201f9ed1b68d8874b1965a551b6064b9",
     "src/routes/api/public/paystack.ts": "sha256:1037584c02dc76b38251722a908491d176c3b80ab6decc5fb2af7d777047ea20",

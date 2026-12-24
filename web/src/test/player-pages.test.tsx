@@ -95,12 +95,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+it("opens the Stellar wallet from the Calls navbar without changing the game currency", async () => {
+  mount(Calls.options.component);
+  const xlm = await screen.findByRole("option", { name: "XLM" });
+  fireEvent.change(screen.getByLabelText("Wallet asset"), {
+    target: { value: xlm.getAttribute("value") },
+  });
+  expect(auth.navigate).toHaveBeenCalledWith({ to: "/wallet" });
+  expect(screen.getByLabelText("Wallet asset")).toHaveValue("NGN");
+  cleanup();
+  mount(Wallet.options.component);
+  expect(await screen.findByRole("button", { name: "Connect Varial" })).toBeEnabled();
+  expect(screen.getByLabelText("Wallet asset")).toHaveValue("preview/xlm");
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
+  expect(await screen.findByText("Available balance")).toBeInTheDocument();
+});
 it("previews XLM without presenting the naira balance or initiating a transfer", async () => {
   const fetcher = mount(Wallet.options.component);
   fireEvent.click(await screen.findByRole("button", { name: "XLM" }));
   expect(screen.getByRole("button", { name: "Connect Varial" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Deposit XLM" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Withdraw XLM" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Withdraw XLM" })).toBeNull();
   expect(screen.queryByText("₦123.45")).toBeNull();
   expect(fetcher.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "NGN" }));

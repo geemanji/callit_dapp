@@ -38,11 +38,12 @@ export function formatXlm(amount: bigint) {
 
 export type Action =
   "topup" | "return" | "deposit" | "withdraw" | "place_stake" | "claim";
-export type Prediction = {
-  question: string;
-  status: string;
-  outcome_count: number;
-  winning_outcome: number;
+export type StakeTerms = {
+  id: string;
+  closes: number;
+  count: number;
+  decision: number;
+  signature: string;
 };
 export type Signer = {
   address: string;
@@ -60,9 +61,11 @@ export type PendingStore = {
   save: (hash: string | null) => Promise<void>;
 };
 export function predictionId(id: string) {
-  if (!/^[1-9]\d{0,19}$/.test(id) || BigInt(id) > 18446744073709551615n)
-    throw Error("Enter a valid prediction ID.");
-  return nativeToScVal(BigInt(id), { type: "u64" });
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  )
+    throw Error("Invalid market ID.");
+  return nativeToScVal(BigInt("0x" + id.replaceAll("-", "")), { type: "u128" });
 }
 
 function hashOf(tx: { hash(): Uint8Array }) {
@@ -135,9 +138,6 @@ export class StellarWallet {
       throw Error("Unexpected Stellar asset.");
     return this.read("balance", this.user);
   }
-  async prediction(id: string): Promise<Prediction> {
-    return this.read("get_prediction", predictionId(id));
-  }
   async pending() {
     return (await this.store.read())?.split(":")[0] ?? null;
   }
@@ -159,22 +159,49 @@ export class StellarWallet {
       throw Error("Transaction failed on " + stellar.name + ".");
     return hash;
   }
-  async submit(action: Action, amount = "", id = "", outcome = 0) {
+  async submit(action: Action, amount = "", terms?: StakeTerms, outcome = 0) {
     if (this.busy) throw Error("Transaction already in progress.");
     this.busy = true;
     try {
       if (await this.pending())
         throw Error("Check the previous transaction first.");
       const args = [this.user];
-      if (action === "place_stake" || action === "claim")
-        args.push(predictionId(id));
-      if (action === "place_stake") {
-        if (!Number.isInteger(outcome) || outcome < 0 || outcome > 7)
-          throw Error("Invalid outcome.");
-        args.push(nativeToScVal(outcome, { type: "u32" }));
-      }
-      if (action !== "claim")
-        args.push(nativeToScVal(stroops(amount), { type: "i128" }));
+      if (action === "place_stake" || action === "claim") {
+        if (!terms || !/^[a-f0-9]{128}$/.test(terms.signature))
+          throw Error("Missing market authorization.");
+        args.push(predictionId(terms.id));
+        if (action === "place_stake") {
+          if (
+            terms.decision !== 0xffffffff ||
+            Date.now() / 1000 >= terms.closes
+          )
+            throw Error("Market closed.");
+          if (
+            !Number.isInteger(outcome) ||
+            outcome < 0 ||
+            outcome >= terms.count
+          )
+            throw Error("Invalid outcome.");
+          args.push(
+            nativeToScVal(outcome, { type: "u32" }),
+            nativeToScVal(stroops(amount), { type: "i128" }),
+          );
+        } else if (terms.decision === 0xffffffff)
+          throw Error("Market has not settled.");
+        args.push(
+          nativeToScVal(BigInt(terms.closes), { type: "u64" }),
+          nativeToScVal(terms.count, { type: "u32" }),
+        );
+        if (action === "claim")
+          args.push(nativeToScVal(terms.decision, { type: "u32" }));
+        args.push(
+          nativeToScVal(
+            Uint8Array.from(terms.signature.match(/../g)!, (v) =>
+              parseInt(v, 16),
+            ),
+          ),
+        );
+      } else args.push(nativeToScVal(stroops(amount), { type: "i128" }));
       const transfer = action === "topup" || action === "return";
       const target = transfer ? native : contractId;
       const method = transfer ? "transfer" : action;

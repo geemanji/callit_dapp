@@ -1,7 +1,9 @@
+import { ArrowRight, Orbit, RefreshCw, WalletCards } from "lucide-react";
+import "./stellar-wallet.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import varial from "@stellar/varial-sdk";
 import { stellar } from "../../../mobile/lib/stellar-config";
-import type { StellarWallet, Prediction, Action, Signer } from "../../../mobile/lib/stellar";
+import type { StellarWallet, Action, Signer } from "../../../mobile/lib/stellar";
 import { decimal } from "../../../mobile/lib/assets";
 
 async function walletReply<T>(request: Promise<T>, timeout: number) {
@@ -87,10 +89,16 @@ async function openWallet(signer: Signer) {
   });
 }
 
-async function openSmart(owner: Signer) {
+async function openSmart(owner: Signer, deploy = true) {
   const { accountSigner, provisionSmartAccount } =
     await import("../../../mobile/lib/stellar-smart");
-  return openWallet(accountSigner(await provisionSmartAccount(owner), owner));
+  return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
+}
+
+export async function connectStakeWallet(smart: boolean) {
+  const address = await requestAddress();
+  const owner = await varialSigner(address, () => true);
+  return smart ? openSmart(owner, false) : openWallet(owner);
 }
 
 export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined } = {}) {
@@ -103,9 +111,6 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
   const [varialFunds, setVarialFunds] = useState<bigint>();
   const [balance, setBalance] = useState<bigint>();
   const [amount, setAmount] = useState("");
-  const [id, setId] = useState("1");
-  const [prediction, setPrediction] = useState<Prediction>();
-  const [outcome, setOutcome] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -209,7 +214,7 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
     };
   }, [setupOwner, startConnection]);
 
-  async function run(action?: Action | "market" | "switch") {
+  async function run(action?: Action | "switch") {
     if (busy) return;
     if (!wallet) return startConnection();
     setBusy(true);
@@ -225,31 +230,25 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
         setBalance(undefined);
         setFunds(undefined);
         setReceipt(null);
-        setPrediction(undefined);
         setAmount("");
-        setOutcome(0);
         action = undefined;
       }
       setWallet(current);
-      if (action === "market") {
-        setPrediction(await current.prediction(id));
-      } else {
-        if (action) {
-          setReceipt(null);
-          setReceipt(await current.submit(action, amount, id, outcome));
-          setAmount("");
-          setNotice("Transaction confirmed.");
-        } else if (await current.pending()) {
-          setReceipt(await current.confirm());
-          setNotice("Transaction confirmed.");
-        }
-        await refreshBalances(current);
+      if (action) {
+        setReceipt(null);
+        setReceipt(await current.submit(action, amount));
+        setAmount("");
+        setNotice("Transaction confirmed.");
+      } else if (await current.pending()) {
+        setReceipt(await current.confirm());
+        setNotice("Transaction confirmed.");
       }
+      await refreshBalances(current);
     } catch (error) {
       setNotice(
         error instanceof Error && error.message.length < 160
           ? error.message
-          : "Check your account, balance and prediction status, then refresh.",
+          : "Check your account and balance, then refresh.",
       );
     } finally {
       try {
@@ -261,186 +260,172 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
     }
   }
   const disabled = busy || !wallet || !!pending || balance === undefined;
+  const [transfer, setTransfer] = useState<"deposit" | "withdraw" | "topup" | "return">("deposit");
+  const account = smart ? "Smart account" : "Varial wallet";
+  const options = {
+    deposit: ["Deposit XLM", account, "Callit"],
+    withdraw: ["Withdraw XLM", "Callit", account],
+    topup: ["Fund smart account", "Varial wallet", "Smart account"],
+    return: ["Return to Varial", "Smart account", "Varial wallet"],
+  } as const;
+  const [label, from, to] = options[transfer];
+  function display(value?: bigint) {
+    return value === undefined
+      ? busy
+        ? "Checking…"
+        : "Unavailable"
+      : decimal(String(value), 7).replace(/\.?0+$/, "") + " XLM";
+  }
   return (
-    <div className="stack">
+    <section className="stack xlm-panel" aria-label="Stellar wallet">
       <div className="row">
-        <h2>Stellar (XLM)</h2>
+        <h2 className="xlm-title">
+          <Orbit aria-hidden size={24} /> Stellar <small>XLM</small>
+        </h2>
         <span className="stellar-network" data-network={stellar.name}>
           {stellar.testnet ? "Testnet" : "Mainnet"}
         </span>
       </div>
-      {wallet && (
-        <>
-          <strong>
-            {smart ? "Smart account" : "Varial wallet"}{" "}
-            {funds !== undefined && decimal(String(funds), 7) + " XLM"}
-          </strong>
-          <small style={{ overflowWrap: "anywhere" }}>{wallet.address}</small>
-          {smart && (
-            <>
-              <strong>
-                Varial wallet{" "}
-                {varialFunds === undefined
-                  ? busy
-                    ? "Loading…"
-                    : "Balance unavailable"
-                  : decimal(String(varialFunds), 7) + " XLM"}
-              </strong>
-              <small style={{ overflowWrap: "anywhere" }}>{wallet.source}</small>
-            </>
+      {!wallet ? (
+        <div className="xlm-card xlm-connect">
+          <WalletCards aria-hidden size={36} />
+          <button type="button" disabled={busy} onClick={() => void run()}>
+            {busy ? "Waiting for Varial…" : "Connect Varial"}
+          </button>
+        </div>
+      ) : (
+        <div className="xlm-layout">
+          <div className="xlm-card">
+            <div className="row">
+              <span>Available in Callit</span>
+              {!pending && (
+                <button
+                  type="button"
+                  className="xlm-refresh"
+                  aria-label="Refresh balance"
+                  title="Refresh balance"
+                  disabled={busy}
+                  onClick={() => void run()}
+                >
+                  <RefreshCw size={17} aria-hidden />
+                </button>
+              )}
+            </div>
+            <strong className="xlm-value">{display(balance)}</strong>
+            <div className="xlm-breakdown">
+              <div className="row">
+                <span>{account}</span>
+                <b>{display(funds)}</b>
+              </div>
+              {smart && (
+                <div className="row">
+                  <span>Varial wallet</span>
+                  <b>{display(varialFunds)}</b>
+                </div>
+              )}
+            </div>
+          </div>
+          {pending ? (
+            <div className="stack">
+              <p>Transaction pending</p>
+              <button disabled={busy} onClick={() => void run()}>
+                {busy ? "Checking…" : "Check transaction"}
+              </button>
+            </div>
+          ) : (
+            <div className="xlm-transfer">
+              <label>
+                Transfer
+                <select
+                  disabled={busy}
+                  value={transfer}
+                  onChange={(e) => {
+                    setTransfer(e.target.value as typeof transfer);
+                    setAmount("");
+                  }}
+                >
+                  <option value="deposit">Deposit XLM</option>
+                  <option value="withdraw">Withdraw XLM</option>
+                  {smart && (
+                    <>
+                      <option value="topup">Fund smart account</option>
+                      <option value="return">Return to Varial</option>
+                    </>
+                  )}
+                </select>
+              </label>
+              <small className="xlm-path">
+                {from} <ArrowRight size={15} aria-label="to" /> {to}
+              </small>
+              <label>
+                Amount in XLM
+                <input
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  disabled={disabled}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </label>
+              <button disabled={disabled || !amount.trim()} onClick={() => void run(transfer)}>
+                {label}
+              </button>
+            </div>
           )}
-          <h3>
-            {balance === undefined
-              ? "Balance unavailable"
-              : decimal(String(balance), 7) + " XLM available in Callit"}
-          </h3>
-        </>
+        </div>
       )}
-      <div className="chips">
-        <button type="button" disabled={busy} onClick={() => void run()}>
-          {busy
-            ? wallet
-              ? "Checking…"
-              : "Waiting for Varial…"
-            : pending
-              ? "Check transaction"
-              : wallet
-                ? "Refresh balance"
-                : "Connect Varial"}
-        </button>
-        {wallet && (
-          <button
-            className="secondary"
-            disabled={busy || !!pending}
-            onClick={() => void run("switch")}
-          >
-            {smart ? "Switch to Varial" : "Open smart account"}
-          </button>
-        )}
-        {wallet && (
-          <button
-            className="secondary"
-            disabled={busy}
-            onClick={() => {
-              setWallet(undefined);
-              setFunds(undefined);
-              setVarialFunds(undefined);
-              setBalance(undefined);
-              setReceipt(null);
-              setPending(null);
-              setNotice("");
-              setPrediction(undefined);
-              setAmount("");
-            }}
-          >
-            Disconnect
-          </button>
-        )}
-      </div>
       {notice && <p role="status">{notice}</p>}
       {(pending || receipt) && (
         <a href={stellar.explorer + (pending || receipt)} target="_blank" rel="noreferrer">
           View {pending ? "pending" : "confirmed"} transaction ↗
         </a>
       )}
-      {smart && (
-        <p style={{ overflowWrap: "anywhere" }}>
-          Fund from Varial before depositing. Withdrawals go to the smart account. You can return
-          funds to your Varial wallet.
-        </p>
-      )}
-      <label>
-        Amount in XLM
-        <input
-          inputMode="decimal"
-          placeholder="0.0000000"
-          disabled={disabled}
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
-      </label>
-      <div className="chips">
-        {smart && (
-          <>
-            <button disabled={disabled || !amount} onClick={() => void run("topup")}>
-              Fund smart account
-            </button>
-            <button
-              className="secondary"
-              disabled={disabled || !amount}
-              onClick={() => void run("return")}
-            >
-              Return to Varial
-            </button>
-          </>
-        )}
-        <button disabled={disabled || !amount} onClick={() => void run("deposit")}>
-          Deposit XLM
-        </button>
-        <button
-          className="secondary"
-          disabled={disabled || !amount}
-          onClick={() => void run("withdraw")}
-        >
-          Withdraw XLM
-        </button>
-      </div>
       {wallet && (
-        <>
-          <h3>On-chain predictions</h3>
-          <label>
-            Prediction ID
-            <input
-              inputMode="numeric"
-              disabled={busy}
-              value={id}
-              onChange={(e) => {
-                setId(e.target.value);
-                setOutcome(0);
-                setPrediction(undefined);
-              }}
-            />
-          </label>
-          <button className="secondary" disabled={disabled} onClick={() => void run("market")}>
-            Load prediction
-          </button>
-          {prediction && (
-            <>
-              <p>
-                {prediction.question} · {prediction.status}
-                {prediction.status === "settled"
-                  ? " · Winner " + (prediction.winning_outcome + 1)
-                  : ""}
-              </p>
-              {prediction.status === "open" ? (
-                <>
-                  <label>
-                    Outcome
-                    <select
-                      value={outcome}
-                      disabled={busy}
-                      onChange={(e) => setOutcome(Number(e.target.value))}
-                    >
-                      {Array.from({ length: prediction.outcome_count }, (_, i) => (
-                        <option key={i} value={i}>
-                          Outcome {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button disabled={disabled || !amount} onClick={() => void run("place_stake")}>
-                    Stake {amount || "amount above"} XLM
-                  </button>
-                </>
-              ) : (
-                <button disabled={disabled} onClick={() => void run("claim")}>
-                  Claim payout or refund
-                </button>
-              )}
-            </>
-          )}
-        </>
+        <details className="xlm-details" key={wallet.address}>
+          <summary>Account details</summary>
+          <div className="stack">
+            <label>
+              {account}
+              <input readOnly value={wallet.address} onFocus={(e) => e.target.select()} />
+            </label>
+            {smart && (
+              <label>
+                Varial wallet
+                <input readOnly value={wallet.source} onFocus={(e) => e.target.select()} />
+              </label>
+            )}
+            <div className="chips">
+              <button
+                className="secondary"
+                disabled={busy || !!pending}
+                onClick={() => {
+                  setTransfer("deposit");
+                  void run("switch");
+                }}
+              >
+                {smart ? "Switch to Varial" : "Open smart account"}
+              </button>
+              <button
+                className="secondary"
+                disabled={busy}
+                onClick={() => {
+                  setWallet(undefined);
+                  setFunds(undefined);
+                  setVarialFunds(undefined);
+                  setBalance(undefined);
+                  setReceipt(null);
+                  setPending(null);
+                  setNotice("");
+                  setAmount("");
+                  setTransfer("deposit");
+                }}
+              >
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </details>
       )}
-    </div>
+    </section>
   );
 }

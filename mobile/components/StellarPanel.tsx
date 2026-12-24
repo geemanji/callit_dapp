@@ -2,9 +2,13 @@ import { useState } from "react";
 import { stellar } from "@/lib/stellar-config";
 import { Alert, Linking, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { deviceKey, devicePair, setupDeviceAccount } from "@/lib/device-account";
+import {
+  deviceKey,
+  devicePair,
+  setupDeviceAccount,
+} from "@/lib/device-account";
 import { Keypair } from "@stellar/stellar-sdk/base";
-import { smartSigner } from "@/lib/stellar-smart";
+import { smartSigner, provisionSmartAccount } from "@/lib/stellar-smart";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -13,13 +17,29 @@ import {
   contractId,
   formatXlm,
   type Action,
-  type Prediction,
 } from "@/lib/stellar";
 
-async function deviceWallet(owner: string, smart = false) {
+export async function deviceWallet(
+  owner: string,
+  smart = false,
+  existingOnly = false,
+) {
   const key = deviceKey(owner);
   const pair = await devicePair(owner);
-  const address = smart ? await setupDeviceAccount(owner, true) : pair.publicKey();
+  const address = smart
+    ? existingOnly
+      ? await provisionSmartAccount(
+          {
+            address: pair.publicKey(),
+            sign: async () => {
+              throw Error("Open Wallet to deploy.");
+            },
+          },
+          pair,
+          false,
+        )
+      : await setupDeviceAccount(owner, true)
+    : pair.publicKey();
   const pending =
     (stellar.testnet ? "pending." : "pending.mainnet.") +
     contractId +
@@ -48,7 +68,13 @@ async function deviceWallet(owner: string, smart = false) {
   );
 }
 
-export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: boolean }) {
+export function StellarPanel({
+  owner,
+  autoSetup,
+}: {
+  owner: string;
+  autoSetup: boolean;
+}) {
   const [wallet, setWallet] = useState<StellarWallet>();
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState<bigint>();
@@ -57,11 +83,8 @@ export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: b
   const [notice, setNotice] = useState("");
   const [hash, setHash] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [id, setId] = useState("1");
-  const [prediction, setPrediction] = useState<Prediction>();
-  const [outcome, setOutcome] = useState(0);
   const smart = wallet?.address.startsWith("C");
-  async function run(action?: Action | "load" | "fund" | "switch" | "topup") {
+  async function run(action?: Action | "fund" | "switch" | "topup") {
     if (busy) return;
     setBusy(true);
     setNotice("");
@@ -71,7 +94,6 @@ export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: b
         current = await deviceWallet(owner, !smart);
         setBalance(undefined);
         setHash(null);
-        setPrediction(undefined);
         setAmount("");
         action = undefined;
       }
@@ -80,45 +102,43 @@ export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: b
           await setupDeviceAccount(owner);
           current = await deviceWallet(owner, true);
         } catch {
-          setNotice("Smart account setup incomplete. Check device funding and retry.");
+          setNotice(
+            "Smart account setup incomplete. Check device funding and retry.",
+          );
         }
       }
       current ??= await deviceWallet(owner);
       setWallet(current);
-      if (action === "load") {
-        setPrediction(await current.prediction(id));
-      } else {
-        if (action === "fund") {
-          if (!stellar.testnet) throw Error("Friendbot requires testnet.");
-          const result = await fetch(
-            "https://friendbot.stellar.org/?addr=" + current.address,
+      if (action === "fund") {
+        if (!stellar.testnet) throw Error("Friendbot requires testnet.");
+        const result = await fetch(
+          "https://friendbot.stellar.org/?addr=" + current.address,
+        );
+        if (!result.ok)
+          throw Error(
+            "Friendbot unavailable or account already funded. Refresh your balance.",
           );
-          if (!result.ok)
-            throw Error(
-              "Friendbot unavailable or account already funded. Refresh your balance.",
-            );
-          setNotice("Test XLM requested. Refresh in a few seconds.");
-          return;
-        }
-        if (action) {
-          setHash(null);
-          setHash(await current.submit(action, amount, id, outcome));
-          setAmount("");
-          setNotice("Transaction confirmed.");
-        } else if (await current.pending()) {
-          setHash(await current.confirm());
-          setNotice("Transaction confirmed.");
-        }
-        setBalance(undefined);
-        setFunds(undefined);
-        setBalance(await current.balance());
-        setFunds(await current.walletBalance());
+        setNotice("Test XLM requested. Refresh in a few seconds.");
+        return;
       }
+      if (action) {
+        setHash(null);
+        setHash(await current.submit(action, amount));
+        setAmount("");
+        setNotice("Transaction confirmed.");
+      } else if (await current.pending()) {
+        setHash(await current.confirm());
+        setNotice("Transaction confirmed.");
+      }
+      setBalance(undefined);
+      setFunds(undefined);
+      setBalance(await current.balance());
+      setFunds(await current.walletBalance());
     } catch (error) {
       setNotice(
         error instanceof Error && error.message.length < 145
           ? error.message
-          : "Check your funding, balance and prediction status.",
+          : "Check your funding and balance.",
       );
     } finally {
       try {
@@ -131,60 +151,90 @@ export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: b
       setBusy(false);
     }
   }
-  function approve(action: Action) {
-    const description =
-      action === "place_stake"
-        ? "Stake " +
-          amount +
-          " XLM on prediction " +
-          id +
-          ", outcome " +
-          (outcome + 1)
-        : action === "claim"
-          ? "Claim prediction " + id
-          : (action === "deposit" ? "Deposit " : "Withdraw ") + amount + " XLM";
+  const [details, showDetails] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [choice, setChoice] = useState<
+    "deposit" | "withdraw" | "return" | "topup"
+  >("deposit");
+  const account = smart ? "Smart account" : "Device wallet";
+  const moves = {
+    deposit: ["Deposit XLM", account, "Callit"],
+    withdraw: ["Withdraw XLM", "Callit", account],
+    topup: ["Fund smart account", "Device wallet", "Smart account"],
+    return: ["Return to device wallet", "Smart account", "Device wallet"],
+  } as const;
+  const available = smart
+    ? (["deposit", "withdraw", "topup", "return"] as const)
+    : (["deposit", "withdraw"] as const);
+  const action =
+    smart || choice === "deposit" || choice === "withdraw" ? choice : "deposit";
+  const [label, from, to] = moves[action];
+  const disabled = busy || pending || balance === undefined;
+  function approve() {
     Alert.alert(
-      "Stellar " + stellar.name,
-      description + " using " + wallet?.address + "? Network fees apply.",
+      label,
+      amount +
+        " XLM on " +
+        stellar.name +
+        "\n" +
+        from +
+        " → " +
+        to +
+        "\n" +
+        (action === "return" ? wallet?.source : wallet?.address) +
+        "\nNetwork fees apply.",
       [
         { text: "Cancel", style: "cancel" },
         { text: "Confirm", onPress: () => void run(action) },
       ],
     );
   }
-  const disabled = busy || pending || balance === undefined;
   return (
     <View className="mt-inset gap-item rounded-card bg-card p-inset">
-      <Text className="font-bold">Stellar {stellar.name} · XLM</Text>
-      <Text className="text-sm text-muted-foreground">
-        {stellar.testnet ? "Test funds only." : "Mainnet uses real XLM."} This
-        wallet belongs to this device and cannot be recovered with your
-        password.
-      </Text>
+      <View className="flex-row items-center justify-between">
+        <Text className="text-lg font-bold">Stellar · XLM</Text>
+        <Text className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
+          {stellar.testnet ? "● Testnet" : "● Mainnet"}
+        </Text>
+      </View>
       {wallet && (
-        <Text selectable className="text-xs">
-          {wallet.address}
-        </Text>
+        <View className="gap-item rounded-card bg-secondary p-inset">
+          <View className="flex-row items-center justify-between">
+            <Text variant="caption">Available in Callit</Text>
+            {!pending && (
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onPress={() => void run()}
+              >
+                {busy ? "Checking…" : "Refresh"}
+              </Button>
+            )}
+          </View>
+          <Text className="text-2xl font-bold text-primary">
+            {balance === undefined
+              ? busy
+                ? "Checking…"
+                : "Unavailable"
+              : formatXlm(balance)}
+          </Text>
+          <View className="flex-row flex-wrap items-center justify-between gap-item border-t border-border pt-3">
+            <Text>{account}</Text>
+            <Text className="font-semibold">
+              {funds === undefined ? "—" : formatXlm(funds)}
+            </Text>
+          </View>
+        </View>
       )}
-      {balance !== undefined && funds !== undefined && (
-        <Text>
-          {smart ? "Smart account" : "Device wallet"} {formatXlm(funds)}
-        </Text>
-      )}
-      {balance !== undefined && (
-        <Text className="font-bold text-primary">
-          {formatXlm(balance)} available in Callit
-        </Text>
-      )}
-      <Button disabled={busy} onPress={() => void run()}>
-        {busy
-          ? "Checking…"
-          : pending
-            ? "Check transaction"
-            : wallet
-              ? "Refresh XLM"
+      {(!wallet || pending) && (
+        <Button disabled={busy} onPress={() => void run()}>
+          {busy
+            ? "Checking…"
+            : pending
+              ? "Check transaction"
               : "Open " + stellar.name + " wallet"}
-      </Button>
+        </Button>
+      )}
       {notice && <Text accessibilityLiveRegion="polite">{notice}</Text>}
       {hash && (
         <Button
@@ -207,162 +257,104 @@ export function StellarPanel({ owner, autoSetup }: { owner: string; autoSetup: b
             Request test XLM from Friendbot
           </Button>
         )}
-      {wallet && (smart || balance !== undefined) && (
-        <Button
-          variant="ghost"
-          disabled={busy || pending}
-          onPress={() => {
-            if (smart) void run("switch");
-            else
-              Alert.alert(
-                "Open smart account",
-                "Create or reopen a separate " +
-                  stellar.name +
-                  " account controlled by this device signer. Deployment uses XLM.",
-                [
-                  { text: "Cancel", style: "cancel" },
-                  { text: "Continue", onPress: () => void run("switch") },
-                ],
-              );
-          }}
-        >
-          {smart ? "Switch to device account" : "Open smart account"}
-        </Button>
-      )}
-      {wallet && balance !== undefined && (
+      {wallet && balance !== undefined && !pending && (
         <>
-          <Input
-            placeholder="Amount in XLM"
-            accessibilityLabel="Amount in XLM"
-            keyboardType="decimal-pad"
-            value={amount}
-            onChangeText={setAmount}
-            editable={!disabled}
-          />
-          {smart && (
+          <Button
+            variant="tinted"
+            disabled={busy}
+            onPress={() => setChoosing(!choosing)}
+          >
+            {from + " → " + to + (choosing ? "  ▴" : "  ▾")}
+          </Button>
+          {choosing ? (
+            <View className="rounded-card border border-border">
+              {available.map((key) => (
+                <Button
+                  key={key}
+                  variant="ghost"
+                  onPress={() => {
+                    setChoice(key);
+                    setChoosing(false);
+                    setAmount("");
+                  }}
+                >
+                  {moves[key][0]}
+                </Button>
+              ))}
+            </View>
+          ) : (
             <>
-              <Text className="text-sm">
-                Fund the smart account from your device account before
-                depositing. Withdrawals return to the smart account.
-              </Text>
-              <Button
-                disabled={disabled || !amount}
-                variant="tinted"
-                onPress={() =>
-                  Alert.alert(
-                    "Fund smart account",
-                    "Send " +
-                      amount +
-                      " XLM on " +
-                      stellar.name +
-                      " from this device account to " +
-                      wallet.address +
-                      "?",
-                    [
-                      { text: "Cancel", style: "cancel" },
-                      { text: "Confirm", onPress: () => void run("topup") },
-                    ],
-                  )
-                }
-              >
-                Fund smart account
-              </Button>
-              <Button
-                disabled={disabled || !amount}
-                variant="tinted"
-                onPress={() =>
-                  Alert.alert(
-                    "Return to device wallet",
-                    "Send " +
-                      amount +
-                      " XLM on " +
-                      stellar.name +
-                      " to " +
-                      wallet.source +
-                      "?",
-                    [
-                      { text: "Cancel", style: "cancel" },
-                      { text: "Confirm", onPress: () => void run("return") },
-                    ],
-                  )
-                }
-              >
-                Return to device wallet
+              <Input
+                placeholder="Amount in XLM"
+                accessibilityLabel="Amount in XLM"
+                keyboardType="decimal-pad"
+                value={amount}
+                onChangeText={setAmount}
+                editable={!disabled}
+              />
+              <Button disabled={disabled || !amount.trim()} onPress={approve}>
+                {label}
               </Button>
             </>
           )}
-          <View className="flex-row gap-item">
-            <Button
-              className="flex-1"
-              disabled={disabled || !amount}
-              onPress={() => approve("deposit")}
-            >
-              Deposit XLM
-            </Button>
-            <Button
-              className="flex-1"
-              variant="tinted"
-              disabled={disabled || !amount}
-              onPress={() => approve("withdraw")}
-            >
-              Withdraw XLM
-            </Button>
-          </View>
-          <Text>On-chain prediction ID</Text>
-          <Input
-            value={id}
-            accessibilityLabel="Prediction ID"
-            keyboardType="number-pad"
-            editable={!disabled}
-            onChangeText={(value) => {
-              setId(value);
-              setPrediction(undefined);
-              setOutcome(0);
-            }}
-          />
-          <Button
-            variant="tinted"
-            disabled={disabled}
-            onPress={() => void run("load")}
-          >
-            Load prediction
+        </>
+      )}
+      {wallet && (
+        <>
+          <Button variant="ghost" onPress={() => showDetails(!details)}>
+            {details ? "Hide account details" : "Account details"}
           </Button>
-          {prediction && (
+          {details && (
             <>
-              <Text>
-                {prediction.question} · {prediction.status}
-                {prediction.status === "settled"
-                  ? " · Winner " + (prediction.winning_outcome + 1)
-                  : ""}
+              <Text variant="caption">{account}</Text>
+              <Text selectable className="text-xs">
+                {wallet.address}
               </Text>
-              {prediction.status === "open" ? (
+              {smart && (
                 <>
-                  {Array.from({ length: prediction.outcome_count }, (_, i) => (
-                    <Button
-                      key={i}
-                      variant={outcome === i ? "default" : "tinted"}
-                      disabled={disabled}
-                      onPress={() => setOutcome(i)}
-                    >
-                      {"Outcome " + (i + 1)}
-                    </Button>
-                  ))}
-                  <Button
-                    disabled={disabled || !amount}
-                    onPress={() => approve("place_stake")}
-                  >
-                    Stake amount above
-                  </Button>
+                  <Text variant="caption">Device wallet</Text>
+                  <Text selectable className="text-xs">
+                    {wallet.source}
+                  </Text>
                 </>
-              ) : (
-                <Button disabled={disabled} onPress={() => approve("claim")}>
-                  Claim payout or refund
+              )}
+              {(smart || balance !== undefined) && (
+                <Button
+                  variant="tinted"
+                  disabled={busy || pending}
+                  onPress={() => {
+                    const change = () => {
+                      setChoosing(false);
+                      setChoice("deposit");
+                      showDetails(false);
+                      void run("switch");
+                    };
+                    if (smart) change();
+                    else
+                      Alert.alert(
+                        "Open smart account",
+                        "Create or reopen your " +
+                          stellar.name +
+                          " smart account. Deployment uses XLM.",
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          { text: "Continue", onPress: change },
+                        ],
+                      );
+                  }}
+                >
+                  {smart ? "Switch to device account" : "Open smart account"}
                 </Button>
               )}
             </>
           )}
         </>
       )}
+      <Text variant="caption">
+        {stellar.testnet ? "Test funds only." : "Mainnet uses real XLM."} This
+        wallet belongs to this device and cannot be recovered with your
+        password.
+      </Text>
     </View>
   );
 }

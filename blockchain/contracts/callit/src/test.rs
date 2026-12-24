@@ -1,13 +1,68 @@
 #![cfg(test)]
 
+extern crate std;
 use super::*;
+use ed25519_dalek::{Signer, SigningKey};
+use soroban_sdk::{symbol_short, testutils::Ledger};
+fn proof(env: &Env, c: &CallitContractClient, id: u128, result: u32) -> BytesN<64> {
+    let message = (
+        env.ledger().network_id(),
+        c.address.clone(),
+        id,
+        100u64,
+        2u32,
+        result,
+    )
+        .to_xdr(env);
+    BytesN::from_array(
+        env,
+        &SigningKey::from_bytes(&[1; 32])
+            .sign(&message.iter().collect::<std::vec::Vec<_>>())
+            .to_bytes(),
+    )
+}
 use soroban_sdk::{testutils::Address as _, Env};
+
+#[test]
+fn accepts_stellar_js_signed_terms() {
+    let env = Env::default();
+    env.ledger().with_mut(|l| {
+        l.network_id = [
+            206, 224, 48, 45, 89, 132, 77, 50, 189, 202, 145, 92, 130, 3, 221, 68, 179, 63, 187,
+            126, 220, 25, 5, 30, 163, 122, 190, 223, 40, 236, 212, 114,
+        ]
+    });
+    let address = Address::from_str(
+        &env,
+        "CALHSMWRM7GTUWXHXY4TYTVY23O3FWBJKHAOQ4ZOW6SHAVIXWOY62RUQ",
+    );
+    let client = CallitContractClient::new(&env, &address);
+    // Testnet vector from the JS SDK with UUID value 1 and the test authority.
+    assert_eq!(
+        proof(&env, &client, 1, OPEN),
+        BytesN::from_array(
+            &env,
+            &[
+                228, 213, 103, 163, 148, 189, 110, 20, 40, 127, 7, 143, 186, 176, 145, 27, 255, 27,
+                165, 92, 237, 227, 141, 139, 115, 228, 175, 188, 135, 140, 183, 55, 44, 210, 171,
+                211, 204, 113, 254, 99, 84, 70, 226, 254, 151, 186, 158, 86, 120, 143, 248, 200,
+                26, 160, 152, 193, 104, 33, 120, 126, 211, 50, 203, 7
+            ]
+        )
+    );
+}
 
 fn setup() -> (Env, CallitContractClient<'static>, Address) {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
-    let contract_id = env.register(CallitContract, (admin.clone(),));
+    let contract_id = env.register(
+        CallitContract,
+        (BytesN::from_array(
+            &env,
+            &SigningKey::from_bytes(&[1; 32]).verifying_key().to_bytes(),
+        ),),
+    );
     let client = CallitContractClient::new(&env, &contract_id);
     let asset = env
         .register_stellar_asset_contract_v2(admin.clone())
@@ -25,81 +80,45 @@ fn fund(env: &Env, c: &CallitContractClient, user: &Address, amount: i128) {
 }
 
 #[test]
-fn test_create_prediction() {
-    let (_, client, admin) = setup();
-    let id = client.create_prediction(&admin, &soroban_sdk::symbol_short!("q1"), &2u32);
-    assert_eq!(id, 1u64);
-    let pred = client.get_prediction(&1u64);
-    assert_eq!(pred.id, 1u64);
-    assert_eq!(pred.status, soroban_sdk::symbol_short!("open"));
-    assert_eq!(pred.outcome_count, 2u32);
-}
-
-#[test]
-fn test_place_and_get_stake() {
-    let (env, client, admin) = setup();
-    let user = Address::generate(&env);
-    fund(&env, &client, &user, 1_000_000);
-    client.create_prediction(&admin, &soroban_sdk::symbol_short!("q1"), &2u32);
-    client.place_stake(&user, &1u64, &0u32, &1_000_000i128);
-    let stake = client.get_stake(&user, &1u64);
-    assert!(stake.is_some());
-    let s = stake.unwrap();
-    assert_eq!(s.outcome_index, 0u32);
-    assert_eq!(s.amount, 1_000_000i128);
-}
-
-#[test]
-fn test_settle_prediction() {
-    let (_, client, admin) = setup();
-    client.create_prediction(&admin, &soroban_sdk::symbol_short!("q1"), &2u32);
-    client.settle_prediction(&admin, &1u64, &1u32);
-    let pred = client.get_prediction(&1u64);
-    assert_eq!(pred.status, soroban_sdk::symbol_short!("settled"));
-    assert_eq!(pred.winning_outcome, 1u32);
-}
-
-#[test]
-#[should_panic]
-fn test_unauthorized_create() {
-    let (env, client, _) = setup();
-    let other = Address::generate(&env);
-    // other is not the admin — must panic
-    client.create_prediction(&other, &soroban_sdk::symbol_short!("q1"), &2u32);
-}
-
-#[test]
-fn test_invalid_outcome_count() {
-    let (_, client, admin) = setup();
-    let res = client.try_create_prediction(&admin, &soroban_sdk::symbol_short!("q1"), &1u32);
-    assert!(res.is_err());
-    let res2 = client.try_create_prediction(&admin, &soroban_sdk::symbol_short!("q1"), &9u32);
-    assert!(res2.is_err());
+fn stake_requires_valid_terms_and_deadline() {
+    let (env, c, _) = setup();
+    let a = Address::generate(&env);
+    fund(&env, &c, &a, 20);
+    let sig = proof(&env, &c, 1, OPEN);
+    assert!(c.try_place_stake(&a, &2, &0, &10, &100, &2, &sig).is_err());
+    assert!(c.try_place_stake(&a, &1, &2, &10, &100, &2, &sig).is_err());
+    assert!(c
+        .try_place_stake(&a, &1, &0, &10, &100, &2, &proof(&env, &c, 1, 0))
+        .is_err());
+    env.ledger().set_timestamp(100);
+    assert!(c.try_place_stake(&a, &1, &0, &10, &100, &2, &sig).is_err());
+    assert_eq!(c.balance(&a), 20);
 }
 
 #[test]
 fn escrow_and_withdrawal() {
-    let (env, c, admin) = setup();
+    let (env, c, _) = setup();
     let a = Address::generate(&env);
     let b = Address::generate(&env);
     let token = soroban_sdk::token::Client::new(&env, &c.xlm());
-    let id = c.create_prediction(&admin, &symbol_short!("q"), &2);
+    let id = 1u128;
+    let sig = proof(&env, &c, id, OPEN);
+    let result = proof(&env, &c, id, 0);
     assert!(c.try_deposit(&a, &0).is_err());
     assert!(c.try_withdraw(&a, &-1).is_err());
     fund(&env, &c, &a, 100);
     fund(&env, &c, &b, 50);
     assert_eq!(token.balance(&c.address), 150);
-    c.place_stake(&a, &id, &0, &90);
-    c.place_stake(&b, &id, &1, &50);
-    assert!(c.try_place_stake(&a, &id, &1, &1).is_err());
+    c.place_stake(&a, &id, &0, &90, &100, &2, &sig);
+    c.place_stake(&b, &id, &1, &50, &100, &2, &sig);
+    assert!(c.try_place_stake(&a, &id, &1, &1, &100, &2, &sig).is_err());
     assert!(c.try_withdraw(&a, &11).is_err());
-    assert!(c.try_claim(&a, &id).is_err());
-    assert!(c.try_settle_prediction(&b, &id, &1).is_err());
-    c.settle_prediction(&admin, &id, &0);
-    assert!(c.try_cancel(&id).is_err());
-    assert_eq!(c.claim(&a, &id), 140);
-    assert_eq!(c.claim(&b, &id), 0);
-    assert!(c.try_claim(&a, &id).is_err());
+    assert!(c.try_claim(&a, &id, &100, &2, &0, &result).is_err());
+    env.ledger().set_timestamp(100);
+    assert!(c.try_claim(&a, &id, &100, &2, &1, &result).is_err());
+    assert_eq!(c.claim(&a, &id, &100, &2, &0, &result), 140);
+    assert_eq!(c.claim(&b, &id, &100, &2, &0, &result), 0);
+    assert!(c.try_claim(&a, &id, &100, &2, &0, &result).is_err());
     assert_eq!(c.withdraw(&a, &150), 0);
     assert_eq!(token.balance(&a), 150);
     assert_eq!(token.balance(&c.address), 0);
@@ -107,19 +126,20 @@ fn escrow_and_withdrawal() {
 
 #[test]
 fn refunds_and_auth() {
-    let (env, c, admin) = setup();
+    let (env, c, _) = setup();
     let a = Address::generate(&env);
     fund(&env, &c, &a, 10);
-    for cancel in [false, true] {
-        let id = c.create_prediction(&admin, &symbol_short!("q"), &2);
-        assert!(c.try_place_stake(&a, &id, &0, &11).is_err());
-        c.place_stake(&a, &id, &0, &10);
-        if cancel {
-            c.cancel(&id);
-        } else {
-            c.settle_prediction(&admin, &id, &1);
-        }
-        assert_eq!(c.claim(&a, &id), 10);
+    for id in [1u128, 2] {
+        let sig = proof(&env, &c, id, OPEN);
+        assert!(c.try_place_stake(&a, &id, &0, &11, &100, &2, &sig).is_err());
+        c.place_stake(&a, &id, &0, &10, &100, &2, &sig);
+        let winner = if id == 1 { VOID } else { 1 };
+        env.ledger().set_timestamp(100);
+        assert_eq!(
+            c.claim(&a, &id, &100, &2, &winner, &proof(&env, &c, id, winner)),
+            10
+        );
+        env.ledger().set_timestamp(0);
     }
     env.mock_auths(&[]);
     assert!(c.try_withdraw(&a, &10).is_err());

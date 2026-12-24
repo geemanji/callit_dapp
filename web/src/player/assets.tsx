@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { NGN, decimal, formatAsset, parseUnits, type Asset } from "../../../mobile/lib/assets";
 import { assetCatalog, assetReply } from "@/lib/api-schemas/assets";
 import { request as api } from "./client";
@@ -41,7 +42,17 @@ export function AssetProvider({
       return undefined;
     }
   });
-  const [preview, setPreview] = useState(!!setupOwner);
+  const navigate = useNavigate();
+  const previewKey = "callit.stellarWallet." + owner;
+  const [preview, setPreview] = useState(() => {
+    if (!allowPreview) return false;
+    if (setupOwner) return true;
+    try {
+      return sessionStorage.getItem(previewKey) === "true";
+    } catch {
+      return false;
+    }
+  });
   const key = "callit.asset." + owner;
   const visibilityKey = "callit.hideBalance." + owner;
   const [hidden, setHidden] = useState(() => {
@@ -75,12 +86,19 @@ export function AssetProvider({
   });
   function switchTo(id: string) {
     if (id === "preview/xlm") {
-      setPreview(true);
+      try {
+        sessionStorage.setItem(previewKey, "true");
+      } catch {
+        // The wallet page also offers a local XLM switch.
+      }
+      if (allowPreview) setPreview(true);
+      else void navigate({ to: "/wallet" });
       return;
     }
     setPreview(false);
     setSelected(id);
     try {
+      sessionStorage.removeItem(previewKey);
       sessionStorage.setItem(key, id);
     } catch {
       /* Storage can be disabled in private browsing. */
@@ -94,11 +112,8 @@ export function AssetProvider({
         <button onClick={() => switchTo(NGN.id)}>Use NGN wallet</button>
       </article>
     );
-  const offerXlm =
-    allowPreview &&
-    !catalog.isPending &&
-    (!!setupOwner || !catalog.data?.some((a) => a.symbol === "XLM"));
-  const previewXlm = offerXlm && preview;
+  const offerXlm = preview || !catalog.data?.some((a) => a.symbol === "XLM");
+  const previewXlm = allowPreview && preview;
   const current = previewXlm ? "preview/xlm" : selected;
   const currencies = [
     NGN,

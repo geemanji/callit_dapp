@@ -162,7 +162,11 @@ export function accountSigner(
   };
 }
 
-export async function provisionSmartAccount(owner: Signer, key?: Keypair) {
+export async function provisionSmartAccount(
+  owner: Signer,
+  key?: Keypair,
+  deploy = true,
+) {
   const rpc = new Server(stellar.rpcUrl, {
     timeout: 20000,
   });
@@ -188,6 +192,7 @@ export async function provisionSmartAccount(owner: Signer, key?: Keypair) {
   );
   const existing = await rpc.getLedgerEntries(new Contract(id).getFootprint());
   if (existing.entries.length) return id;
+  if (!deploy) throw Error("Set up your smart account in Wallet first.");
   const op = Operation.createCustomContract({
     address,
     salt,

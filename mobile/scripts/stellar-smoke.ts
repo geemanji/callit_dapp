@@ -32,7 +32,6 @@ const response = await fetch("https://friendbot.stellar.org/?addr=" + address);
 if (!response.ok) throw Error("Friendbot failed: " + response.status);
 console.log("Account", address);
 await new Promise((resolve) => setTimeout(resolve, 5000));
-console.log("Demo", await wallet.prediction("1"));
 if ((await wallet.balance()) !== 0n) throw Error("Unexpected starting balance");
 console.log("Deposit", await wallet.submit("deposit", "1.0000001"));
 if ((await wallet.balance()) !== 10000001n) throw Error("Deposit mismatch");

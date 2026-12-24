@@ -20,6 +20,7 @@ import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
 import { Stake, Status, useAction, useRead } from "./ui";
 import { useWallet } from "./assets";
+import { XlmStake } from "@/components/XlmStake";
 import "./markets.css";
 type Event = typeof Market._output;
 const pageSize = 6;
@@ -53,6 +54,7 @@ export function Markets() {
         {events.data?.isStaff && <Link to="/admin">Manage</Link>}
       </div>
       <Status state={events} />
+      <XlmStake />
       {!events.data?.markets.length && events.data && (
         <article>
           <p>No markets available right now.</p>
@@ -115,7 +117,7 @@ const closingTime = new Intl.DateTimeFormat(undefined, {
 });
 
 function MarketCard({ market: m }: { market: Event }) {
-  const { money, request, cents } = useWallet();
+  const { money, request, cents, asset } = useWallet();
   const [pick, choose] = useState<number>();
   const action = useAction();
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
@@ -196,6 +198,9 @@ function MarketCard({ market: m }: { market: Event }) {
           <Stake />
           <button disabled={action.isPending}>Back {m.options[pick]?.label}</button>
         </form>
+      )}
+      {asset.id === "NGN" && open && pick !== undefined && (
+        <XlmStake key={pick} pick={{ id: m.id, index: pick, label: m.options[pick]!.label }} />
       )}
       <Status state={action} />
       {action.isSuccess && <p role="status">Call recorded.</p>}

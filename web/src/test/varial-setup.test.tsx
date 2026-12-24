@@ -61,18 +61,25 @@ it("opens the smart account once after signup when Varial already has permission
       <StellarPanel setupOwner="player" />
     </StrictMode>,
   );
-  await screen.findByText("CSMART");
+  await screen.findByText("Account details");
+  expect(screen.getByDisplayValue("CSMART").closest("details")).not.toHaveAttribute("open");
+  expect(screen.queryByText(/prediction|stake amount|claim payout/i)).toBeNull();
   expect(mocks.requestAccess).not.toHaveBeenCalled();
   expect(mocks.provision).toHaveBeenCalledTimes(1);
-  expect(mocks.provision).toHaveBeenCalledWith(expect.objectContaining({ address: "GOWNER" }));
-  await screen.findByText(/Varial wallet 1\.25/);
-  expect(screen.getByText(/Smart account 0/)).toBeInTheDocument();
+  expect(mocks.provision).toHaveBeenCalledWith(
+    expect.objectContaining({ address: "GOWNER" }),
+    undefined,
+    true,
+  );
+  await screen.findByText("1.25 XLM");
+  expect(screen.getAllByText("0 XLM")).toHaveLength(2);
   mocks.ownerBalance.mockResolvedValue(25000000n);
-  fireEvent.click(screen.getByText("Refresh balance"));
-  await screen.findByText(/Varial wallet 2\.5/);
+  fireEvent.click(screen.getByRole("button", { name: "Refresh balance" }));
+  await screen.findByText("2.5 XLM");
+  fireEvent.click(screen.getByText("Account details"));
   fireEvent.click(screen.getByText("Switch to Varial"));
   await screen.findByText("Open smart account");
-  expect(screen.getAllByText("GOWNER")).toHaveLength(1);
+  expect(screen.getAllByDisplayValue("GOWNER")).toHaveLength(1);
   expect(mocks.ownerBalance).toHaveBeenCalledTimes(3);
   expect(mocks.provision).toHaveBeenCalledTimes(1);
 });
@@ -83,7 +90,13 @@ it("waits for permission and then starts setup directly on Connect Varial", asyn
   await screen.findByText(/Connect Varial to create/);
   expect(mocks.provision).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Connect Varial"));
-  await screen.findByText("CSMART");
+  await screen.findByDisplayValue("CSMART");
+  const transfer = screen.getByLabelText("Transfer");
+  fireEvent.change(screen.getByLabelText("Amount in XLM"), { target: { value: "1" } });
+  fireEvent.change(transfer, { target: { value: "return" } });
+  expect(screen.getByLabelText("Amount in XLM")).toHaveValue("");
+  expect(screen.getByRole("button", { name: "Return to Varial" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
   expect(mocks.requestAccess).toHaveBeenCalledTimes(1);
 });
 it("keeps Varial available after declining deployment and lets the user retry", async () => {
@@ -91,9 +104,10 @@ it("keeps Varial available after declining deployment and lets the user retry", 
   render(<StellarPanel />);
   fireEvent.click(screen.getByText("Connect Varial"));
   await screen.findByText(/Signature declined/);
+  fireEvent.click(screen.getByText("Account details"));
   await waitFor(() => expect(screen.getByText("Open smart account")).toBeEnabled());
   fireEvent.click(screen.getByText("Open smart account"));
-  await screen.findByText("CSMART");
+  await screen.findByDisplayValue("CSMART");
 });
 it("does not deploy over a pending transaction", async () => {
   mocks.pending.mockResolvedValue("pending-hash");

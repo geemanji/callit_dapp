@@ -1,3 +1,28 @@
+.player .stellar-network {
+  --network-color: #68e1ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--network-color);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, currentColor 15%, transparent);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.player .stellar-network[data-network="mainnet"] {
+  --network-color: #62f4ae;
+}
+.player .stellar-network::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
 .player button.password-toggle {
   padding: 0;
   background: transparent;

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MarketCard, type MarketEntry } from "@/components/MarketCard";
 import { MarketStakeSheet } from "@/components/MarketStakeSheet";
+import { XlmStake } from "@/components/XlmStake";
 import { QuestionView } from "@/components/QuestionView";
 import { RoundResult } from "@/components/RoundResult";
 import { DEFAULT_STAKE_PRESETS, StakeSelector } from "@/components/StakeSelector";
@@ -252,6 +253,7 @@ export default function CallsScreen() {
             {markets !== null && markets.length === 0 ? (
               <Text variant="caption">No live predictions right now — check back soon.</Text>
             ) : null}
+            {session && <XlmStake owner={session.user.id} />}
             {markets?.map((market) => (
               <MarketCard key={market.id} market={market} onPress={() => setSheetMarket(market)} />
             ))}

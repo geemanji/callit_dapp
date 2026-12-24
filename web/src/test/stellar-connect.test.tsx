@@ -12,6 +12,7 @@ it("sends the extension access request in the click and allows retry if Varial i
   vi.useFakeTimers();
   const post = vi.spyOn(window, "postMessage").mockImplementation(() => {});
   render(<StellarPanel />);
+  expect(screen.getByText(/^(Testnet|Mainnet)$/)).toHaveAttribute("data-network");
   const button = screen.getByRole("button", { name: "Connect Varial" });
   fireEvent.click(button);
   expect(post).toHaveBeenCalledWith(

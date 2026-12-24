@@ -1,37 +1,25 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
+    contract, contracterror, contractimpl, contracttype, xdr::ToXdr, Address, BytesN, Env,
 };
 
 // ── Storage key helpers ──────────────────────────────────────────────────────
 
 #[contracttype]
 pub enum DataKey {
-    Admin,
-    PredCount,
-    Pred(u64),
-    Stake(Address, u64),
+    Authority,
+    Stake(Address, u128),
     Balance(Address),
-    Pool(u64, u32),
+    Pool(u128, u32),
 }
 
 // ── On-chain types ───────────────────────────────────────────────────────────
 
 #[contracttype]
 #[derive(Clone)]
-pub struct Prediction {
-    pub id: u64,
-    pub question: Symbol,
-    pub status: Symbol,
-    pub outcome_count: u32,
-    pub winning_outcome: u32, // u32::MAX means "none set"
-}
-
-#[contracttype]
-#[derive(Clone)]
 pub struct Stake {
     pub user: Address,
-    pub prediction_id: u64,
+    pub prediction_id: u128,
     pub outcome_index: u32,
     pub amount: i128,
 }
@@ -44,8 +32,6 @@ pub struct Stake {
 pub enum Error {
     NotInitialized = 1,
     AlreadyInitialized = 2,
-    Unauthorized = 3,
-    PredictionNotFound = 4,
     PredictionNotOpen = 5,
     InvalidOutcome = 6,
     InvalidAmount = 7,
@@ -64,13 +50,19 @@ pub struct CallitContract;
 
 #[contractimpl]
 impl CallitContract {
-    pub fn __constructor(env: Env, admin: Address) {
-        env.storage().persistent().set(&DataKey::Admin, &admin);
+    pub fn __constructor(env: Env, authority: BytesN<32>) {
+        env.storage()
+            .persistent()
+            .set(&DataKey::Authority, &authority);
     }
 
     pub fn xlm(env: Env) -> Address {
         #[cfg(test)]
-        if let Some(asset) = env.storage().instance().get(&symbol_short!("mock")) {
+        if let Some(asset) = env
+            .storage()
+            .instance()
+            .get(&soroban_sdk::symbol_short!("mock"))
+        {
             return asset;
         }
         // XDR Asset::Native is the four-byte discriminant 0.
@@ -113,66 +105,28 @@ impl CallitContract {
         Ok(available)
     }
 
-    /// Admin creates a prediction. Returns the new prediction ID.
-    pub fn create_prediction(
-        env: Env,
-        caller: Address,
-        question: Symbol,
-        outcome_count: u32,
-    ) -> Result<u64, Error> {
-        caller.require_auth();
-        let admin: Address = env
-            .storage()
-            .persistent()
-            .get(&DataKey::Admin)
-            .ok_or(Error::NotInitialized)?;
-        if caller != admin {
-            return Err(Error::Unauthorized);
-        }
-        if outcome_count < 2 || outcome_count > 8 {
-            return Err(Error::InvalidOutcomeCount);
-        }
-        let id: u64 = env
-            .storage()
-            .persistent()
-            .get(&DataKey::PredCount)
-            .unwrap_or(0u64)
-            + 1;
-        env.storage().persistent().set(&DataKey::PredCount, &id);
-        let pred = Prediction {
-            id,
-            question,
-            status: symbol_short!("open"),
-            outcome_count,
-            winning_outcome: u32::MAX,
-        };
-        env.storage().persistent().set(&DataKey::Pred(id), &pred);
-        Ok(id)
-    }
-
     /// One funded position per user per prediction.
     pub fn place_stake(
         env: Env,
         caller: Address,
-        prediction_id: u64,
+        prediction_id: u128,
         outcome_index: u32,
         amount: i128,
+        closes: u64,
+        count: u32,
+        signature: BytesN<64>,
     ) -> Result<(), Error> {
         caller.require_auth();
         if amount <= 0 {
             return Err(Error::InvalidAmount);
         }
-        let pred: Prediction = env
-            .storage()
-            .persistent()
-            .get(&DataKey::Pred(prediction_id))
-            .ok_or(Error::PredictionNotFound)?;
-        if pred.status != symbol_short!("open") {
+        if env.ledger().timestamp() >= closes {
             return Err(Error::PredictionNotOpen);
         }
-        if outcome_index >= pred.outcome_count {
+        if outcome_index >= count {
             return Err(Error::InvalidOutcome);
         }
+        verify(&env, prediction_id, closes, count, OPEN, signature)?;
         if Self::get_stake(env.clone(), caller.clone(), prediction_id).is_some() {
             return Err(Error::AlreadyStaked);
         }
@@ -194,83 +148,41 @@ impl CallitContract {
         Ok(())
     }
 
-    /// Admin settles a prediction by setting its winning outcome.
-    pub fn settle_prediction(
-        env: Env,
-        caller: Address,
-        prediction_id: u64,
-        winning_outcome: u32,
-    ) -> Result<(), Error> {
-        caller.require_auth();
-        let admin: Address = env
-            .storage()
-            .persistent()
-            .get(&DataKey::Admin)
-            .ok_or(Error::NotInitialized)?;
-        if caller != admin {
-            return Err(Error::Unauthorized);
-        }
-        let mut pred: Prediction = env
-            .storage()
-            .persistent()
-            .get(&DataKey::Pred(prediction_id))
-            .ok_or(Error::PredictionNotFound)?;
-        if pred.status != symbol_short!("open") {
-            return Err(Error::PredictionNotOpen);
-        }
-        if winning_outcome >= pred.outcome_count {
-            return Err(Error::InvalidOutcome);
-        }
-        pred.status = symbol_short!("settled");
-        pred.winning_outcome = winning_outcome;
-        env.storage()
-            .persistent()
-            .set(&DataKey::Pred(prediction_id), &pred);
-        Ok(())
-    }
-
-    pub fn pool(env: Env, prediction_id: u64, outcome: u32) -> i128 {
+    pub fn pool(env: Env, prediction_id: u128, outcome: u32) -> i128 {
         env.storage()
             .persistent()
             .get(&DataKey::Pool(prediction_id, outcome))
             .unwrap_or(0)
     }
 
-    pub fn cancel(env: Env, prediction_id: u64) -> Result<(), Error> {
-        let admin: Address = env
-            .storage()
-            .persistent()
-            .get(&DataKey::Admin)
-            .ok_or(Error::NotInitialized)?;
-        admin.require_auth();
-        let mut pred = Self::get_prediction(env.clone(), prediction_id)?;
-        if pred.status != symbol_short!("open") {
-            return Err(Error::PredictionNotOpen);
-        }
-        pred.status = symbol_short!("cancelled");
-        env.storage()
-            .persistent()
-            .set(&DataKey::Pred(prediction_id), &pred);
-        Ok(())
-    }
-
-    pub fn claim(env: Env, user: Address, prediction_id: u64) -> Result<i128, Error> {
+    pub fn claim(
+        env: Env,
+        user: Address,
+        prediction_id: u128,
+        closes: u64,
+        count: u32,
+        winner: u32,
+        signature: BytesN<64>,
+    ) -> Result<i128, Error> {
         user.require_auth();
-        let pred = Self::get_prediction(env.clone(), prediction_id)?;
-        if pred.status == symbol_short!("open") {
+        if env.ledger().timestamp() < closes {
             return Err(Error::NotFinal);
         }
+        if winner >= count && winner != VOID {
+            return Err(Error::InvalidOutcome);
+        }
+        verify(&env, prediction_id, closes, count, winner, signature)?;
         let stake =
             Self::get_stake(env.clone(), user.clone(), prediction_id).ok_or(Error::NoStake)?;
-        let winners = Self::pool(env.clone(), prediction_id, pred.winning_outcome);
+        let winners = Self::pool(env.clone(), prediction_id, winner);
         let payout = if winners == 0 {
             // Cancelled or no winning positions.
             stake.amount
-        } else if stake.outcome_index != pred.winning_outcome {
+        } else if stake.outcome_index != winner {
             0
         } else {
             let mut total = 0i128;
-            for i in 0..pred.outcome_count {
+            for i in 0..count {
                 total = total
                     .checked_add(Self::pool(env.clone(), prediction_id, i))
                     .ok_or(Error::Overflow)?;
@@ -285,20 +197,45 @@ impl CallitContract {
         Ok(payout)
     }
 
-    /// Read a prediction.
-    pub fn get_prediction(env: Env, prediction_id: u64) -> Result<Prediction, Error> {
-        env.storage()
-            .persistent()
-            .get(&DataKey::Pred(prediction_id))
-            .ok_or(Error::PredictionNotFound)
-    }
-
     /// Read a user's stake on a prediction, if any.
-    pub fn get_stake(env: Env, user: Address, prediction_id: u64) -> Option<Stake> {
+    pub fn get_stake(env: Env, user: Address, prediction_id: u128) -> Option<Stake> {
         env.storage()
             .persistent()
             .get(&DataKey::Stake(user, prediction_id))
     }
+}
+
+// A dedicated server key attests to immutable terms and the final result.
+// Neither the question nor a market record is stored by the contract.
+const OPEN: u32 = u32::MAX;
+const VOID: u32 = u32::MAX - 1;
+fn verify(
+    env: &Env,
+    id: u128,
+    closes: u64,
+    count: u32,
+    decision: u32,
+    signature: BytesN<64>,
+) -> Result<(), Error> {
+    if !(2..=8).contains(&count) {
+        return Err(Error::InvalidOutcomeCount);
+    }
+    let key: BytesN<32> = env
+        .storage()
+        .persistent()
+        .get(&DataKey::Authority)
+        .ok_or(Error::NotInitialized)?;
+    let message = (
+        env.ledger().network_id(),
+        env.current_contract_address(),
+        id,
+        closes,
+        count,
+        decision,
+    )
+        .to_xdr(env);
+    env.crypto().ed25519_verify(&key, &message, &signature);
+    Ok(())
 }
 
 fn adjust(env: &Env, user: Address, delta: i128) -> Result<i128, Error> {

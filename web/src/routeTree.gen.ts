@@ -33,6 +33,7 @@ import { Route as ApiPublicSessionsRouteImport } from './routes/api/public/sessi
 import { Route as ApiPublicSportsbookRouteImport } from './routes/api/public/sportsbook'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWalletRouteImport } from './routes/api/public/wallet'
+import { Route as ApiPublicMarketsStellarRouteImport } from './routes/api/public/markets.stellar'
 import { Route as ApiPublicPaystackVerifyRouteImport } from './routes/api/public/paystack.verify'
 import { Route as ApiPublicSessionsIdRouteImport } from './routes/api/public/sessions.$id'
 import { Route as ApiPublicSessionsJoinRouteImport } from './routes/api/public/sessions.join'
@@ -168,6 +169,11 @@ const ApiPublicWalletRoute = ApiPublicWalletRouteImport.update({
   path: '/api/public/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMarketsStellarRoute = ApiPublicMarketsStellarRouteImport.update({
+  id: '/stellar',
+  path: '/stellar',
+  getParentRoute: () => ApiPublicMarketsRoute,
+} as any)
 const ApiPublicPaystackVerifyRoute = ApiPublicPaystackVerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/markets/stellar': typeof ApiPublicMarketsStellarRoute
   '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/markets/stellar': typeof ApiPublicMarketsStellarRoute
   '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
@@ -352,6 +360,7 @@ export interface FileRoutesById {
   '/api/public/sportsbook': typeof ApiPublicSportsbookRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wallet': typeof ApiPublicWalletRouteWithChildren
+  '/api/public/markets/stellar': typeof ApiPublicMarketsStellarRoute
   '/api/public/paystack/verify': typeof ApiPublicPaystackVerifyRoute
   '/api/public/sessions/$id': typeof ApiPublicSessionsIdRouteWithChildren
   '/api/public/sessions/join': typeof ApiPublicSessionsJoinRoute
@@ -394,6 +403,7 @@ export interface FileRouteTypes {
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/markets/stellar'
     | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
@@ -434,6 +444,7 @@ export interface FileRouteTypes {
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/markets/stellar'
     | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
@@ -474,6 +485,7 @@ export interface FileRouteTypes {
     | '/api/public/sportsbook'
     | '/api/public/version'
     | '/api/public/wallet'
+    | '/api/public/markets/stellar'
     | '/api/public/paystack/verify'
     | '/api/public/sessions/$id'
     | '/api/public/sessions/join'
@@ -688,6 +700,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/markets/stellar': {
+      id: '/api/public/markets/stellar'
+      path: '/stellar'
+      fullPath: '/api/public/markets/stellar'
+      preLoaderRoute: typeof ApiPublicMarketsStellarRouteImport
+      parentRoute: typeof ApiPublicMarketsRoute
+    }
     '/api/public/paystack/verify': {
       id: '/api/public/paystack/verify'
       path: '/verify'
@@ -790,11 +809,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface ApiPublicMarketsRouteChildren {
+  ApiPublicMarketsStellarRoute: typeof ApiPublicMarketsStellarRoute
   ApiPublicMarketsIdSettleRoute: typeof ApiPublicMarketsIdSettleRoute
   ApiPublicMarketsIdStakeRoute: typeof ApiPublicMarketsIdStakeRoute
 }
 
 const ApiPublicMarketsRouteChildren: ApiPublicMarketsRouteChildren = {
+  ApiPublicMarketsStellarRoute: ApiPublicMarketsStellarRoute,
   ApiPublicMarketsIdSettleRoute: ApiPublicMarketsIdSettleRoute,
   ApiPublicMarketsIdStakeRoute: ApiPublicMarketsIdStakeRoute,
 }

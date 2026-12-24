@@ -3,12 +3,18 @@ import { Modal, Pressable, View } from "react-native";
 
 import type { MarketEntry } from "@/components/MarketCard";
 import { StakeSelector } from "@/components/StakeSelector";
+import { XlmStake } from "@/components/XlmStake";
+import { useSession } from "@/lib/supabase-auth";
 import { topicLabel } from "@/components/TopicChips";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { NGN, decimal, parseUnits } from "@/lib/assets";
-import { backedOptionIndex, closesLabel, settledOutcomeLabel } from "@/lib/market";
+import {
+  backedOptionIndex,
+  closesLabel,
+  settledOutcomeLabel,
+} from "@/lib/market";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +40,9 @@ const defaultStake = decimal(NGN.minStake, NGN.decimals);
 function stakeInKobo(text: string) {
   try {
     const amount = Number(parseUnits(text, NGN));
-    return amount >= Number(NGN.minStake) && amount <= Number(NGN.maxStake) ? amount : null;
+    return amount >= Number(NGN.minStake) && amount <= Number(NGN.maxStake)
+      ? amount
+      : null;
   } catch {
     return null;
   }
@@ -55,10 +63,13 @@ export function MarketStakeSheet({
   error = null,
 }: MarketStakeSheetProps) {
   const settled = market.status === "settled";
+  const { session } = useSession();
   const accepting = market.status === "open";
   const winningLabel = settledOutcomeLabel(market);
 
-  const [selected, setSelected] = useState<number | null>(() => backedOptionIndex(market));
+  const [selected, setSelected] = useState<number | null>(() =>
+    backedOptionIndex(market),
+  );
   const [stake, setStake] = useState(defaultStake);
 
   // A different market resets the pick and the stake; sheet state never leaks across predictions.
@@ -68,10 +79,16 @@ export function MarketStakeSheet({
   }, [market]);
 
   const stakeCents = stakeInKobo(stake);
-  const canConfirm = accepting && selected !== null && stakeCents !== null && !submitting;
+  const canConfirm =
+    accepting && selected !== null && stakeCents !== null && !submitting;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
       <Pressable
         className="flex-1 justify-end bg-black/60 px-margin pb-margin"
         onPress={onClose}
@@ -85,7 +102,9 @@ export function MarketStakeSheet({
         >
           <View className="flex-row items-center justify-between gap-stack">
             <View className="rounded-full border border-border bg-secondary px-item py-1">
-              <Text className="text-xs text-secondary-foreground">{topicLabel(market.topic)}</Text>
+              <Text className="text-xs text-secondary-foreground">
+                {topicLabel(market.topic)}
+              </Text>
             </View>
             <Text variant="caption">{closesLabel(market.closesAt)}</Text>
           </View>
@@ -123,13 +142,19 @@ export function MarketStakeSheet({
                       {option.label}
                     </Text>
                     {isWinner ? (
-                      <Text className="text-xs font-semibold text-primary">Winning call</Text>
+                      <Text className="text-xs font-semibold text-primary">
+                        Winning call
+                      </Text>
                     ) : null}
                   </View>
                   <View className="flex-row flex-wrap gap-stack">
-                    <Text variant="caption">Pool {formatCents(option.poolCents)}</Text>
+                    <Text variant="caption">
+                      Pool {formatCents(option.poolCents)}
+                    </Text>
                     {option.myStakeCents > 0 ? (
-                      <Text variant="caption">You backed {formatCents(option.myStakeCents)}</Text>
+                      <Text variant="caption">
+                        You backed {formatCents(option.myStakeCents)}
+                      </Text>
                     ) : null}
                   </View>
                 </Pressable>
@@ -140,16 +165,25 @@ export function MarketStakeSheet({
           {settled ? (
             <View className="gap-stack">
               <Text className="font-semibold text-primary">
-                {winningLabel !== null ? `Called it: ${winningLabel}` : "Settled — stakes returned"}
+                {winningLabel !== null
+                  ? `Called it: ${winningLabel}`
+                  : "Settled — stakes returned"}
               </Text>
-              <Text variant="caption">Your payout {formatCents(market.myPayoutCents)}</Text>
+              <Text variant="caption">
+                Your payout {formatCents(market.myPayoutCents)}
+              </Text>
             </View>
           ) : (
             <View className="gap-stack">
               {!accepting ? (
-                <Text variant="caption">Calls on this prediction are closed.</Text>
+                <Text variant="caption">
+                  Calls on this prediction are closed.
+                </Text>
               ) : null}
-              <Text variant="caption">Your stake in naira (minimum {formatCents(Number(NGN.minStake))})</Text>
+              <Text variant="caption">
+                Your stake in naira (minimum {formatCents(Number(NGN.minStake))}
+                )
+              </Text>
               <Input
                 value={stake}
                 onChangeText={setStake}
@@ -158,13 +192,27 @@ export function MarketStakeSheet({
                 placeholder={defaultStake}
               />
               <Text variant="caption">
-                Backing {selected !== null ? market.options[selected].label : "an outcome"} for{" "}
-                {formatCents(stakeCents ?? 0)}
+                Backing{" "}
+                {selected !== null
+                  ? market.options[selected].label
+                  : "an outcome"}{" "}
+                for {formatCents(stakeCents ?? 0)}
               </Text>
               <StakeSelector
                 value={stakeCents ?? 0}
                 onChange={(cents) => setStake(decimal(cents, NGN.decimals))}
               />
+              {session && accepting && selected !== null && (
+                <XlmStake
+                  key={selected}
+                  owner={session.user.id}
+                  pick={{
+                    id: market.id,
+                    index: selected,
+                    label: market.options[selected]!.label,
+                  }}
+                />
+              )}
             </View>
           )}
 
@@ -179,7 +227,8 @@ export function MarketStakeSheet({
             {!settled ? (
               <Button
                 onPress={() => {
-                  if (selected !== null && stakeCents !== null) onConfirm(selected, stakeCents);
+                  if (selected !== null && stakeCents !== null)
+                    onConfirm(selected, stakeCents);
                 }}
                 disabled={!canConfirm}
                 className="flex-1"

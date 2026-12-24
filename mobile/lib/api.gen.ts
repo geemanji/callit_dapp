@@ -487,6 +487,20 @@ export function startSession(input: StartSessionInput): Promise<StartSessionOutp
   return api.post<StartSessionOutput>(`/api/public/sessions/${encodeURIComponent(String(id))}/start`, rest);
 }
 
+export interface StellarStakeTermsInput {
+  id: string;
+}
+export interface StellarStakeTermsOutput {
+  id: string;
+  closes: number;
+  count: number;
+  decision: number;
+  signature: string;
+}
+export function stellarStakeTerms(input: StellarStakeTermsInput): Promise<StellarStakeTermsOutput> {
+  return api.get<StellarStakeTermsOutput>(`/api/public/markets/stellar` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface UpdateProfileInput {
   displayName?: string;
   /**
