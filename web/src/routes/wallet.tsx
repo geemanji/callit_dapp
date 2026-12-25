@@ -16,17 +16,15 @@ export const Route = createFileRoute("/wallet")({
   ),
 });
 function Overview() {
-  const { quickSelector, previewXlm, setupOwner } = useWallet();
+  const { previewXlm, setupOwner } = useWallet();
   if (previewXlm)
     return (
       <article>
-        {quickSelector}
         <StellarPanel setupOwner={setupOwner} />
       </article>
     );
   return (
     <article>
-      {quickSelector}
       <PaymentReturn />
       <Transactions limit={5}>
         <WalletActions />

@@ -9,7 +9,6 @@ const Context = createContext<{
   setupOwner?: string | undefined;
   asset: Asset;
   selector: ReactNode;
-  quickSelector: ReactNode;
   previewXlm: boolean;
   hidden: boolean;
   toggleBalance: () => void;
@@ -17,7 +16,6 @@ const Context = createContext<{
 }>({
   asset: NGN,
   selector: null,
-  quickSelector: null,
   previewXlm: false,
   hidden: false,
   toggleBalance: () => {},
@@ -115,11 +113,6 @@ export function AssetProvider({
   const offerXlm = preview || !catalog.data?.some((a) => a.symbol === "XLM");
   const previewXlm = allowPreview && preview;
   const current = previewXlm ? "preview/xlm" : selected;
-  const currencies = [
-    NGN,
-    ...(catalog.data ?? []),
-    ...(offerXlm ? [{ id: "preview/xlm", symbol: "XLM" }] : []),
-  ];
   const selector = (
     <label>
       <span className="asset-label">Wallet asset</span>
@@ -143,24 +136,6 @@ export function AssetProvider({
       )}
     </label>
   );
-  const quickSelector = (
-    <div className="chips" role="group" aria-label="Quick currency selector">
-      {currencies.map((currency) => (
-        <button
-          key={currency.id}
-          type="button"
-          aria-pressed={currency.id === current}
-          disabled={pending > 0 || locked}
-          onClick={() => switchTo(currency.id)}
-        >
-          {currency.symbol}
-          {currencies.some(
-            (other) => other.id !== currency.id && other.symbol === currency.symbol,
-          ) && " · " + currency.id}
-        </button>
-      ))}
-    </div>
-  );
   return (
     <Context.Provider
       key={current}
@@ -168,7 +143,6 @@ export function AssetProvider({
         setupOwner,
         asset,
         selector,
-        quickSelector,
         previewXlm,
         setLocked,
         hidden,
@@ -236,23 +210,14 @@ export function walletClient(asset: Asset) {
   return { asset, money, cents, request };
 }
 export function useWallet() {
-  const {
-    setupOwner,
-    asset,
-    selector,
-    quickSelector,
-    previewXlm,
-    setLocked,
-    hidden,
-    toggleBalance,
-  } = useContext(Context);
+  const { setupOwner, asset, selector, previewXlm, setLocked, hidden, toggleBalance } =
+    useContext(Context);
   const client = walletClient(asset);
   const balance = (value: string | number) => (hidden ? "••••••" : client.money(value));
   return {
     ...client,
     setupOwner,
     selector,
-    quickSelector,
     previewXlm,
     setLocked,
     balance,

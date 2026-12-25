@@ -112,13 +112,16 @@ it("opens the Stellar wallet from the Calls navbar without changing the game cur
 });
 it("previews XLM without presenting the naira balance or initiating a transfer", async () => {
   const fetcher = mount(Wallet.options.component);
-  fireEvent.click(await screen.findByRole("button", { name: "XLM" }));
+  const selector = await screen.findByLabelText("Wallet asset");
+  expect(screen.queryByRole("button", { name: "NGN" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "XLM" })).toBeNull();
+  fireEvent.change(selector, { target: { value: "preview/xlm" } });
   expect(screen.getByRole("button", { name: "Connect Varial" })).toBeEnabled();
   expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Withdraw XLM" })).toBeNull();
   expect(screen.queryByText("₦123.45")).toBeNull();
   expect(fetcher.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "NGN" }));
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
   expect(await screen.findByText("Available balance")).toBeInTheDocument();
 });
 it("verifies the Paystack return without showing the transaction reference", async () => {
@@ -215,7 +218,7 @@ it("switches wallets without relabelling or retaining the NGN balance", async ()
   await screen.findByText("Available balance");
   expect(screen.queryByText("My calls")).toBeNull();
   await screen.findByRole("option", { name: /COIN/ });
-  fireEvent.click(await screen.findByRole("button", { name: "COIN" }));
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "test:coin" } });
   expect(screen.getByLabelText("Wallet asset")).toHaveValue("test:coin");
   expect((await screen.findAllByText("1.00000001 COIN")).length).toBeGreaterThan(0);
   expect(screen.queryByText("₦123.45")).toBeNull();
