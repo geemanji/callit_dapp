@@ -1,11 +1,12 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useWallet } from "@/player/assets";
-import { Player, Status, useAction } from "@/player/ui";
+import { Player, Status, useAction, useMe } from "@/player/ui";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request as api } from "@/player/client";
-import { ArrowUpRight } from "lucide-react";
-import { Transactions } from "@/player/transactions";
+import { ArrowUpRight, History, Landmark } from "lucide-react";
+import { WalletBalance } from "@/components/WalletBalance";
+import { XlmStake } from "@/components/XlmStake";
 import { StellarPanel } from "@/components/StellarWallet";
 import { BankWithdrawal } from "@/components/BankWithdrawal";
 export const Route = createFileRoute("/wallet")({
@@ -21,15 +22,40 @@ function Overview() {
     return (
       <article>
         <StellarPanel setupOwner={setupOwner} />
+        <XlmStake />
       </article>
     );
+  return <BalancePanel />;
+}
+function BalancePanel() {
+  const { asset, balance } = useWallet();
+  const me = useMe();
   return (
     <article>
-      <PaymentReturn />
-      <Transactions limit={5}>
-        <WalletActions />
-      </Transactions>
-      <Link to="/transactions">All transactions →</Link>
+      <section className="stack xlm-panel" aria-label={asset.symbol + " wallet"}>
+        <div className="row">
+          <h2 className="xlm-title">
+            <Landmark aria-hidden size={24} />
+            {asset.id === "NGN" ? "Naira" : "Wallet"} <small>{asset.symbol}</small>
+          </h2>
+          <Link className="inline-flex items-center gap-2" to="/transactions">
+            <History aria-hidden size={17} />
+            Transactions
+          </Link>
+        </div>
+        <PaymentReturn />
+        <div className="xlm-layout">
+          <WalletBalance
+            label="Available balance"
+            value={me.data ? balance(me.data.balanceCents) : "…"}
+            busy={me.isFetching}
+            refresh={() => void me.refetch()}
+          />
+          <div className="xlm-transfer">
+            <WalletActions />
+          </div>
+        </div>
+      </section>
     </article>
   );
 }

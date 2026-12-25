@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Bell, Eye, EyeOff } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -84,10 +84,13 @@ export function Player({ title, children }: { title: string; children: ReactNode
     </div>
   );
 }
+export function useMe() {
+  return useRead<typeof Me._output>("me");
+}
 function Dashboard({ title, children }: { title: string; children: ReactNode }) {
   const { balance, selector, hidden, toggleBalance, previewXlm } = useWallet();
   const VisibilityIcon = hidden ? EyeOff : Eye;
-  const me = useRead<typeof Me._output>("me");
+  const me = useMe();
   return (
     <>
       <SiteHeader title={title}>
@@ -107,10 +110,17 @@ function Dashboard({ title, children }: { title: string; children: ReactNode }) 
             </button>
           </div>
         )}
+        <Link
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 hover:text-lime-300"
+          to="/notifications"
+        >
+          <Bell size={20} aria-hidden />
+          <span className="sr-only">Notifications</span>
+        </Link>
       </SiteHeader>
       <main>
         <h1>{title}</h1>
-        <Status state={me} allowRetry={title !== "Wallet"} />
+        <Status state={me} />
         {me.data && children}
       </main>
       <SiteFooter staff={me.data?.isStaff ?? false} />

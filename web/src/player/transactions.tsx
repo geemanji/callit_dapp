@@ -3,8 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "./client";
 import { useWallet } from "./assets";
 import { Status, useRead } from "./ui";
-export function Transactions({ limit, children }: { limit?: number; children?: React.ReactNode }) {
-  const { money, balance, asset } = useWallet();
+export function Transactions() {
+  const { money, asset } = useWallet();
   const wallet = useRead<{
     balanceCents: number;
     transactions: {
@@ -17,18 +17,13 @@ export function Transactions({ limit, children }: { limit?: number; children?: R
   }>("wallet");
   return (
     <>
-      <Status state={wallet} allowRetry={!limit} />
+      <Status state={wallet} />
       {wallet.data && (
         <>
-          <div>
-            <p>Available balance</p>
-            <h2 className="accent">{balance(wallet.data.balanceCents)}</h2>
-          </div>
-          {children}
           {asset.id === "NGN" && <PendingDeposits />}
-          <h2>{limit ? "Recent transactions" : "Activity"}</h2>
+          <h2>Activity</h2>
           {!wallet.data.transactions.length && <p>No transactions yet.</p>}
-          {wallet.data.transactions.slice(0, limit).map((t) => (
+          {wallet.data.transactions.map((t) => (
             <div key={t.id} className="row result">
               <div>
                 {t.kind === "deposit" && t.note?.startsWith("Paystack ")

@@ -25,8 +25,11 @@ import "./markets.css";
 type Event = typeof Market._output;
 const pageSize = 6;
 
+export function useMarkets() {
+  return useRead<{ isStaff: boolean; markets: Event[] }>("markets", 30000);
+}
 export function Markets() {
-  const events = useRead<{ isStaff: boolean; markets: Event[] }>("markets", 30000);
+  const events = useMarkets();
   const heading = useRef<HTMLHeadingElement>(null);
   const [selectedPage, setSelectedPage] = useState(1);
   const markets = events.data?.markets ?? [];
@@ -54,7 +57,6 @@ export function Markets() {
         {events.data?.isStaff && <Link to="/admin">Manage</Link>}
       </div>
       <Status state={events} />
-      <XlmStake />
       {!events.data?.markets.length && events.data && (
         <article>
           <p>No markets available right now.</p>

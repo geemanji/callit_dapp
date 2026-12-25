@@ -30,6 +30,10 @@ Run `bun install` separately in `web/` and `mobile/` before running the shared t
 
 Use two-space indentation in TypeScript, PascalCase for React components, and camelCase for functions and variables. Prefix hooks with `use`. Run `bun run lint` in each affected app. Web uses ESLint and mobile uses Oxlint. In `web/`, run `bun run format` to apply Prettier's 100-column width, double quotes, semicolons, and trailing commas.
 
+## DRY principle
+
+Follow Don't Repeat Yourself (DRY). Reuse existing components, hooks, and utilities. Extract shared behavior and presentation into one implementation, passing differences through props or parameters.
+
 ## Testing Guidelines
 
 Vitest uses jsdom and loads `web/src/test/setup.ts`. Place web tests under `web/src/` and mobile tests in `mobile/__tests__/`. Use `.test.ts`, `.spec.ts`, or their TSX equivalents. Follow names such as `Wallet.helpers.test.ts`. Run `bun run test:watch` from `web/` while developing. Add regression tests for bug fixes. The Vitest configuration sets no numeric coverage threshold.

@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CallsRouteImport } from './routes/calls'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MultiplayerRouteImport } from './routes/multiplayer'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -77,6 +78,11 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
 const MultiplayerRoute = MultiplayerRouteImport.update({
   id: '/multiplayer',
   path: '/multiplayer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/calls': typeof CallsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/multiplayer': typeof MultiplayerRoute
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/notifications'
     | '/privacy'
     | '/sign-in'
     | '/terms'
@@ -426,6 +436,7 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/notifications'
     | '/privacy'
     | '/sign-in'
     | '/terms'
@@ -467,6 +478,7 @@ export interface FileRouteTypes {
     | '/calls'
     | '/leaderboard'
     | '/multiplayer'
+    | '/notifications'
     | '/privacy'
     | '/sign-in'
     | '/terms'
@@ -509,6 +521,7 @@ export interface RootRouteChildren {
   CallsRoute: typeof CallsRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MultiplayerRoute: typeof MultiplayerRoute
+  NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
@@ -572,6 +585,13 @@ declare module '@tanstack/react-router' {
       path: '/multiplayer'
       fullPath: '/multiplayer'
       preLoaderRoute: typeof MultiplayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -899,6 +919,7 @@ const rootRouteChildren: RootRouteChildren = {
   CallsRoute: CallsRoute,
   LeaderboardRoute: LeaderboardRoute,
   MultiplayerRoute: MultiplayerRoute,
+  NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,

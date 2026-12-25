@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
 import { Route as Login } from "@/routes/sign-in";
 import { Route as Wallet } from "@/routes/wallet";
+import { Route as Transactions } from "@/routes/transactions";
+import { Route as Notifications } from "@/routes/notifications";
 import { Route as Calls } from "@/routes/calls";
 import { Route as Board } from "@/routes/leaderboard";
 import { Route as Sessions } from "@/routes/multiplayer";
@@ -110,6 +112,26 @@ it("opens the Stellar wallet from the Calls navbar without changing the game cur
   fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
   expect(await screen.findByText("Available balance")).toBeInTheDocument();
 });
+it("links to personal notifications and keeps the XLM claim form off home", async () => {
+  mount(Home.options.component);
+  await screen.findByText("Live predictions");
+  expect(screen.getByRole("link", { name: "Notifications" })).toHaveAttribute(
+    "href",
+    "/notifications",
+  );
+  expect(screen.queryByText("Claim an XLM payout or refund")).toBeNull();
+  cleanup();
+  const result = { status: "settled", closesAt: "2026-12-01T00:00:00Z", myPayoutCents: 500 };
+  responses["markets"] = {
+    markets: [
+      { ...result, id: "1", question: "My prediction", options: [{ myStakeCents: 100 }] },
+      { ...result, id: "2", question: "Other prediction", options: [{ myStakeCents: 0 }] },
+    ],
+  };
+  mount(Notifications.options.component);
+  expect(await screen.findByText("My prediction")).toBeInTheDocument();
+  expect(screen.queryByText("Other prediction")).toBeNull();
+});
 it("previews XLM without presenting the naira balance or initiating a transfer", async () => {
   const fetcher = mount(Wallet.options.component);
   const selector = await screen.findByLabelText("Wallet asset");
@@ -117,6 +139,7 @@ it("previews XLM without presenting the naira balance or initiating a transfer",
   expect(screen.queryByRole("button", { name: "XLM" })).toBeNull();
   fireEvent.change(selector, { target: { value: "preview/xlm" } });
   expect(screen.getByRole("button", { name: "Connect Varial" })).toBeEnabled();
+  expect(screen.getByText("Claim an XLM payout or refund")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Withdraw XLM" })).toBeNull();
   expect(screen.queryByText("₦123.45")).toBeNull();
@@ -143,6 +166,10 @@ it("verifies the Paystack return without showing the transaction reference", asy
   try {
     const fetcher = mount(Wallet.options.component);
     expect(await screen.findByText(/Payment confirmed/)).toBeInTheDocument();
+    expect(screen.queryByText("Paystack deposit")).toBeNull();
+    expect(fetcher.mock.calls.some(([url]) => url.endsWith("/wallet"))).toBe(false);
+    cleanup();
+    mount(Transactions.options.component);
     expect(await screen.findByText("Paystack deposit")).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(reference);
     expect(window.location.search).toBe("");
@@ -160,7 +187,7 @@ it("shows pending deposits without manual retry controls", async () => {
   responses["paystack"] = {
     deposits: [{ reference, amount_kobo: 50000, created_at: "2026-12-23T12:00:00Z" }],
   };
-  const fetcher = mount(Wallet.options.component);
+  const fetcher = mount(Transactions.options.component);
   await screen.findByText("Pending deposits");
   expect(screen.queryByText(reference)).toBeNull();
   expect(screen.queryByRole("link", { name: /Refresh deposit/ })).toBeNull();
@@ -405,7 +432,9 @@ it("renders the public support contact", () => {
   );
 });
 it.each([
-  [Wallet, "Recent transactions"],
+  [Wallet, "Available balance"],
+  [Transactions, "Activity"],
+  [Notifications, "No notifications yet"],
   [Sessions, "Your sessions"],
   [Home, "Live predictions"],
   [Profile, "Lifetime stats"],

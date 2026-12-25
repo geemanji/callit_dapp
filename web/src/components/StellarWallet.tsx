@@ -1,5 +1,5 @@
-import { ArrowRight, Orbit, RefreshCw, WalletCards } from "lucide-react";
-import "./stellar-wallet.css";
+import { ArrowRight, Orbit, WalletCards } from "lucide-react";
+import { WalletBalance } from "./WalletBalance";
 import { useCallback, useEffect, useRef, useState } from "react";
 import varial from "@stellar/varial-sdk";
 import { stellar } from "../../../mobile/lib/stellar-config";
@@ -309,23 +309,12 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
         </div>
       ) : (
         <div className="xlm-layout">
-          <div className="xlm-card">
-            <div className="row">
-              <span>Available in Callit</span>
-              {!pending && (
-                <button
-                  type="button"
-                  className="xlm-refresh"
-                  aria-label="Refresh balance"
-                  title="Refresh balance"
-                  disabled={busy}
-                  onClick={() => void run()}
-                >
-                  <RefreshCw size={17} aria-hidden />
-                </button>
-              )}
-            </div>
-            <strong className="xlm-value">{display(balance)}</strong>
+          <WalletBalance
+            label="Available in Callit"
+            value={display(balance)}
+            busy={busy}
+            refresh={pending ? undefined : () => void run()}
+          >
             <div className="xlm-breakdown">
               <div className="row">
                 <span>{account}</span>
@@ -338,7 +327,7 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
                 </div>
               )}
             </div>
-          </div>
+          </WalletBalance>
           {pending ? (
             <div className="stack">
               <p>Transaction pending</p>
