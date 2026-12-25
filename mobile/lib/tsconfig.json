@@ -8,5 +8,12 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["assets.ts", "lovable-api-version.ts", "password-recovery.ts", "stellar*.ts", "terms.ts"]
+  "include": [
+    "assets.ts",
+    "lovable-api-version.ts",
+    "password-recovery.ts",
+    "stellar*.ts",
+    "terms.ts",
+    "withdrawal.ts"
+  ]
 }
