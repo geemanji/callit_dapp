@@ -1,7 +1,7 @@
 // lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 import { createFileRoute } from "@tanstack/react-router";
 
-// A whole number, bumped together with API_VERSION in <app>/lib/lovable-api-version.ts on an incompatible route change.
+// A whole number, bumped together with API_VERSION in <app>/lib/api-version.ts on an incompatible route change.
 const API_VERSION = "1";
 
 // The minimum app versions from src/lib/lovable-api-floor.json, in the format the skill's section 2 defines: "*"

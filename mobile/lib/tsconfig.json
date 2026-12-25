@@ -10,7 +10,7 @@
   },
   "include": [
     "assets.ts",
-    "lovable-api-version.ts",
+    "api-version.ts",
     "password-recovery.ts",
     "stellar*.ts",
     "terms.ts",

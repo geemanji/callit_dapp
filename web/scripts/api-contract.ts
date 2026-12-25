@@ -53,7 +53,7 @@ export interface ContractOperation {
 }
 
 export interface ApiContract {
-  // The API_VERSION every operation's top-level input and output belong to: the phone's lovable-api-version.ts,
+  // The API_VERSION every operation's top-level input and output belong to: the phone's api-version.ts,
   // which the generated client sends, else the version route's. Absent when neither is a whole number of 1 or more.
   apiVersion?: number;
   // The literal the client generated beside this file puts in place of an output enum value it does not know, so
@@ -210,7 +210,7 @@ function apiVersionIn(source: string): string | undefined {
 }
 
 function phoneVersionFile(phoneApp: string): string {
-  return `${phoneApp}/lib/lovable-api-version.ts`;
+  return `${phoneApp}/lib/api-version.ts`;
 }
 
 // The version the contract states as apiVersion, the file it was read from and the hash of the bytes read.
@@ -740,7 +740,7 @@ const FLOOR_KEYS = ["*", "ios", "android"];
 const FLOOR_FIELDS = ["min", "updateAvailable"];
 
 // What is wrong with the version values the version route reads: API_VERSION in the route and in the phone's
-// lovable-api-version.ts, and every entry of the floor file. The route ignores a value it cannot read, so a
+// api-version.ts, and every entry of the floor file. The route ignores a value it cannot read, so a
 // typo that reached a publish would silently stop blocking builds; the build refuses it first.
 export function versionProblems(root: string): string[] {
   const problems: string[] = [];

@@ -2,7 +2,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-import { API_VERSION } from "./lovable-api-version";
+import { API_VERSION } from "./api-version";
 // Re-exported so app code that imported it from a first-release client keeps compiling.
 export { API_VERSION };
 

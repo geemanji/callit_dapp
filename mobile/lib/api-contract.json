@@ -2112,7 +2112,7 @@
     "src/routes/api/public/sessions.ts": "sha256:3d4f0bdf1960c8e9e3d1d2f7485ca4f466b9bb621e7a4dc4bb8789e89b044d3b",
     "src/routes/api/public/sportsbook.ts": "sha256:bc80ca6b992994af04d677c543eab73bd12ccfd82c11bf45cfae5e41c3f4f3a6",
     "src/routes/api/public/staff.transactions.ts": "sha256:e7208371e6403e1b76c7098e7377729b084cd7374b2a60e6f41ae20a3905b8b1",
-    "src/routes/api/public/version.ts": "sha256:387308158d67378fb2504cbf7d8469e0f0f4784eb6cf4c61d436f735bd87f248",
+    "src/routes/api/public/version.ts": "sha256:5dc17a7ed67ade81f27cbccdfa018862c653d0d7c10e6909d64c14e22bdfee89",
     "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
     "src/routes/api/public/wallet.ts": "sha256:e14d7c8f3ed2dc12362fc8e4bf60e678013e973fbb6eb338f3f1acf8939accd7",
     "src/routes/api/public/wallet.withdraw.ts": "sha256:c40a6aaf9a2e13513dc5c15a8b7f8788b8de5ee4b2630636225465e0b234a66c"

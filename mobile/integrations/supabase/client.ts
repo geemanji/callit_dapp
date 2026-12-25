@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 import { AESEncryptionKey, AESSealedData, aesDecryptAsync, aesEncryptAsync } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { AppState, Platform } from 'react-native';
-import { API_VERSION } from '../../lib/lovable-api-version';
+import { API_VERSION } from '../../lib/api-version';
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
