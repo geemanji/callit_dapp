@@ -1,6 +1,11 @@
 ﻿import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { createHmac, webcrypto } from "node:crypto";
-import { startPayment, confirmPayment, pendingPayments, webhook } from "@/lib/paystack.server";
+import {
+  startPayment,
+  confirmPayment,
+  pendingPayments,
+  webhook,
+} from "@/integrations/paystack/paystack.server";
 
 const db = vi.hoisted(() => ({
   auth: { admin: { getUserById: vi.fn() } },

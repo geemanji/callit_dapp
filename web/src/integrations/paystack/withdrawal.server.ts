@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { apiError } from "./api-route";
-import { config } from "./paystack.server";
+import { apiError } from "@/lib/api-route";
+import { config } from "@/integrations/paystack/paystack.server";
 
 const db: SupabaseClient = supabaseAdmin;
 const table = "paystack_withdrawals";

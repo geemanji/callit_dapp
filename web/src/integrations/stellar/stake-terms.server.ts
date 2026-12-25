@@ -1,5 +1,5 @@
 import { Address, Keypair, Networks, hash, nativeToScVal, xdr } from "@stellar/stellar-sdk/base";
-import { stellar } from "../../../mobile/lib/stellar-config";
+import { stellar } from "../../../../mobile/lib/stellar-config";
 
 export function signStakeTerms(
   id: string,

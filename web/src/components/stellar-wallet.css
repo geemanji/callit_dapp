@@ -112,25 +112,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.varial-prompt[open] {
-  display: grid;
-  gap: 1rem;
-  margin: auto;
-  padding: 1.5rem;
-  border: 1px solid #374151;
-  border-radius: 18px;
-  background: #10151d;
-  color: white;
-  text-align: center;
-}
-.varial-prompt::backdrop {
-  background: #000a;
-}
-.varial-prompt a {
-  background: #a3e635;
-  color: #10151d;
-  padding: 0.8rem;
-  border-radius: 12px;
-  font-weight: 700;
-}

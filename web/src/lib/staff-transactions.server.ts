@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { transactionFilter } from "./api-schemas/staff-transactions";
 import { apiError } from "./api-route";
-import { confirmPayment, paymentDomain } from "./paystack.server";
+import { confirmPayment, paymentDomain } from "@/integrations/paystack/paystack.server";
 
 type Session = { supabase: SupabaseClient<Database>; userId: string };
 

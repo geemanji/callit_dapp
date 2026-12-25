@@ -1,5 +1,5 @@
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
-import { apiError } from "./api-route";
+import { apiError } from "@/lib/api-route";
 
 export function config() {
   const key = process.env["PAYSTACK_SECRET_KEY"];

@@ -14,7 +14,10 @@ const { db, confirmPayment } = vi.hoisted(() => ({
   confirmPayment: vi.fn(),
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: db }));
-vi.mock("@/lib/paystack.server", () => ({ confirmPayment, paymentDomain: () => "test" }));
+vi.mock("@/integrations/paystack/paystack.server", () => ({
+  confirmPayment,
+  paymentDomain: () => "test",
+}));
 vi.mock("@/lib/api-route", () => ({
   apiError: (_status: number, message: string) => new Error(message),
 }));

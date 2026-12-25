@@ -1,121 +1,20 @@
 import { ArrowRight, Orbit, WalletCards } from "lucide-react";
 import { WalletBalance } from "./WalletBalance";
 import { useCallback, useEffect, useRef, useState } from "react";
-import varial from "@stellar/varial-sdk";
+import {
+  connectOwner,
+  disconnectOwner,
+  openWallet,
+  openSmart,
+} from "@/integrations/stellar/wallet";
 import { stellar } from "../../../mobile/lib/stellar-config";
-import type { StellarWallet, Action, Signer } from "../../../mobile/lib/stellar";
+import type { StellarWallet, Action } from "../../../mobile/lib/stellar";
 import { decimal } from "../../../mobile/lib/assets";
-
-async function walletReply<T>(request: Promise<T>, timeout: number) {
-  let timer: number | undefined;
-  try {
-    return await Promise.race([
-      request,
-      new Promise<never>((_, reject) => {
-        timer = window.setTimeout(
-          () =>
-            reject(
-              Error(
-                "Varial did not respond. Unlock the extension, check for a pending request and retry.",
-              ),
-            ),
-          timeout,
-        );
-      }),
-    ]);
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
-
-function mobileBrowser() {
-  return (
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-}
-
-async function connectOwner(active: () => boolean, authorized?: string) {
-  if (mobileBrowser()) return (await import("@/player/mobile-varial")).mobileSigner(active);
-  return varialSigner(authorized ?? (await requestAddress()), active);
-}
-
-async function requestAddress() {
-  // Send the extension request during the click, before loading Stellar or contacting RPC.
-  const request = varial.requestAccess();
-  const detection = varial.isConnected().then(({ isConnected }) => {
-    if (!isConnected)
-      throw Error(
-        "Varial was not detected. Install or enable it for this site, then reload the page.",
-      );
-    return request;
-  });
-  const access = await walletReply(Promise.race([request, detection]), 60000);
-  if (access.error || !access.address)
-    throw Error(access.error?.message || "Varial access was declined. Connect again to retry.");
-  return access.address;
-}
-
-async function varialSigner(address: string, active: () => boolean): Promise<Signer> {
-  const { network } = await import("../../../mobile/lib/stellar");
-  async function checkNetwork() {
-    const selected = await walletReply(varial.getNetwork(), 10000);
-    if (selected.error) throw Error(selected.error.message);
-    if (selected.networkPassphrase !== network)
-      throw Error("Switch Varial to Stellar " + stellar.name + ".");
-  }
-  await checkNetwork();
-  return {
-    address,
-    async sign(tx) {
-      await checkNetwork();
-      const selected = await walletReply(varial.getAddress(), 10000);
-      if (!active() || selected.error || selected.address !== address)
-        throw Error("Varial account changed. Disconnect and reconnect.");
-      const result = await varial.signTransaction(tx.toXDR(), {
-        address,
-        networkPassphrase: network,
-      });
-      if (result.error || result.signerAddress !== address)
-        throw Error("Signature declined or account changed.");
-      return result.signedTxXdr;
-    },
-  };
-}
-
-async function openWallet(signer: Signer) {
-  const { StellarWallet, contractId } = await import("../../../mobile/lib/stellar");
-  const key =
-    (stellar.testnet ? "callit.pending." : "callit.pending.mainnet.") +
-    contractId +
-    "." +
-    signer.address;
-  return new StellarWallet(signer, {
-    async read() {
-      return localStorage.getItem(key);
-    },
-    async save(hash) {
-      if (hash) localStorage.setItem(key, hash);
-      else localStorage.removeItem(key);
-    },
-  });
-}
-
-async function openSmart(owner: Signer, deploy = true) {
-  const { accountSigner, provisionSmartAccount } =
-    await import("../../../mobile/lib/stellar-smart");
-  return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
-}
-
-export async function connectStakeWallet(smart: boolean) {
-  const owner = await connectOwner(() => true);
-  return smart ? openSmart(owner, false) : openWallet(owner);
-}
 
 export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined } = {}) {
   const mounted = useRef(false);
   const connecting = useRef(false);
-  const manualConnection = useRef(false);
+
   const [wallet, setWallet] = useState<StellarWallet>();
   const smart = wallet?.address.startsWith("C");
   const [funds, setFunds] = useState<bigint>();
@@ -143,90 +42,75 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
       throw Error("Some balances are unavailable. Refresh to try again.");
   }, []);
 
-  const startConnection = useCallback(
-    async (authorized?: string) => {
-      if (connecting.current) return;
-      if (!authorized) manualConnection.current = true;
-      connecting.current = true;
-      setBusy(true);
-      setNotice("");
-      try {
-        const owner = await connectOwner(() => mounted.current, authorized);
-        if (!mounted.current) return;
-        const base = await openWallet(owner);
-        setWallet(base);
-        const previous = await base.pending();
-        if (previous) {
-          setPending(previous);
-          setNotice("Check the pending Varial transaction before setting up your smart account.");
-          return;
-        }
-        let current = base;
-        let setupError = "";
-        try {
-          setNotice("Opening smart account. Approve deployment in Varial if requested.");
-          current = await openSmart(owner);
-          setWallet(current);
-          setNotice("Smart account ready.");
-        } catch (error) {
-          setupError =
-            error instanceof Error && error.message.length < 120
-              ? "Smart account setup incomplete. " + error.message
-              : "Fund your Varial wallet and retry smart account setup.";
-          setNotice(setupError);
-        }
-        const saved = await current.pending();
-        setPending(saved);
-        if (saved) {
-          setNotice("Check your pending transaction before continuing.");
-          return;
-        }
-        try {
-          await refreshBalances(current);
-        } catch {
-          setNotice(setupError || "Wallet connected. Refresh to check your balances.");
-        }
-      } catch (error) {
-        setNotice(
-          error instanceof Error && error.message.length < 160
-            ? error.message
-            : "Reconnect Varial to retry.",
-        );
-      } finally {
-        connecting.current = false;
-        setBusy(false);
+  const startConnection = useCallback(async () => {
+    if (connecting.current) return;
+
+    connecting.current = true;
+    setBusy(true);
+    setNotice("");
+    try {
+      const owner = await connectOwner(() => mounted.current);
+      if (!mounted.current) return;
+      const base = await openWallet(owner);
+      setWallet(base);
+      const previous = await base.pending();
+      if (previous) {
+        setPending(previous);
+        setNotice("Check the pending Varial transaction before setting up your smart account.");
+        return;
       }
-    },
-    [refreshBalances],
-  );
+      let current = base;
+      let setupError = "";
+      try {
+        setNotice("Opening smart account. Approve deployment in Varial if requested.");
+        current = await openSmart(owner);
+        setWallet(current);
+        setNotice("Smart account ready.");
+      } catch (error) {
+        setupError =
+          error instanceof Error && error.message.length < 120
+            ? "Smart account setup incomplete. " + error.message
+            : "Fund your Varial wallet and retry smart account setup.";
+        setNotice(setupError);
+      }
+      const saved = await current.pending();
+      setPending(saved);
+      if (saved) {
+        setNotice("Check your pending transaction before continuing.");
+        return;
+      }
+      try {
+        await refreshBalances(current);
+      } catch {
+        setNotice(setupError || "Wallet connected. Refresh to check your balances.");
+      }
+    } catch (error) {
+      setNotice(
+        error instanceof Error && error.message.length < 160
+          ? error.message
+          : "Reconnect Varial to retry.",
+      );
+    } finally {
+      connecting.current = false;
+      setBusy(false);
+    }
+  }, [refreshBalances]);
 
   useEffect(() => {
     mounted.current = true;
-    let cancelled = false;
-    async function welcome() {
-      if (!setupOwner || cancelled) return;
-      try {
-        if (sessionStorage.getItem("callit.varial.pending") !== setupOwner) return;
+    try {
+      if (setupOwner && sessionStorage.getItem("callit.varial.pending") === setupOwner) {
         sessionStorage.removeItem("callit.varial.pending");
         localStorage.setItem("callit.varial.welcome." + setupOwner, "shown");
-        if (mobileBrowser()) {
-          setNotice("Connect Varial to finish setup.");
-          return;
-        }
-        const access = await walletReply(varial.getAddress(), 5000);
-        if (cancelled || manualConnection.current) return;
-        if (!access.error && access.address) await startConnection(access.address);
-        else setNotice("Connect Varial to create or reopen your smart account.");
-      } catch {
-        if (!cancelled && !manualConnection.current) setNotice("Connect Varial to finish setup.");
+        setNotice("Connect Varial to create or reopen your smart account.");
       }
+    } catch {
+      /* Storage may be disabled. Manual connection is still available. */
     }
-    queueMicrotask(() => void welcome());
     return () => {
-      cancelled = true;
       mounted.current = false;
     };
-  }, [setupOwner, startConnection]);
+  }, [setupOwner]);
 
   async function run(action?: Action | "switch") {
     if (busy) return;
@@ -412,10 +296,7 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
                 className="secondary"
                 disabled={busy}
                 onClick={() => {
-                  if (mobileBrowser())
-                    void import("@/player/mobile-varial")
-                      .then((m) => m.disconnectMobile())
-                      .catch(() => setNotice("Check connected apps in Varial."));
+                  void disconnectOwner().catch(() => setNotice("Check connected apps in Varial."));
                   setWallet(undefined);
                   setFunds(undefined);
                   setVarialFunds(undefined);

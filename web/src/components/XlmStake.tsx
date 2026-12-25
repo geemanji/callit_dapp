@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { connectStakeWallet } from "./StellarWallet";
+import { connectStakeWallet } from "@/integrations/stellar/wallet";
 import { request, withInput } from "@/player/client";
 import { stellar } from "../../../mobile/lib/stellar-config";
 import type { StakeTerms } from "../../../mobile/lib/stellar";

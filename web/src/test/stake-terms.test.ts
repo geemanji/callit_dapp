@@ -1,6 +1,6 @@
 import { Keypair } from "@stellar/stellar-sdk/base";
 import { expect, it, vi } from "vitest";
-import { signStakeTerms } from "@/lib/stake-terms.server";
+import { signStakeTerms } from "@/integrations/stellar/stake-terms.server";
 
 vi.mock("../../../mobile/lib/stellar-config", () => ({
   stellar: {

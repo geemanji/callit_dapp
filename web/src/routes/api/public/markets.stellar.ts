@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
 import { apiGet, apiHandlers, apiError } from "@/lib/api-route";
-import { signStakeTerms } from "@/lib/stake-terms.server";
+import { signStakeTerms } from "@/integrations/stellar/stake-terms.server";
 
 export const Route = createFileRoute("/api/public/markets/stellar")({
   server: {

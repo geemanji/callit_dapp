@@ -4,15 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StellarPanel } from "@/components/StellarWallet";
 
 const mocks = vi.hoisted(() => ({
-  getAddress: vi.fn(),
-  requestAccess: vi.fn(),
-  getNetwork: vi.fn(),
-  isConnected: vi.fn(),
+  connectOwner: vi.fn(),
   provision: vi.fn(),
   pending: vi.fn(),
   ownerBalance: vi.fn(),
 }));
-vi.mock("@stellar/varial-sdk", () => ({ default: mocks }));
+vi.mock("@/integrations/stellar/appkit", () => mocks);
 vi.mock("../../../mobile/lib/stellar-smart", () => ({
   provisionSmartAccount: mocks.provision,
   accountSigner: (address: string, owner: { address: string }) => ({
@@ -41,10 +38,7 @@ vi.mock("../../../mobile/lib/stellar", () => ({
 }));
 beforeEach(() => {
   mocks.ownerBalance.mockResolvedValue(12500000n);
-  mocks.isConnected.mockResolvedValue({ isConnected: true });
-  mocks.getNetwork.mockResolvedValue({ networkPassphrase: "test network" });
-  mocks.getAddress.mockResolvedValue({ address: "GOWNER" });
-  mocks.requestAccess.mockResolvedValue({ address: "GOWNER" });
+  mocks.connectOwner.mockResolvedValue({ address: "GOWNER" });
   mocks.provision.mockResolvedValue("CSMART");
   mocks.pending.mockResolvedValue(null);
 });
@@ -54,17 +48,18 @@ afterEach(() => {
   sessionStorage.removeItem("callit.varial.pending");
   localStorage.removeItem("callit.varial.welcome.player");
 });
-it("opens the smart account once after signup when Varial already has permission", async () => {
+it("opens the smart account once after explicit AppKit approval", async () => {
   sessionStorage.setItem("callit.varial.pending", "player");
   render(
     <StrictMode>
       <StellarPanel setupOwner="player" />
     </StrictMode>,
   );
+  fireEvent.click(screen.getByText("Connect Varial"));
   await screen.findByText("Account details");
   expect(screen.getByDisplayValue("CSMART").closest("details")).not.toHaveAttribute("open");
   expect(screen.queryByText(/prediction|stake amount|claim payout/i)).toBeNull();
-  expect(mocks.requestAccess).not.toHaveBeenCalled();
+  expect(mocks.connectOwner).toHaveBeenCalledTimes(1);
   expect(mocks.provision).toHaveBeenCalledTimes(1);
   expect(mocks.provision).toHaveBeenCalledWith(
     expect.objectContaining({ address: "GOWNER" }),
@@ -85,7 +80,6 @@ it("opens the smart account once after signup when Varial already has permission
 });
 it("waits for permission and then starts setup directly on Connect Varial", async () => {
   sessionStorage.setItem("callit.varial.pending", "player");
-  mocks.getAddress.mockResolvedValueOnce({ address: "" });
   render(<StellarPanel setupOwner="player" />);
   await screen.findByText(/Connect Varial to create/);
   expect(mocks.provision).not.toHaveBeenCalled();
@@ -97,7 +91,7 @@ it("waits for permission and then starts setup directly on Connect Varial", asyn
   expect(screen.getByLabelText("Amount in XLM")).toHaveValue("");
   expect(screen.getByRole("button", { name: "Return to Varial" })).toBeDisabled();
   expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
-  expect(mocks.requestAccess).toHaveBeenCalledTimes(1);
+  expect(mocks.connectOwner).toHaveBeenCalledTimes(1);
 });
 it("keeps Varial available after declining deployment and lets the user retry", async () => {
   mocks.provision.mockRejectedValueOnce(Error("Signature declined"));

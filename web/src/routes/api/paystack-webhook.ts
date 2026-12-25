@@ -4,7 +4,7 @@ export const Route = createFileRoute("/api/paystack-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { webhook } = await import("@/lib/paystack.server");
+        const { webhook } = await import("@/integrations/paystack/paystack.server");
         return webhook(request);
       },
     },

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/wallet/withdraw")({
           latest: z.object({ reference: z.string(), amountCents: z.number(), status }).nullable(),
         }),
         handler: async ({ userId }) => {
-          const { options } = await import("@/lib/withdrawal.server");
+          const { options } = await import("@/integrations/paystack/withdrawal.server");
           return options(userId);
         },
       }),
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/public/wallet/withdraw")({
           status: z.enum(["review", "pending", "success", "failed", "reversed"]),
         }),
         handler: async ({ input, userId }) => {
-          const { withdraw } = await import("@/lib/withdrawal.server");
+          const { withdraw } = await import("@/integrations/paystack/withdrawal.server");
           return withdraw(userId, input);
         },
       }),

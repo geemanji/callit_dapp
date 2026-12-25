@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
-import { withdraw, reconcileTransfer, options } from "@/lib/withdrawal.server";
-import { webhook } from "@/lib/paystack.server";
+import { withdraw, reconcileTransfer, options } from "@/integrations/paystack/withdrawal.server";
+import { webhook } from "@/integrations/paystack/paystack.server";
 import { withdrawalAmount } from "../../../mobile/lib/withdrawal";
 
 const db = vi.hoisted(() => ({
