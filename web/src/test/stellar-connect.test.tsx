@@ -24,3 +24,40 @@ it("sends the extension access request in the click and allows retry if Varial i
   expect(screen.getByRole("status")).toHaveTextContent("Varial was not detected");
   expect(button).toBeEnabled();
 });
+
+vi.mock("@walletconnect/sign-client", () => ({
+  default: {
+    init: async () => ({
+      session: { keys: [] },
+      connect: async () => ({
+        uri: "wc:pair@2?relay-protocol=irn&symKey=test",
+        approval: () => new Promise(() => {}),
+      }),
+    }),
+  },
+}));
+
+it("opens a Varial pairing link on mobile and allows retry after cancellation", async () => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
+  vi.stubEnv("VITE_WALLETCONNECT_PROJECT_ID", "test");
+  const original = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  try {
+    render(<StellarPanel />);
+    const connect = screen.getByRole("button", { name: "Connect Varial" });
+    fireEvent.click(connect);
+    const link = await screen.findByRole("link", { name: "Open Varial" });
+    expect(link).toHaveAttribute(
+      "href",
+      "freighterwallet://wc?uri=" + encodeURIComponent("wc:pair@2?relay-protocol=irn&symKey=test"),
+    );
+    fireEvent(screen.getByRole("dialog"), new Event("close"));
+    await screen.findByText("Varial request cancelled.");
+    expect(connect).toBeEnabled();
+  } finally {
+    HTMLDialogElement.prototype.showModal = original;
+    vi.unstubAllEnvs();
+  }
+});

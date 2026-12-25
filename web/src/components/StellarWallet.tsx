@@ -28,6 +28,18 @@ async function walletReply<T>(request: Promise<T>, timeout: number) {
   }
 }
 
+function mobileBrowser() {
+  return (
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+async function connectOwner(active: () => boolean, authorized?: string) {
+  if (mobileBrowser()) return (await import("@/player/mobile-varial")).mobileSigner(active);
+  return varialSigner(authorized ?? (await requestAddress()), active);
+}
+
 async function requestAddress() {
   // Send the extension request during the click, before loading Stellar or contacting RPC.
   const request = varial.requestAccess();
@@ -96,8 +108,7 @@ async function openSmart(owner: Signer, deploy = true) {
 }
 
 export async function connectStakeWallet(smart: boolean) {
-  const address = await requestAddress();
-  const owner = await varialSigner(address, () => true);
+  const owner = await connectOwner(() => true);
   return smart ? openSmart(owner, false) : openWallet(owner);
 }
 
@@ -140,9 +151,8 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
       setBusy(true);
       setNotice("");
       try {
-        const address = authorized ?? (await requestAddress());
+        const owner = await connectOwner(() => mounted.current, authorized);
         if (!mounted.current) return;
-        const owner = await varialSigner(address, () => mounted.current);
         const base = await openWallet(owner);
         setWallet(base);
         const previous = await base.pending();
@@ -199,6 +209,10 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
         if (sessionStorage.getItem("callit.varial.pending") !== setupOwner) return;
         sessionStorage.removeItem("callit.varial.pending");
         localStorage.setItem("callit.varial.welcome." + setupOwner, "shown");
+        if (mobileBrowser()) {
+          setNotice("Connect Varial to finish setup.");
+          return;
+        }
         const access = await walletReply(varial.getAddress(), 5000);
         if (cancelled || manualConnection.current) return;
         if (!access.error && access.address) await startConnection(access.address);
@@ -222,10 +236,10 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
     let current = wallet;
     try {
       if (action === "switch") {
-        const address = await requestAddress();
-        if (address !== wallet.source)
+        const owner = await connectOwner(() => mounted.current);
+        if (owner.address !== wallet.source)
           throw Error("Varial account changed. Disconnect and reconnect.");
-        const owner = await varialSigner(address, () => mounted.current);
+
         current = smart ? await openWallet(owner) : await openSmart(owner);
         setBalance(undefined);
         setFunds(undefined);
@@ -409,6 +423,10 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
                 className="secondary"
                 disabled={busy}
                 onClick={() => {
+                  if (mobileBrowser())
+                    void import("@/player/mobile-varial")
+                      .then((m) => m.disconnectMobile())
+                      .catch(() => setNotice("Check connected apps in Varial."));
                   setWallet(undefined);
                   setFunds(undefined);
                   setVarialFunds(undefined);
