@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Trophy, RotateCcw, Flag } from "lucide-react";
 import { Player, Status } from "@/player/ui";
-import { useMarkets } from "@/player/markets";
-import { useWallet } from "@/player/assets";
+import { useMarkets } from "@/hooks/useMarkets";
+import { useWallet } from "@/hooks/useWallet";
 
 export const Route = createFileRoute("/notifications")({
   component: () => (

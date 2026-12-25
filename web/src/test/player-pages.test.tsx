@@ -182,6 +182,32 @@ it("verifies the Paystack return without showing the transaction reference", asy
     window.history.replaceState(null, "", "/");
   }
 });
+it("shows an empty history only after both the ledger and pending deposits load", async () => {
+  mount(Transactions.options.component);
+  expect(await screen.findByText("No transactions yet.")).toBeInTheDocument();
+  expect(screen.getByText(/Your NGN deposits/)).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Transaction history" })).toBeNull();
+});
+it("distinguishes credits and debits without changing their signed amounts", async () => {
+  const previous = responses["wallet"];
+  const createdAt = "2026-12-23T12:00:00Z";
+  responses["wallet"] = {
+    balanceCents: 12345,
+    transactions: [
+      { id: "credit", kind: "payout", amountCents: 25000, note: null, createdAt },
+      { id: "debit", kind: "market_stake", amountCents: -5000, note: null, createdAt },
+    ],
+  };
+  try {
+    mount(Transactions.options.component);
+    expect(await screen.findByText("Market stake")).toBeInTheDocument();
+    expect(screen.getByText("-₦50.00")).toBeInTheDocument();
+    expect(screen.getByText("+₦250.00")).toBeInTheDocument();
+    expect(screen.queryByText("No transactions yet.")).toBeNull();
+  } finally {
+    responses["wallet"] = previous;
+  }
+});
 it("shows pending deposits without manual retry controls", async () => {
   const reference = "callit-00000000-0000-4000-8000-000000000001";
   responses["paystack"] = {
@@ -189,6 +215,7 @@ it("shows pending deposits without manual retry controls", async () => {
   };
   const fetcher = mount(Transactions.options.component);
   await screen.findByText("Pending deposits");
+  expect(screen.queryByText("No transactions yet.")).toBeNull();
   expect(screen.queryByText(reference)).toBeNull();
   expect(screen.queryByRole("link", { name: /Refresh deposit/ })).toBeNull();
   expect(screen.queryByRole("button", { name: /Retry|Refresh|Check payment again/ })).toBeNull();

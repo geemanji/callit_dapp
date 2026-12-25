@@ -1,8 +1,8 @@
+import { useProfile } from "@/hooks/useProfile";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
-import { useWallet } from "@/player/assets";
-import { Player, Status, useAction, useRead } from "@/player/ui";
-import type { Me } from "@/lib/api-schemas/game";
+
+import { Player, Status } from "@/player/ui";
+
 export const Route = createFileRoute("/account")({
   component: () => (
     <Player title="Account">
@@ -11,9 +11,7 @@ export const Route = createFileRoute("/account")({
   ),
 });
 function Profile() {
-  const { money, request } = useWallet();
-  const { data: me } = useRead<typeof Me._output>("me"),
-    save = useAction();
+  const { me, money, save, update, toggleTopic, signOut } = useProfile();
   if (!me) return null;
   return (
     <div className="grid-cards">
@@ -25,9 +23,7 @@ function Profile() {
           onSubmit={(e) => {
             e.preventDefault();
             const displayName = String(new FormData(e.currentTarget).get("name")).trim();
-            save.mutate(async () => {
-              await request("me", { displayName }, "PATCH");
-            });
+            update({ displayName });
           }}
         >
           <label>
@@ -51,19 +47,7 @@ function Profile() {
                 key={t.id}
                 disabled={save.isPending}
                 aria-pressed={active}
-                onClick={() =>
-                  save.mutate(async () => {
-                    await request(
-                      "me",
-                      {
-                        topics: active
-                          ? me.topics.filter((id) => id !== t.id)
-                          : [...me.topics, t.id],
-                      },
-                      "PATCH",
-                    );
-                  })
-                }
+                onClick={() => toggleTopic(t.id)}
               >
                 {t.name}
               </button>
@@ -81,16 +65,7 @@ function Profile() {
         <p>{me.sessionsWon} sessions won</p>
         <strong>{money(me.wonCents)} total winnings</strong>
         <Link to="/terms">Terms and Conditions</Link>
-        <button
-          className="secondary"
-          disabled={save.isPending}
-          onClick={() =>
-            save.mutate(async () => {
-              const { error } = await supabase.auth.signOut();
-              if (error) throw error;
-            })
-          }
-        >
+        <button className="secondary" disabled={save.isPending} onClick={() => signOut()}>
           Sign out
         </button>
       </article>

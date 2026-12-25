@@ -1,3 +1,4 @@
+import { useMarkets, useMarketStake } from "@/hooks/useMarkets";
 import { useRef, useState } from "react";
 import {
   Atom,
@@ -18,16 +19,13 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
-import { Stake, Status, useAction, useRead } from "./ui";
-import { useWallet } from "./assets";
+import { Stake, Status } from "./ui";
+import { useWallet } from "@/hooks/useWallet";
 import { XlmStake } from "@/components/XlmStake";
 import "./markets.css";
 type Event = typeof Market._output;
 const pageSize = 6;
 
-export function useMarkets() {
-  return useRead<{ isStaff: boolean; markets: Event[] }>("markets", 30000);
-}
 export function Markets() {
   const events = useMarkets();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -119,9 +117,9 @@ const closingTime = new Intl.DateTimeFormat(undefined, {
 });
 
 function MarketCard({ market: m }: { market: Event }) {
-  const { money, request, cents, asset } = useWallet();
+  const { money, asset } = useWallet();
   const [pick, choose] = useState<number>();
-  const action = useAction();
+  const { action, stake } = useMarketStake(m.id);
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
   const status = m.status === "open" && !open ? "closed" : m.status;
   const Icon = topicIcons[m.topic.toLowerCase()] ?? Zap;
@@ -190,11 +188,7 @@ function MarketCard({ market: m }: { market: Event }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const stakeCents = cents(new FormData(e.currentTarget));
-            action.mutate(async () => {
-              await request("markets/" + m.id + "/stake", { optionIndex: pick, stakeCents });
-              choose(undefined);
-            });
+            stake(pick, new FormData(e.currentTarget), () => choose(undefined));
           }}
         >
           <Stake />

@@ -1,11 +1,7 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useStaffTransactions } from "@/hooks/useStaffTransactions";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
-import { transactionPage, type transactionFilter } from "@/lib/api-schemas/staff-transactions";
-import { request, withInput } from "./client";
 import { LogoLoader } from "./LoadingPage";
 
-const path = "staff/transactions";
 const filters = [
   ["ledger", "All activity"],
   ["deposit", "Deposits"],
@@ -17,30 +13,8 @@ const control =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-sm font-medium hover:bg-white/5 focus-visible:outline-[#eef20a] disabled:opacity-40";
 
 export function StaffTransactions({ staffId }: { staffId: string }) {
-  const client = useQueryClient();
-  const [filter, setFilter] = useState<typeof transactionFilter._output>("ledger");
-  const [page, setPage] = useState(0);
-  const query = useQuery({
-    queryKey: ["staff-transactions", staffId, filter, page],
-    queryFn: async () => transactionPage.parse(await request(withInput(path, { filter, page }))),
-    retry: false,
-    gcTime: 0,
-  });
-  const verify = useMutation({
-    mutationFn: (reference: string) => request<{ credited: boolean }>(path, { reference }),
-    onSuccess: async ({ credited }) => {
-      if (!credited) return;
-      if (page > 0 && query.data?.rows.length === 1) setPage(page - 1);
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["staff-transactions", staffId] }),
-        ...["me", "wallet", "paystack"].map((key) =>
-          client.invalidateQueries({ queryKey: ["player", "NGN", key] }),
-        ),
-      ]);
-    },
-  });
-  const data = query.data;
-  const busy = query.isFetching || verify.isPending;
+  const { filter, setFilter, page, setPage, query, verify, verifyPayment, data, busy } =
+    useStaffTransactions(staffId);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -146,7 +120,7 @@ export function StaffTransactions({ staffId }: { staffId: string }) {
                       disabled={busy}
                       aria-label={`Verify payment for ${row.player}, ${ngn.format(row.amountKobo / 100)} on ${new Date(row.createdAt).toLocaleString()}`}
                       onClick={() => {
-                        if (row.reference) verify.mutate(row.reference);
+                        if (row.reference) verifyPayment(row.reference);
                       }}
                     >
                       {verify.isPending && verify.variables === row.reference

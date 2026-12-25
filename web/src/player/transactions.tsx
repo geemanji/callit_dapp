@@ -1,78 +1,127 @@
-import { useEffect, useRef } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "./client";
-import { useWallet } from "./assets";
-import { Status, useRead } from "./ui";
-export function Transactions() {
-  const { money, asset } = useWallet();
-  const wallet = useRead<{
-    balanceCents: number;
-    transactions: {
-      id: string;
-      kind: string;
-      amountCents: number;
-      note: string | null;
-      createdAt: string;
-    }[];
-  }>("wallet");
+import { Link } from "@tanstack/react-router";
+import { ArrowDownLeft, ArrowUpRight, Clock3, History, ReceiptText, Wallet } from "lucide-react";
+import { usePendingDeposits, useTransactions, type Transaction } from "@/hooks/useTransactions";
+import { useWallet } from "@/hooks/useWallet";
+import { Status } from "./ui";
+import "./transactions.css";
+
+const timestamp = new Intl.DateTimeFormat("en-NG", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+function ActivityRow({
+  title,
+  date,
+  amount,
+  pending = false,
+}: {
+  title: string;
+  date: string;
+  amount: Transaction["amountCents"];
+  pending?: boolean;
+}) {
+  const { money } = useWallet();
+  const direction = pending
+    ? "pending"
+    : Number(amount) < 0
+      ? "out"
+      : Number(amount) > 0
+        ? "in"
+        : "neutral";
+  const Icon = { pending: Clock3, in: ArrowDownLeft, out: ArrowUpRight, neutral: ReceiptText }[
+    direction
+  ];
   return (
-    <>
-      <Status state={wallet} />
-      {wallet.data && (
-        <>
-          {asset.id === "NGN" && <PendingDeposits />}
-          <h2>Activity</h2>
-          {!wallet.data.transactions.length && <p>No transactions yet.</p>}
-          {wallet.data.transactions.map((t) => (
-            <div key={t.id} className="row result">
-              <div>
-                {t.kind === "deposit" && t.note?.startsWith("Paystack ")
-                  ? "Paystack deposit"
-                  : t.note || t.kind}
-                <p>{new Date(t.createdAt).toLocaleString()}</p>
-              </div>
-              <b>{money(t.amountCents)}</b>
-            </div>
-          ))}
-        </>
-      )}
-    </>
+    <li className="activity-row" data-direction={direction}>
+      <span className="activity-icon">
+        <Icon size={20} aria-hidden />
+      </span>
+      <div>
+        <strong>{title}</strong>
+        <time dateTime={date}>{timestamp.format(new Date(date))}</time>
+      </div>
+      <b>
+        {direction === "in" && "+"}
+        {money(amount)}
+      </b>
+    </li>
   );
 }
 
-type Deposit = { reference: string; amount_kobo: number; created_at: string };
+function transactionTitle(t: Transaction) {
+  if (t.kind === "deposit" && t.note?.startsWith("Paystack ")) return "Paystack deposit";
+  return t.note || t.kind.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+}
 
-function PendingDeposits() {
-  const { money } = useWallet();
-  const client = useQueryClient();
-  const previous = useRef<Deposit[]>([]);
-  const payments = useQuery({
-    queryKey: ["player", "NGN", "paystack"],
-    queryFn: () => request<{ deposits: Deposit[] }>("paystack"),
-    refetchInterval: (query) => (query.state.data?.deposits.length ? 10000 : false),
-    retry: 2,
-  });
-  const deposits = payments.data?.deposits;
-  useEffect(() => {
-    if (!deposits) return;
-    if (previous.current.some((old) => !deposits.some((row) => row.reference === old.reference))) {
-      for (const path of ["wallet", "me"])
-        void client.invalidateQueries({ queryKey: ["player", "NGN", path] });
-    }
-    previous.current = deposits;
-  }, [client, deposits]);
-  if (payments.error) return <Status state={payments} allowRetry={false} />;
-  if (!deposits?.length) return null;
+export function Transactions() {
+  const { asset } = useWallet();
+  const wallet = useTransactions();
+  const naira = asset.id === "NGN";
+  const payments = usePendingDeposits(naira);
+  const deposits = naira ? payments.data?.deposits : undefined;
+  const rows = wallet.data?.transactions;
+  const empty =
+    rows?.length === 0 && !wallet.error && (!naira || (payments.isSuccess && !deposits?.length));
   return (
-    <section>
-      <h2>Pending deposits</h2>
-      <p>Payments update automatically. If charged, wait for confirmation before paying again.</p>
-      {deposits.map((deposit) => (
-        <div key={deposit.reference} className="row result">
-          <b>Paystack · {money(deposit.amount_kobo)}</b>
-          <small>{new Date(deposit.created_at).toLocaleString()}</small>
+    <article className="activity-panel">
+      <div className="row">
+        <div className="flex items-center gap-2">
+          <History aria-hidden size={20} className="accent" />
+          <h2>Activity</h2>
+          <span className="activity-asset">{asset.symbol}</span>
         </div>
-      ))}
-    </section>
+        <Link to="/wallet" className="inline-flex items-center gap-2 text-sm font-semibold">
+          <Wallet size={17} aria-hidden /> Wallet
+        </Link>
+      </div>
+      <Status state={wallet} />
+      {naira && (payments.error || (payments.isPending && rows?.length === 0)) && (
+        <Status state={payments} allowRetry={false} />
+      )}
+      {!!deposits?.length && (
+        <section className="activity-pending">
+          <h3>Pending deposits</h3>
+          <p>
+            Payments update automatically. If charged, wait for confirmation before paying again.
+          </p>
+          <ul>
+            {deposits.map((d) => (
+              <ActivityRow
+                key={d.reference}
+                title="Paystack"
+                date={d.created_at}
+                amount={d.amount_kobo}
+                pending
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+      {empty && (
+        <div className="activity-empty">
+          <span className="activity-icon">
+            <ReceiptText size={32} aria-hidden />
+          </span>
+          <h3>No transactions yet.</h3>
+          <p>Your {asset.symbol} deposits, withdrawals and call results will appear here.</p>
+        </div>
+      )}
+      {!!rows?.length && (
+        <ul aria-label="Transaction history">
+          {rows.map((t) => (
+            <ActivityRow
+              key={t.id}
+              title={transactionTitle(t)}
+              date={t.createdAt}
+              amount={t.amountCents}
+            />
+          ))}
+        </ul>
+      )}
+    </article>
   );
 }

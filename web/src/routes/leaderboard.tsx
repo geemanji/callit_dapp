@@ -1,8 +1,8 @@
+import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { withInput } from "@/player/client";
-import { useWallet } from "@/player/assets";
-import { Player, Status, useRead } from "@/player/ui";
+import { useWallet } from "@/hooks/useWallet";
+import { Player, Status } from "@/player/ui";
 export const Route = createFileRoute("/leaderboard")({
   component: () => (
     <Player title="Leaderboard">
@@ -13,16 +13,7 @@ export const Route = createFileRoute("/leaderboard")({
 function Rankings() {
   const { money } = useWallet();
   const [period, change] = useState("week");
-  const board = useRead<{
-    entries: {
-      rank: number;
-      name: string;
-      wonCents: number;
-      played: number;
-      correct: number;
-      isMe: boolean;
-    }[];
-  }>(withInput("leaderboard", { period }));
+  const board = useLeaderboard(period);
   return (
     <>
       <div className="chips">
@@ -38,7 +29,7 @@ function Rankings() {
         {board.data?.entries.map((e, i) => (
           <div key={i} className={"row result" + (e.isMe ? " accent" : "")}>
             <div>
-              #{e.rank}　{e.name}
+              #{e.rank} {e.name}
               {e.isMe ? " (you)" : ""}
               <p>
                 {e.correct} correct · {e.played} played

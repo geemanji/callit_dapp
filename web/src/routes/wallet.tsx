@@ -1,9 +1,9 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { useWallet } from "@/player/assets";
-import { Player, Status, useAction, useMe } from "@/player/ui";
-import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { request as api } from "@/player/client";
+import { usePaymentReturn, useDeposit } from "@/hooks/usePayments";
+import { useMe } from "@/hooks/usePlayer";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useWallet } from "@/hooks/useWallet";
+import { Player, Status } from "@/player/ui";
+import { useState } from "react";
 import { ArrowUpRight, History, Landmark } from "lucide-react";
 import { WalletBalance } from "@/components/WalletBalance";
 import { XlmStake } from "@/components/XlmStake";
@@ -61,35 +61,7 @@ function BalancePanel() {
 }
 
 function PaymentReturn() {
-  const client = useQueryClient();
-  const [reference] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("reference") || params.get("trxref");
-  });
-  useEffect(() => {
-    if (!reference) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("reference");
-    url.searchParams.delete("trxref");
-    window.history.replaceState(window.history.state, "", url);
-  }, [reference]);
-  const result = useQuery({
-    queryKey: ["player", "paystack", reference],
-    enabled: !!reference,
-    queryFn: () => api<{ credited: boolean }>("paystack/verify", { reference }),
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchInterval: (query) =>
-      query.state.data?.credited || query.state.dataUpdateCount + query.state.errorUpdateCount >= 6
-        ? false
-        : 10000,
-  });
-  useEffect(() => {
-    if (result.data?.credited) {
-      for (const path of ["me", "wallet", "paystack"])
-        void client.invalidateQueries({ queryKey: ["player", "NGN", path] });
-    }
-  }, [client, result.data?.credited]);
+  const { reference, result } = usePaymentReturn();
   if (!reference) return null;
   if (result.isFetching) return <p role="status">Confirming your payment…</p>;
   if (result.data?.credited)
@@ -109,10 +81,10 @@ function PaymentReturn() {
 }
 
 function WalletActions() {
-  const { request, cents, asset } = useWallet();
+  const { asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
   const [amount, setAmount] = useState("");
-  const action = useAction();
+  const { action, deposit } = useDeposit();
   if (asset.id !== "NGN")
     return <p>Deposits and withdrawals for {asset.symbol} are unavailable.</p>;
   return (
@@ -140,11 +112,7 @@ function WalletActions() {
           onSubmit={(e) => {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
-            action.mutate(async () => {
-              const amountCents = cents(form);
-              const { url } = await request<{ url: string }>("paystack", { amountCents });
-              window.location.assign(url);
-            });
+            deposit(form);
           }}
         >
           <label>

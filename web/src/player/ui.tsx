@@ -1,32 +1,15 @@
+import { usePlayerId, useMe } from "@/hooks/usePlayer";
 import { Bell, Eye, EyeOff } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { Link } from "@tanstack/react-router";
+import { type ReactNode } from "react";
 import { TOPICS } from "./client";
-import { AssetProvider, useWallet } from "./assets";
+import { AssetProvider } from "./assets";
+import { useWallet } from "@/hooks/useWallet";
 export { StakeInput as Stake } from "./assets";
-import type { Me } from "@/lib/api-schemas/game";
 import "./player.css";
 import { LoadingPage, LogoLoader } from "./LoadingPage";
 
-export function useRead<T>(path: string, interval = false as number | false) {
-  const { asset, request } = useWallet();
-  return useQuery({
-    queryKey: ["player", asset.id, path],
-    queryFn: () => request<T>(path),
-    refetchInterval: interval,
-    retry: false,
-  });
-}
-export function useAction() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (action: () => Promise<void>) => action(),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["player"] }),
-  });
-}
 export function Status({
   state,
   allowRetry = true,
@@ -59,20 +42,7 @@ export function Topic() {
 }
 
 export function Player({ title, children }: { title: string; children: ReactNode }) {
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  const [id, setId] = useState("");
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_, session) => {
-      const next = session?.user.id ?? "";
-      if (next !== id) {
-        client.removeQueries({ queryKey: ["player"] });
-        setId(next);
-      }
-      if (!next) void navigate({ to: "/sign-in", replace: true });
-    });
-    return () => data.subscription.unsubscribe();
-  }, [navigate, client, id]);
+  const id = usePlayerId();
   if (!id) return <LoadingPage />;
   return (
     <div className="player">
@@ -83,9 +53,6 @@ export function Player({ title, children }: { title: string; children: ReactNode
       </div>
     </div>
   );
-}
-export function useMe() {
-  return useRead<typeof Me._output>("me");
 }
 function Dashboard({ title, children }: { title: string; children: ReactNode }) {
   const { balance, selector, hidden, toggleBalance, previewXlm } = useWallet();

@@ -1,26 +1,10 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "@/player/client";
-import { Status, useAction } from "@/player/ui";
-import { naira, transferNotice, withdrawalAmount } from "../../../mobile/lib/withdrawal";
+import { useWithdrawal } from "@/hooks/useWithdrawal";
 
-type Transfer = { reference: string; amountCents: number; status: string };
-type Options = { banks: { name: string; code: string }[]; domain: string; latest: Transfer | null };
-const path = "wallet/withdraw";
+import { Status } from "@/player/ui";
+import { naira, transferNotice } from "../../../mobile/lib/withdrawal";
 
 export function BankWithdrawal() {
-  const client = useQueryClient();
-  const action = useAction();
-  const [review, setReview] = useState<{ name: string; reference: string; amountCents: number }>();
-  const options = useQuery({
-    queryKey: ["player", "withdrawal-options"],
-    queryFn: () => request<Options>(path),
-    retry: false,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-  });
-  const latest = options.data?.latest;
-  const disabled = action.isPending || options.isFetching;
+  const { action, options, latest, disabled, review, setReview, refresh, submit } = useWithdrawal();
   return (
     <div className="stack">
       <Status state={options} />
@@ -38,15 +22,7 @@ export function BankWithdrawal() {
               <small>{latest.reference}</small>
             </div>
           )}
-          <button
-            type="button"
-            className="secondary"
-            disabled={disabled}
-            onClick={async () => {
-              await options.refetch();
-              await client.invalidateQueries({ queryKey: ["player", "NGN"] });
-            }}
-          >
+          <button type="button" className="secondary" disabled={disabled} onClick={refresh}>
             Refresh withdrawal status
           </button>
           {latest?.status !== "pending" &&
@@ -57,34 +33,7 @@ export function BankWithdrawal() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (disabled) return;
-                  const form = new FormData(event.currentTarget);
-                  const element = event.currentTarget;
-                  action.mutate(async () => {
-                    if (review) {
-                      try {
-                        await request(path, {
-                          reference: review.reference,
-                          amountCents: review.amountCents,
-                        });
-                        setReview(undefined);
-                        element.reset();
-                      } finally {
-                        await options.refetch();
-                      }
-                      return;
-                    }
-                    const amountCents = withdrawalAmount(String(form.get("amount")));
-                    const result = await request<{ accountName: string; reference: string }>(path, {
-                      amountCents,
-                      bankCode: form.get("bank"),
-                      accountNumber: form.get("account"),
-                    });
-                    setReview({
-                      name: result.accountName,
-                      amountCents,
-                      reference: result.reference,
-                    });
-                  });
+                  submit(event.currentTarget);
                 }}
               >
                 <label>

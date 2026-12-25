@@ -1,11 +1,12 @@
+import { useSessions, useRoom } from "@/hooks/useSessions";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+
 import { Copy, Trophy, Users } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Player, Status, Stake, Topic, useRead, useAction } from "@/player/ui";
-import { withInput } from "@/player/client";
-import { useWallet } from "@/player/assets";
-import type { SessionState } from "@/lib/api-schemas/game";
+
+import { Player, Status, Stake, Topic } from "@/player/ui";
+
+import { useWallet } from "@/hooks/useWallet";
+
 export const Route = createFileRoute("/multiplayer")({
   component: () => (
     <Player title="Multiplayer">
@@ -13,49 +14,13 @@ export const Route = createFileRoute("/multiplayer")({
     </Player>
   ),
 });
-type Preview = {
-  id: string;
-  code: string;
-  topic: string;
-  funding: string;
-  stakeCents: number;
-  hostName: string;
-  joined: boolean;
-  players: number;
-  status: string;
-};
+
 function WalletSessions() {
   const { asset } = useWallet();
   return <Sessions key={asset.id} />;
 }
 function Sessions() {
-  const { money, request, cents, setLocked } = useWallet();
-  const [id, open] = useState(""),
-    [preview, show] = useState<Preview>();
-  const list = useRead<{
-    sessions: {
-      id: string;
-      topic: string;
-      status: string;
-      players: number;
-      potCents: number;
-      code: string;
-      payoutCents: number;
-      isCreator: boolean;
-    }[];
-    invites: { code: string; topic: string; hostName: string }[];
-  }>("sessions", id ? false : 10000);
-  const action = useAction();
-  useEffect(() => {
-    setLocked(action.isPending || Boolean(id));
-    return () => setLocked(false);
-  }, [action.isPending, id, setLocked]);
-  function inspect(code: string) {
-    show(undefined);
-    action.mutate(async () => {
-      show(await request<Preview>(withInput("sessions/preview", { code })));
-    });
-  }
+  const { money, id, open, preview, show, list, action, inspect, create, join } = useSessions();
   if (id)
     return (
       <Room
@@ -81,17 +46,7 @@ function Sessions() {
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
-              action.mutate(async () => {
-                open(
-                  (
-                    await request<{ id: string }>("sessions", {
-                      topic: data.get("topic"),
-                      stakeCents: cents(data),
-                      funding: data.get("funding"),
-                    })
-                  ).id,
-                );
-              });
+              create(data);
             }}
           >
             <Topic />
@@ -158,16 +113,7 @@ function Sessions() {
               )}
               <button
                 disabled={action.isPending || (!preview.joined && preview.status !== "lobby")}
-                onClick={() =>
-                  action.mutate(async () => {
-                    open(
-                      preview.joined
-                        ? preview.id
-                        : (await request<{ id: string }>("sessions/join", { code: preview.code }))
-                            .id,
-                    );
-                  })
-                }
+                onClick={() => join(preview)}
               >
                 {preview.joined ? "Open session" : "Join session"}
               </button>
@@ -208,38 +154,23 @@ function Sessions() {
   );
 }
 function Room({ id, close }: { id: string; close: () => void }) {
-  const { money, request, asset } = useWallet();
-  const client = useQueryClient();
-  const path = "sessions/" + encodeURIComponent(id);
-  const [ended, setEnded] = useState(false);
-  const room = useRead<typeof SessionState._output>(path, ended ? false : 2000),
-    action = useAction();
-  const s = room.data,
-    q = s?.question;
-  const [notice, setNotice] = useState("");
-  const [answered, setAnswered] = useState<number>();
-  const [now, setNow] = useState(Date.now);
-  const deadline = room.dataUpdatedAt + (q?.secondsLeft ?? 0) * 1000;
-  const left = Math.max(0, Math.ceil((deadline - Math.max(now, room.dataUpdatedAt)) / 1000));
-  useEffect(() => {
-    if (!q) return;
-    const timer = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(timer);
-  }, [q]);
-  useEffect(() => {
-    if (s?.status !== "finished" && s?.status !== "cancelled") return;
-    setEnded(true);
-    void client.invalidateQueries({ queryKey: ["player", asset.id, "me"] });
-  }, [s?.status, client, asset.id]);
-  useEffect(() => {
-    if (!q || left > 0 || answered === q.index || action.isPending || action.error) return;
-    action.mutate(async () => {
-      await request(path + "/answer", { index: q.index, pickedIndex: null });
-      setAnswered(q.index);
-      setNotice("Time’s up.");
-    });
-  }, [q, left, answered, action.isPending, action.error, action.mutate, path]);
-  const me = s?.players.find((p) => p.isMe);
+  const {
+    money,
+    room,
+    action,
+    s,
+    q,
+    notice,
+    setNotice,
+    answered,
+    ended,
+    left,
+    me,
+    invite,
+    start,
+    leave,
+    answer,
+  } = useRoom(id, close);
   return (
     <>
       <div>
@@ -284,13 +215,7 @@ function Room({ id, close }: { id: string; close: () => void }) {
                       onSubmit={(e) => {
                         e.preventDefault();
                         const email = new FormData(e.currentTarget).get("email");
-                        setNotice("");
-                        action.mutate(async () => {
-                          await request(path + "/invites", { email });
-                          setNotice(
-                            "Invitation saved. It will appear in the player’s Callit account.",
-                          );
-                        });
+                        invite(email);
                       }}
                     >
                       <label>
@@ -305,12 +230,7 @@ function Room({ id, close }: { id: string; close: () => void }) {
                     {s.players.length < 2 && <p>Waiting for another player to join.</p>}
                     <button
                       disabled={action.isPending || s.players.length < 2}
-                      onClick={() =>
-                        action.mutate(async () => {
-                          await request(path + "/start", {});
-                          setNotice("");
-                        })
-                      }
+                      onClick={() => start()}
                     >
                       Start session
                     </button>
@@ -323,10 +243,7 @@ function Room({ id, close }: { id: string; close: () => void }) {
                   disabled={action.isPending}
                   onClick={() => {
                     if (confirm(s.isCreator ? "Cancel this session?" : "Leave this session?"))
-                      action.mutate(async () => {
-                        await request(path + "/leave", {});
-                        close();
-                      });
+                      leave();
                   }}
                 >
                   {s.isCreator ? "Cancel session" : "Leave session"}
@@ -354,20 +271,7 @@ function Room({ id, close }: { id: string; close: () => void }) {
                       key={i}
                       className="secondary"
                       disabled={action.isPending || answered === q.index || left <= 0}
-                      onClick={() =>
-                        action.mutate(async () => {
-                          const result = await request<{ correct: boolean; correctIndex: number }>(
-                            path + "/answer",
-                            { index: q.index, pickedIndex: Date.now() < deadline ? i : null },
-                          );
-                          setAnswered(q.index);
-                          setNotice(
-                            result.correct
-                              ? `Question ${q.index + 1} · Correct!`
-                              : `Question ${q.index + 1} · Correct answer · ${q.options[result.correctIndex]}`,
-                          );
-                        })
-                      }
+                      onClick={() => answer(i)}
                     >
                       {o}
                     </button>

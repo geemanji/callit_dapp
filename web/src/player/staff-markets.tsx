@@ -1,6 +1,8 @@
-import type { Market } from "@/lib/api-schemas/game";
-import { Topic, Status, useAction, useRead } from "./ui";
-import { AssetProvider, useWallet } from "./assets";
+import { useStaffMarkets } from "@/hooks/useMarkets";
+
+import { Topic, Status } from "./ui";
+import { AssetProvider } from "./assets";
+import { useWallet } from "@/hooks/useWallet";
 
 export function StaffMarkets() {
   return (
@@ -10,9 +12,8 @@ export function StaffMarkets() {
   );
 }
 function Management() {
-  const { money, request, selector } = useWallet();
-  const data = useRead<{ markets: (typeof Market._output)[]; isStaff: boolean }>("markets");
-  const action = useAction();
+  const { money, selector } = useWallet();
+  const { data, action, create, settle } = useStaffMarkets();
   return (
     <section className="player" style={{ padding: "0", minHeight: 0, background: "transparent" }}>
       <div className="stack">
@@ -29,21 +30,7 @@ function Management() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const form = e.currentTarget,
-                    values = new FormData(form);
-                  const options = values
-                    .getAll("option")
-                    .map((o) => String(o).trim())
-                    .filter(Boolean);
-                  action.mutate(async () => {
-                    await request("markets", {
-                      topic: values.get("topic"),
-                      question: values.get("question"),
-                      options,
-                      closesAt: new Date(String(values.get("close"))).toISOString(),
-                    });
-                    form.reset();
-                  });
+                  create(e.currentTarget);
                 }}
               >
                 <Topic />
@@ -89,9 +76,7 @@ function Management() {
                             "?",
                         )
                       )
-                        action.mutate(async () => {
-                          await request("markets/" + m.id + "/settle", { resultIndex });
-                        });
+                        settle(m.id, resultIndex);
                     }}
                   >
                     <label>

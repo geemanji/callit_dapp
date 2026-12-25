@@ -1,0 +1,100 @@
+.player .activity-panel {
+  gap: 0;
+  background: linear-gradient(155deg, #192129, var(--panel) 42%);
+}
+.activity-panel > .row {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.activity-asset {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #ffffff0d;
+  color: #cbd5df;
+  font-size: 12px;
+  font-weight: 600;
+}
+.activity-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+  padding: 18px 0;
+}
+.activity-row + .activity-row {
+  border-top: 1px solid var(--line);
+}
+.activity-row:last-child {
+  padding-bottom: 0;
+}
+.activity-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  background: #ffffff0d;
+  border-radius: 50%;
+}
+.activity-row time,
+.activity-pending p,
+.activity-empty p {
+  display: block;
+  font-size: 14px;
+  color: #a7b3c2;
+  margin-top: 4px;
+}
+.activity-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  max-width: min(32vw, 24rem);
+}
+.activity-row[data-direction="in"] :is(b, .activity-icon) {
+  color: #72e7b1;
+}
+.activity-row[data-direction="in"] .activity-icon {
+  background: #72e7b112;
+}
+.activity-pending {
+  margin: 18px 0 4px;
+  border-radius: 14px;
+  padding: 16px;
+  background: #ffbe4210;
+  border: 1px solid #ffbe4229;
+}
+.activity-pending :is(h3, .activity-icon) {
+  color: #ffcf7b;
+}
+.activity-panel h3 {
+  font-weight: 650;
+  font-size: 18px;
+}
+.activity-empty {
+  min-height: clamp(300px, 42dvh, 440px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #effc7007, transparent 68%);
+}
+.activity-empty p {
+  max-width: 36ch;
+}
+.activity-empty .activity-icon {
+  color: var(--lime);
+  width: 72px;
+  border: 1px solid #eef20a33;
+  background: #eef20a0c;
+  box-shadow: 0 0 0 9px #eef20a04;
+  margin-bottom: 22px;
+}
+@media (max-width: 520px) {
+  .activity-row {
+    font-size: 14px;
+  }
+  .activity-row .activity-icon {
+    width: 32px;
+  }
+  .activity-row time {
+    font-size: 12px;
+  }
+}
