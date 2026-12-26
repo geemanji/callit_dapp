@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, View } from "react-native";
 import { StellarPanel } from "@/components/StellarPanel";
 import { BankWithdrawal } from "@/components/BankWithdrawal";
-import { naira } from "@/lib/withdrawal";
+import { naira } from "@/utils/withdrawal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { topicLabel } from "@/components/TopicChips";

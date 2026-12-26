@@ -6,7 +6,7 @@ import {
   openWallet,
   openSmart,
 } from "@/integrations/stellar/wallet";
-import type { StellarWallet, Action } from "../../../mobile/lib/stellar";
+import type { StellarWallet, Action } from "@/utils/stellar";
 import { traceWallet, walletLog } from "@/integrations/stellar/diagnostics";
 export function useStellarWallet(setupOwner?: string) {
   const mounted = useRef(false);

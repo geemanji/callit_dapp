@@ -2,8 +2,8 @@ import { createAppKit } from "@reown/appkit/core";
 import { stellar as stellarMainnet, stellarTestnet } from "@reown/appkit/networks";
 import { traceWallet, walletLog } from "./diagnostics";
 import { UniversalProvider } from "@walletconnect/universal-provider";
-import { stellar } from "../../../../mobile/lib/stellar-config";
-import type { Signer } from "../../../../mobile/lib/stellar";
+import { stellar } from "@/utils/stellar-config";
+import type { Signer } from "@/utils/stellar";
 
 const network = stellar.testnet ? stellarTestnet : stellarMainnet;
 const chain = network.caipNetworkId;

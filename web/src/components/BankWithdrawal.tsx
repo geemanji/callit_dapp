@@ -1,7 +1,7 @@
 import { useWithdrawal } from "@/hooks/useWithdrawal";
 
 import { Status } from "@/player/ui";
-import { naira, transferNotice } from "../../../mobile/lib/withdrawal";
+import { naira, transferNotice } from "@/utils/withdrawal";
 
 export function BankWithdrawal() {
   const { action, options, latest, disabled, review, setReview, refresh, submit } = useWithdrawal();

@@ -1,10 +1,7 @@
-// Vite maps these Expo references in the shared wallet modules at build time.
-declare namespace NodeJS {
-  interface ProcessEnv {
-    EXPO_PUBLIC_STELLAR_NETWORK?: string;
-    EXPO_PUBLIC_STELLAR_CONTRACT_ID?: string;
-    EXPO_PUBLIC_STELLAR_RPC_URL?: string;
-    EXPO_PUBLIC_STELLAR_VERIFIER_ID?: string;
-    EXPO_PUBLIC_STELLAR_ACCOUNT_WASM_HASH?: string;
-  }
+interface ImportMetaEnv {
+  readonly VITE_STELLAR_NETWORK?: string;
+  readonly VITE_STELLAR_CONTRACT_ID?: string;
+  readonly VITE_STELLAR_RPC_URL?: string;
+  readonly VITE_STELLAR_VERIFIER_ID?: string;
+  readonly VITE_STELLAR_ACCOUNT_WASM_HASH?: string;
 }

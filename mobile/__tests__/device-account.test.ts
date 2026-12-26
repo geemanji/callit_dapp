@@ -12,8 +12,8 @@ vi.mock("expo-secure-store", () => ({
 vi.mock("expo-crypto", () => ({
   getRandomBytesAsync: async () => new Uint8Array(32).fill(1),
 }));
-vi.mock("../lib/stellar-smart", () => ({ provisionSmartAccount: deploy }));
-vi.mock("../lib/stellar-config", () => ({
+vi.mock("../utils/stellar-smart", () => ({ provisionSmartAccount: deploy }));
+vi.mock("../utils/stellar-config", () => ({
   stellar: { name: "testnet", testnet: true },
 }));
 

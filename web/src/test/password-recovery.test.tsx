@@ -16,7 +16,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   Link: () => null,
 }));
-vi.mock("../../../mobile/lib/password-recovery", () => ({
+vi.mock("@/utils/password-recovery", () => ({
   createRecovery: () => flow,
   recoveryPrompt: "Check your inbox",
   recoverySuccess: "Password updated",

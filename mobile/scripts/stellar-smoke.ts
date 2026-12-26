@@ -1,12 +1,12 @@
 // Run with Bun. Creates an ephemeral testnet account and never reads a production key.
 import { Keypair } from "@stellar/stellar-sdk/base";
-import { StellarWallet } from "../lib/stellar";
+import { StellarWallet } from "../utils/stellar";
 import {
   accountSigner,
   provisionSmartAccount,
   smartSigner,
-} from "../lib/stellar-smart";
-import { stellar } from "../lib/stellar-config";
+} from "../utils/stellar-smart";
+import { stellar } from "../utils/stellar-config";
 if (!stellar.testnet) throw Error("Smoke checks require testnet.");
 const key = Keypair.random();
 const address = key.publicKey();

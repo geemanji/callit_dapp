@@ -1,8 +1,8 @@
-import { poolQuote } from "@/lib/pool";
+import { poolQuote } from "@/utils/pool";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { stellarStakeTerms } from "@/lib/api.gen";
-import { stellar } from "@/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 import { deviceWallet } from "./StellarPanel";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
@@ -27,7 +27,7 @@ export function XlmStake({
     let active = true;
     async function refresh() {
       try {
-        const { readXlmPool } = await import("@/lib/stellar");
+        const { readXlmPool } = await import("@/utils/stellar");
         const { total, amounts } = await readXlmPool(id, count);
         const { share, multiplier } = poolQuote(total, amounts[index]);
         if (active)

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
-import { TERMS_VERSION, sections, supportEmail } from "@/lib/terms";
+import { TERMS_VERSION, sections, supportEmail } from "@/utils/terms";
 
 export default function TermsScreen() {
   const router = useRouter();

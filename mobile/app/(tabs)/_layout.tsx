@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import { stellar } from "@/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 import { InstallBanner } from "@/components/install-banner";
 import { useSession } from "@/lib/supabase-auth";
 

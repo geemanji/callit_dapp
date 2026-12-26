@@ -357,6 +357,8 @@ export interface ListStaffTransactionsOutput {
   rows: {
     id: string;
     player: string;
+    playerId: string;
+    note: string | null;
     kind: string;
     amountKobo: number;
     createdAt: string;

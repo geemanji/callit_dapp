@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { NGN } from "../../../../mobile/lib/assets";
+import { NGN } from "@/utils/assets";
 
 // The topics players can follow and take quiz calls on. Ids are stored on questions and profiles: never rename one.
 export const TOPICS = [

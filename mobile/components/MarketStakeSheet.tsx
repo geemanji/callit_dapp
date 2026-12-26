@@ -1,4 +1,4 @@
-import { poolQuote } from "@/lib/pool";
+import { poolQuote } from "@/utils/pool";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, View } from "react-native";
 
@@ -10,7 +10,7 @@ import { topicLabel } from "@/components/TopicChips";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { NGN, decimal, parseUnits } from "@/lib/assets";
+import { NGN, decimal, parseUnits } from "@/utils/assets";
 import {
   backedOptionIndex,
   closesLabel,

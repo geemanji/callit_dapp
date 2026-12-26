@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createRecovery } from "../lib/password-recovery";
+import { createRecovery } from "../utils/password-recovery";
 
 const auth = vi.hoisted(() => ({
   verifyOtp: vi.fn(),

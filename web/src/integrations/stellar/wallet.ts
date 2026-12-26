@@ -1,5 +1,5 @@
-import { stellar } from "../../../../mobile/lib/stellar-config";
-import type { Signer } from "../../../../mobile/lib/stellar";
+import { stellar } from "@/utils/stellar-config";
+import type { Signer } from "@/utils/stellar";
 import { traceWallet } from "./diagnostics";
 export async function connectOwner(active: () => boolean) {
   return traceWallet("Varial connection", async () =>
@@ -10,7 +10,7 @@ export async function disconnectOwner() {
   return traceWallet("Varial disconnect", async () => (await import("./appkit")).disconnectOwner());
 }
 export async function openWallet(signer: Signer) {
-  const { StellarWallet, contractId } = await import("../../../../mobile/lib/stellar");
+  const { StellarWallet, contractId } = await import("@/utils/stellar");
   const key =
     (stellar.testnet ? "callit.pending." : "callit.pending.mainnet.") +
     contractId +
@@ -30,7 +30,7 @@ export async function openWallet(signer: Signer) {
 export async function openSmart(owner: Signer, deploy = true) {
   return traceWallet(deploy ? "Smart account setup" : "Smart account lookup", async () => {
     const { accountSigner, provisionSmartAccount } =
-      await import("../../../../mobile/lib/stellar-smart");
+      await import("@/utils/stellar-smart");
     return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
   });
 }

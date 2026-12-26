@@ -1,6 +1,6 @@
 import { SiteFooter, SiteHeader } from "@/player/SiteChrome";
 import { createFileRoute } from "@tanstack/react-router";
-import { TERMS_VERSION, sections } from "../../../mobile/lib/terms";
+import { TERMS_VERSION, sections } from "@/utils/terms";
 import "@/player/player.css";
 export const Route = createFileRoute("/terms")({ component: Terms });
 function Terms() {

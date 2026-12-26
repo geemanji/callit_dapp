@@ -2,9 +2,9 @@
 import { expect, it, vi } from "vitest";
 import { Keypair, Account, scValToNative } from "@stellar/stellar-sdk/base";
 import { Server } from "@stellar/stellar-sdk/rpc";
-import { accountSigner, provisionSmartAccount } from "../lib/stellar-smart";
-import { contractId } from "../lib/stellar";
-import { stellarConfig } from "../lib/stellar-config";
+import { accountSigner, provisionSmartAccount } from "../utils/stellar-smart";
+import { contractId } from "../utils/stellar";
+import { stellarConfig } from "../utils/stellar-config";
 
 it("selects deployment settings without mixing testnet and mainnet", () => {
   const testnet = stellarConfig({});
@@ -86,7 +86,7 @@ import {
   stroops,
   predictionId,
   formatXlm,
-} from "../lib/stellar";
+} from "../utils/stellar";
 
 it("parses XLM and prediction IDs without floating point conversion", () => {
   expect(stroops("0.0000001")).toBe(1n);

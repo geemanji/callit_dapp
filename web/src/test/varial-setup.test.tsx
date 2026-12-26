@@ -24,14 +24,14 @@ const mocks = vi.hoisted(() => ({
   ownerBalance: vi.fn(),
 }));
 vi.mock("@/integrations/stellar/appkit", () => mocks);
-vi.mock("../../../mobile/lib/stellar-smart", () => ({
+vi.mock("@/utils/stellar-smart", () => ({
   provisionSmartAccount: mocks.provision,
   accountSigner: (address: string, owner: { address: string }) => ({
     address,
     source: owner.address,
   }),
 }));
-vi.mock("../../../mobile/lib/stellar", () => ({
+vi.mock("@/utils/stellar", () => ({
   contractId: "test",
   network: "test network",
   StellarWallet: class {

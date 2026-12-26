@@ -21,9 +21,9 @@ import {
   createRecovery,
   recoveryPrompt,
   recoverySuccess,
-} from "@/lib/password-recovery";
+} from "@/utils/password-recovery";
 import { registerWithTerms } from "@/lib/registration";
-import { stellar } from "@/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 import { useThemeColors } from "@/lib/theme";
 
 type Mode = "signIn" | "create" | "email" | "code" | "password";

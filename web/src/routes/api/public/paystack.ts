@@ -1,4 +1,4 @@
-import { NGN } from "../../../../../mobile/lib/assets";
+import { NGN } from "@/utils/assets";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";

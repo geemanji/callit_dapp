@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/player/client";
 import { useAction } from "./usePlayer";
-import { withdrawalAmount } from "../../../mobile/lib/withdrawal";
+import { withdrawalAmount } from "@/utils/withdrawal";
 
 type Transfer = { reference: string; amountCents: number; status: string };
 type Options = { banks: { name: string; code: string }[]; domain: string; latest: Transfer | null };

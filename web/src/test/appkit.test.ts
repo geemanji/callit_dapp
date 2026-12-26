@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { stellar } from "../../../mobile/lib/stellar-config";
-import type { Signer } from "../../../mobile/lib/stellar";
+import { stellar } from "@/utils/stellar-config";
+import type { Signer } from "@/utils/stellar";
 
 const chain = stellar.testnet ? "stellar:testnet" : "stellar:pubnet";
 function session(network = chain) {
@@ -39,7 +39,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  vi.doUnmock("../../../mobile/lib/stellar-config");
+  vi.doUnmock("@/utils/stellar-config");
   vi.restoreAllMocks();
   mocks.session = undefined;
   vi.resetModules();
@@ -99,7 +99,7 @@ it("features Varial in AppKit and signs only on the configured Stellar chain", a
   expect(mocks.disconnect).toHaveBeenCalledOnce();
 });
 it.each(["testnet", "pubnet"])("uses Stellar %s for both AppKit and pairing", async (id) => {
-  vi.doMock("../../../mobile/lib/stellar-config", () => ({
+  vi.doMock("@/utils/stellar-config", () => ({
     stellar: { testnet: id === "testnet", name: id },
   }));
   mocks.connect.mockImplementationOnce(async () => (mocks.session = session("stellar:" + id)));

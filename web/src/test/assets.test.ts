@@ -1,5 +1,5 @@
 import { vi, it, expect, afterEach } from "vitest";
-import { NGN, formatAsset, parseUnits } from "../../../mobile/lib/assets";
+import { NGN, formatAsset, parseUnits } from "@/utils/assets";
 import { walletClient } from "@/hooks/useWallet";
 import { assetAction, assetCatalog } from "@/lib/api-schemas/assets";
 import { request } from "@/player/client";

@@ -9,7 +9,7 @@ import {
   type WithdrawalOptionsOutput,
 } from "@/lib/api.gen";
 import { apiErrorText } from "@/lib/session";
-import { naira, transferNotice, withdrawalAmount } from "@/lib/withdrawal";
+import { naira, transferNotice, withdrawalAmount } from "@/utils/withdrawal";
 
 export function BankWithdrawal({
   refreshWallet,

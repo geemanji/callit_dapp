@@ -2,9 +2,9 @@ import { useStellarSession, useStellarWallet } from "@/hooks/useStellarWallet";
 import { ArrowRight, Orbit, WalletCards } from "lucide-react";
 import { WalletBalance } from "./WalletBalance";
 
-import { stellar } from "../../../mobile/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 
-import { decimal } from "../../../mobile/lib/assets";
+import { decimal } from "@/utils/assets";
 
 export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined } = {}) {
   const session = useStellarSession();

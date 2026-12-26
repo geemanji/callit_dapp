@@ -1,12 +1,12 @@
 import { authEmailUrl } from "@/lib/auth-email-url";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { TERMS_VERSION } from "../../../mobile/lib/terms";
+import { TERMS_VERSION } from "@/utils/terms";
 import {
   createRecovery,
   recoveryPrompt,
   recoverySuccess,
-} from "../../../mobile/lib/password-recovery";
+} from "@/utils/password-recovery";
 import { useNavigate } from "@tanstack/react-router";
 export function useSignIn() {
   const navigate = useNavigate();

@@ -1,8 +1,8 @@
 import * as SecureStore from "expo-secure-store";
 import { getRandomBytesAsync } from "expo-crypto";
 import { Keypair } from "@stellar/stellar-sdk/base";
-import { stellar } from "./stellar-config";
-import { provisionSmartAccount } from "./stellar-smart";
+import { stellar } from "../utils/stellar-config";
+import { provisionSmartAccount } from "../utils/stellar-smart";
 
 const opening = new Map<string, Promise<Keypair>>();
 const deploying = new Map<string, Promise<string>>();

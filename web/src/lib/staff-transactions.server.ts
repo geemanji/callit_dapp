@@ -29,7 +29,7 @@ export async function listStaffTransactions(
   const domain = filter === "pending" ? paymentDomain() : null;
   const ledger = supabaseAdmin
     .from("wallet_transactions")
-    .select("id,user_id,kind,amount_cents,created_at");
+    .select("id,user_id,kind,amount_cents,created_at,note");
   if (filter === "deposit" || filter === "withdrawal") ledger.eq("kind", filter);
   const { data, error } = domain
     ? await supabaseAdmin
@@ -62,6 +62,8 @@ export async function listStaffTransactions(
     rows: records.map((row) => ({
       id: "reference" in row ? row.reference : row.id,
       player: names.get(row.user_id) || "Unknown player",
+      playerId: row.user_id,
+      note: "note" in row ? row.note : null,
       createdAt: row.created_at,
       kind: "kind" in row ? row.kind : "deposit",
       amountKobo: "amount_kobo" in row ? row.amount_kobo : row.amount_cents,

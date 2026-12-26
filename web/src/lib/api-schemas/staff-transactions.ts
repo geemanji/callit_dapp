@@ -6,6 +6,8 @@ export const transactionPage = z.object({
     z.object({
       id: z.string(),
       player: z.string(),
+      playerId: z.string(),
+      note: z.string().nullable(),
       kind: z.string(),
       amountKobo: z.number().int(),
       createdAt: z.string(),

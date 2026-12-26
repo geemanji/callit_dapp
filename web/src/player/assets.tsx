@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useAssetCatalog } from "@/hooks/useAssetCatalog";
 import { useWallet, WalletContext } from "@/hooks/useWallet";
 import { useNavigate } from "@tanstack/react-router";
-import { NGN, XLM, decimal, parseUnits, formatAsset } from "../../../mobile/lib/assets";
+import { NGN, XLM, decimal, parseUnits, formatAsset } from "@/utils/assets";
 export function AssetProvider({
   owner,
   children,

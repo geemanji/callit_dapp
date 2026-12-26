@@ -141,6 +141,8 @@ it("reviews paginated activity and verifies a pending transaction without displa
   const reference = "callit-00000000-0000-4000-8000-000000000003";
   const row = {
     id: reference,
+    playerId: "player-ada",
+    note: null,
     reference,
     player: "Ada",
     amountKobo: 250000,
@@ -157,7 +159,9 @@ it("reviews paginated activity and verifies a pending transaction without displa
     if (input.filter === "pending")
       return Response.json({ rows: credited ? [] : [row], domain: "test", hasMore: false });
     return Response.json({
-      rows: [{ ...row, reference: null, player: input.page ? "James" : "Ada" }],
+      rows: [
+        { ...row, note: "Wallet funding", reference: null, player: input.page ? "James" : "Ada" },
+      ],
       domain: null,
       hasMore: !input.page,
     });
@@ -165,11 +169,21 @@ it("reviews paginated activity and verifies a pending transaction without displa
   vi.stubGlobal("fetch", fetcher);
   fireEvent.mouseDown(await screen.findByRole("tab", { name: "Transactions" }), { button: 0 });
   expect(await screen.findByText("Ada")).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Ada"));
+  expect(screen.getByText("Wallet funding")).toBeInTheDocument();
+  expect(screen.getByText("player-ada")).toBeInTheDocument();
+  expect(screen.getByText("Credited")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Next/ }));
   expect(await screen.findByText("James")).toBeInTheDocument();
+  expect(screen.queryByText("Wallet funding")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Pending Paystack" }));
   const check = await screen.findByRole("button", { name: /Verify payment for Ada/ });
   expect(document.body.textContent).not.toContain(reference);
+  fireEvent.click(screen.getByText("Ada"));
+  expect(screen.getByText(reference)).toBeInTheDocument();
+  expect(credited).toBe(false);
+  fireEvent.click(screen.getByText("Ada"));
+  expect(screen.queryByText(reference)).toBeNull();
   fireEvent.click(check);
   expect(await screen.findByText("No pending Paystack deposits.")).toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledWith(

@@ -1,4 +1,4 @@
-import { stellar } from "../../../../mobile/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 
 const prefix = "[Callit Wallet]";
 

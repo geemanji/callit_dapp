@@ -1,5 +1,5 @@
 import { useStellarSession } from "@/hooks/useStellarWallet";
-import { XLM, formatAsset } from "../../../mobile/lib/assets";
+import { XLM, formatAsset } from "@/utils/assets";
 import { usePlayerId, useMe } from "@/hooks/usePlayer";
 import { Bell, Eye, EyeOff } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./SiteChrome";

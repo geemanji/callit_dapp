@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { poolQuote } from "../../../mobile/lib/pool";
+import { poolQuote } from "@/utils/pool";
 import { useMarkets, useMarketStake } from "@/hooks/useMarkets";
 import { useRef, useState } from "react";
 import {
@@ -23,7 +23,7 @@ import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
 import { Stake, Status } from "./ui";
 import { useWallet } from "@/hooks/useWallet";
-import { stellar } from "../../../mobile/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 import "./markets.css";
 type Event = typeof Market._output;
 const pageSize = 6;
@@ -129,7 +129,7 @@ function MarketCard({ market: m }: { market: Event }) {
     queryKey: ["xlm-pool", m.id, m.options.length],
     enabled: previewXlm,
     queryFn: async () =>
-      (await import("../../../mobile/lib/stellar")).readXlmPool(m.id, m.options.length),
+      (await import("@/utils/stellar")).readXlmPool(m.id, m.options.length),
     refetchInterval: open ? 30000 : false,
     retry: false,
   });

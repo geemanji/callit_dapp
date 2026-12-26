@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { House, Target, Users, Wallet, Trophy, User, Menu, Mail, History } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { supportEmail } from "../../../mobile/lib/terms";
+import { supportEmail } from "@/utils/terms";
 import "./player.css";
 
 const pages = [

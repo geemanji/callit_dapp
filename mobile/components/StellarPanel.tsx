@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { stellar } from "@/lib/stellar-config";
+import { stellar } from "@/utils/stellar-config";
 import { Alert, Linking, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import {
@@ -8,7 +8,7 @@ import {
   setupDeviceAccount,
 } from "@/lib/device-account";
 import { Keypair } from "@stellar/stellar-sdk/base";
-import { smartSigner, provisionSmartAccount } from "@/lib/stellar-smart";
+import { smartSigner, provisionSmartAccount } from "@/utils/stellar-smart";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -17,7 +17,7 @@ import {
   contractId,
   formatXlm,
   type Action,
-} from "@/lib/stellar";
+} from "@/utils/stellar";
 
 export async function deviceWallet(
   owner: string,

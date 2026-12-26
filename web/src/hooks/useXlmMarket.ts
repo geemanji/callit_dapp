@@ -1,7 +1,7 @@
 import { connectStakeWallet } from "@/integrations/stellar/wallet";
 import { request, withInput } from "@/player/client";
-import type { StakeTerms } from "../../../mobile/lib/stellar";
-import { decimal, parseUnits, XLM } from "../../../mobile/lib/assets";
+import type { StakeTerms } from "@/utils/stellar";
+import { decimal, parseUnits, XLM } from "@/utils/assets";
 
 export async function submitXlmMarket(
   id: string,

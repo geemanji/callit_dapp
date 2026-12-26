@@ -11,12 +11,8 @@ import { Api, Server, assembleTransaction } from "@stellar/stellar-sdk/rpc";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "../src/integrations/supabase/client.server";
 
-// Bun runs outside Vite. Apply the same network settings before loading the shared signer.
-for (const key of ["NETWORK", "CONTRACT_ID", "RPC_URL", "VERIFIER_ID", "ACCOUNT_WASM_HASH"]) {
-  process.env["EXPO_PUBLIC_STELLAR_" + key] = process.env["VITE_STELLAR_" + key] ?? "";
-}
-const { stellar } = await import("../../mobile/lib/stellar-config");
-const { signStakeTerms } = await import("../src/integrations/stellar/stake-terms.server");
+import { stellar } from "../src/utils/stellar-config";
+import { signStakeTerms } from "../src/integrations/stellar/stake-terms.server";
 
 const db: SupabaseClient = supabaseAdmin;
 const authority = process.env["STELLAR_MARKET_SIGNING_SECRET"];

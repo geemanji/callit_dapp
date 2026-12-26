@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
-import { NGN } from "@/lib/assets";
+import { NGN } from "@/utils/assets";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 

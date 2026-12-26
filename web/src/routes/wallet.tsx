@@ -8,7 +8,7 @@ import { ArrowUpRight, History, Landmark } from "lucide-react";
 import { WalletBalance } from "@/components/WalletBalance";
 import { StellarPanel } from "@/components/StellarWallet";
 import { BankWithdrawal } from "@/components/BankWithdrawal";
-import { NGN, decimal } from "../../../mobile/lib/assets";
+import { NGN, decimal } from "@/utils/assets";
 const baseDeposit = Number(decimal(NGN.minStake, NGN.decimals));
 export const Route = createFileRoute("/wallet")({
   component: () => (

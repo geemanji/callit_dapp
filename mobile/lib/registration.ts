@@ -1,6 +1,6 @@
 import { supabase } from "../integrations/supabase/client";
 
-import { TERMS_VERSION } from "./terms";
+import { TERMS_VERSION } from "../utils/terms";
 export { TERMS_VERSION };
 
 export async function registerWithTerms(email: string, password: string, accepted: boolean) {

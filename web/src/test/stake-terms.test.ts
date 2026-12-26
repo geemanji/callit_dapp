@@ -2,7 +2,7 @@ import { Keypair } from "@stellar/stellar-sdk/base";
 import { expect, it, vi } from "vitest";
 import { signStakeTerms } from "@/integrations/stellar/stake-terms.server";
 
-vi.mock("../../../mobile/lib/stellar-config", () => ({
+vi.mock("@/utils/stellar-config", () => ({
   stellar: {
     testnet: true,
     contractId: "CALHSMWRM7GTUWXHXY4TYTVY23O3FWBJKHAOQ4ZOW6SHAVIXWOY62RUQ",
