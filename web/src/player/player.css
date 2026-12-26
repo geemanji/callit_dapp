@@ -47,7 +47,7 @@ input[name="password"]::-ms-reveal {
     16px/1.5 system-ui,
     sans-serif;
   color-scheme: dark;
-  padding: 0 5vw 48px;
+  padding: 0 5vw;
 }
 .player .wrap {
   max-width: 1060px;
@@ -187,12 +187,22 @@ input[name="password"]::-ms-reveal {
 .player [role="alert"] {
   color: #ffa7a7;
 }
-.player > .wrap:first-child {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100dvh - 48px);
+.player > .wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.player > .wrap > main {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #394456 transparent;
+  scroll-padding-block: 20px;
 }
 .player .site-header {
+  padding-block: 12px;
   border-bottom: 1px solid var(--line);
 }
 .site-wallet,
@@ -302,65 +312,33 @@ input[name="password"]::-ms-reveal {
   color: #07090d;
 }
 .player .site-footer {
-  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding-block: 4px;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 13px;
   text-underline-offset: 4px;
 }
-.footer-main,
-.footer-base,
-.footer-brand,
 .footer-age {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
-.footer-main,
-.footer-base {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.footer-main {
-  padding: 24px 0;
-}
-.footer-brand {
-  color: #f5f7f9;
-  font-weight: 650;
-  font-size: 16px;
-  letter-spacing: -0.025em;
-}
-.footer-brand a {
-  flex-shrink: 0;
-}
-.footer-support {
-  padding: 10px 14px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  color: #f5f7f9;
-  overflow-wrap: anywhere;
+.site-footer .footer-support {
+  gap: 6px;
 }
 .footer-support svg {
-  flex: none;
   color: var(--lime);
-}
-.footer-support svg:last-child {
-  margin-left: auto;
-}
-.footer-support small {
-  display: block;
-  font-size: 12px;
-}
-.footer-base {
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  font-size: 13px;
 }
 .footer-links {
   gap: 0 22px;
   flex-wrap: wrap;
 }
 .footer-links a {
+  gap: 0;
   min-height: 44px;
   color: #e1e6ee;
   font-weight: 550;
@@ -374,9 +352,6 @@ input[name="password"]::-ms-reveal {
   border-color: #59616d;
   filter: none;
 }
-.footer-age {
-  gap: 8px;
-}
 .footer-age b {
   border: 1px solid #59616d;
   border-radius: 50%;
@@ -386,20 +361,25 @@ input[name="password"]::-ms-reveal {
   height: 30px;
   font-size: 11px;
 }
-@media (max-width: 640px) {
-  .footer-main {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 20px;
-    padding: 20px 0;
+@media (max-width: 760px) {
+  .site-footer .footer-brand {
+    display: none;
   }
-  .footer-base {
-    gap: 10px;
-    padding-top: 4px;
+  .footer-extra {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
   .footer-links {
-    order: -1;
-    width: 100%;
+    flex: 1;
+    justify-content: space-evenly;
+    gap: 0 8px;
+  }
+  .player .site-footer {
+    padding-block: 0;
+    font-size: 12px;
   }
 }
 .player main.legal {
@@ -414,8 +394,9 @@ input[name="password"]::-ms-reveal {
   line-height: 1.75;
 }
 @media (max-width: 1024px) {
-  .player:has(.site-tabs) {
-    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  .player > .wrap:has(.site-tabs) {
+    --tabs-height: 72px;
+    padding-bottom: calc(var(--tabs-height) + 10px + env(safe-area-inset-bottom));
   }
   .site-tabs {
     position: fixed;
@@ -424,6 +405,7 @@ input[name="password"]::-ms-reveal {
     margin: auto;
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: min(520px, 96vw);
+    height: var(--tabs-height);
     box-shadow: 0 6px 30px #0009;
   }
   .player .site-tabs > * {
@@ -459,7 +441,7 @@ input[name="password"]::-ms-reveal {
 .player.auth-footer {
   min-height: auto;
   background: transparent;
-  padding-bottom: 20px;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .auth-footer .site-footer {
   max-width: 1060px;

@@ -1,17 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import {
-  House,
-  Target,
-  Users,
-  Wallet,
-  Trophy,
-  User,
-  Menu,
-  Mail,
-  ArrowUpRight,
-  History,
-} from "lucide-react";
+import { House, Target, Users, Wallet, Trophy, User, Menu, Mail, History } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supportEmail } from "../../../mobile/lib/terms";
 import "./player.css";
@@ -69,33 +58,37 @@ export function SiteHeader({ title, children }: { title: string; children?: Reac
 export function SiteFooter({ staff }: { staff?: boolean }) {
   return (
     <footer className="site-footer">
-      <div className="footer-main">
-        <div className="footer-brand">
-          <Link to="/">
-            <img src="/logo.png" alt="Callit home" width={44} height={44} />
-          </Link>
-          <span>Call it before it happens.</span>
-        </div>
-        <a className="footer-support" href={"mailto:" + supportEmail}>
-          <Mail size={19} aria-hidden />
-          <span>
-            <small>Contact support</small>
-            {supportEmail}
-          </span>
-          <ArrowUpRight size={16} aria-hidden />
+      <Link to="/" className="footer-brand">
+        <img src="/logo.png" alt="Callit home" width={26} height={26} />© {new Date().getFullYear()}{" "}
+        Callit
+      </Link>
+      <nav className="footer-links" aria-label="Footer">
+        <a
+          className="footer-support"
+          href={"mailto:" + supportEmail}
+          title={supportEmail}
+          aria-label="Contact support"
+        >
+          <Mail size={16} aria-hidden />
+          Support
         </a>
-      </div>
-      <div className="footer-base">
-        <span>© {new Date().getFullYear()} Callit</span>
-        <nav className="footer-links" aria-label="Footer">
-          <Link to="/terms">Terms</Link>
-          <Link to="/privacy">Privacy policy</Link>
-          {staff && <Link to="/admin">Staff tools</Link>}
-        </nav>
-        <span className="footer-age">
-          <b>18+</b> Play responsibly
-        </span>
-      </div>
+        <Link to="/terms">Terms</Link>
+        <Link to="/privacy">
+          <span>
+            Privacy<span className="footer-extra"> policy</span>
+          </span>
+        </Link>
+        {staff && (
+          <Link to="/admin">
+            <span>
+              Staff<span className="footer-extra"> tools</span>
+            </span>
+          </Link>
+        )}
+      </nav>
+      <span className="footer-age">
+        <b>18+</b> <span className="footer-extra">Play responsibly</span>
+      </span>
     </footer>
   );
 }

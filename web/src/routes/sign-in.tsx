@@ -24,7 +24,7 @@ function SignIn() {
     submit,
   } = useSignIn();
   return (
-    <div className="flex min-h-dvh flex-col bg-[#05070b]">
+    <div className="flex h-dvh flex-col bg-[#05070b] [&>main]:overflow-y-auto [&>main]:items-start [&>main>div]:my-auto">
       <AuthCard title={step ? "Reset password" : create ? "Create account" : "Sign in"}>
         <form
           className="flex flex-col gap-4"
