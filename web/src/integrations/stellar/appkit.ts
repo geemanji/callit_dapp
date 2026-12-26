@@ -1,32 +1,51 @@
 import { createAppKit } from "@reown/appkit/core";
-import { mainnet } from "@reown/appkit/networks";
+import { stellar as stellarMainnet, stellarTestnet } from "@reown/appkit/networks";
+import { traceWallet, walletLog } from "./diagnostics";
 import { UniversalProvider } from "@walletconnect/universal-provider";
 import { stellar } from "../../../../mobile/lib/stellar-config";
 import type { Signer } from "../../../../mobile/lib/stellar";
 
-const chain = stellar.testnet ? "stellar:testnet" : "stellar:pubnet";
+const network = stellar.testnet ? stellarTestnet : stellarMainnet;
+const chain = network.caipNetworkId;
 const method = "stellar_signXDR";
 const varialId = "997a355c8f682468706a76cff1b004a7115f505fb962dac54b6e9b442dd1c380";
 
 async function initialize() {
   const projectId = import.meta.env["VITE_WALLETCONNECT_PROJECT_ID"]?.trim();
-  if (!projectId) throw Error("Wallet connections are not configured.");
+  if (!projectId) {
+    walletLog("Missing VITE_WALLETCONNECT_PROJECT_ID");
+    throw Error("Wallet connections are not configured.");
+  }
   const metadata = {
     name: "Callit",
     description: "Callit Stellar wallet",
     url: location.origin,
     icons: [location.origin + "/logo.png"],
   };
-  const provider = await UniversalProvider.init({ projectId, metadata });
-  // AppKit provides the wallet picker. Only the Stellar namespace is requested below.
+  const provider = await traceWallet("Universal Provider initialization", () =>
+    UniversalProvider.init({ projectId, metadata }),
+  );
   const modal = createAppKit({
     projectId,
     metadata,
-    networks: [mainnet],
+    // Keep the Stellar metadata without viem's optional EVM transaction hooks.
+    networks: [
+      {
+        id: network.id,
+        name: network.name,
+        chainNamespace: network.chainNamespace,
+        caipNetworkId: chain,
+        testnet: network.testnet,
+        nativeCurrency: network.nativeCurrency,
+        rpcUrls: network.rpcUrls,
+        blockExplorers: network.blockExplorers,
+      },
+    ],
     universalProvider: provider,
     manualWCControl: true,
     featuredWalletIds: [varialId],
   });
+  walletLog(`AppKit ready on ${chain}`);
   return { provider, modal };
 }
 
@@ -43,6 +62,7 @@ async function pair({ provider, modal }: Kit) {
   const interruption = new Promise<never>((_, reject) => {
     fail = reject;
     unsubscribe = modal.subscribeState(({ open }) => {
+      if (opened !== open) walletLog(open ? "AppKit modal opened" : "AppKit modal closed");
       if (open) opened = true;
       else if (opened && !provider.session) reject(Error("Wallet connection cancelled."));
     });
@@ -51,7 +71,10 @@ async function pair({ provider, modal }: Kit) {
       120000,
     );
   });
-  const show = (uri: string) => void modal.open({ uri, view: "Connect" }).catch(fail);
+  const show = (uri: string) => {
+    walletLog("Pairing URI received, opening AppKit");
+    void modal.open({ uri, view: "Connect" }).catch(fail);
+  };
   provider.on("display_uri", show);
   try {
     const approval = provider
@@ -92,17 +115,21 @@ export async function connectOwner(active: () => boolean): Promise<Signer> {
   const { provider } = client;
   if (!active()) throw Error("Wallet connection cancelled.");
   if (!provider.session) {
-    pairing ??= pair(client).finally(() => {
+    pairing ??= traceWallet("WalletConnect pairing", () => pair(client)).finally(() => {
       pairing = undefined;
     });
     await pairing;
+  } else {
+    walletLog("Checking existing WalletConnect session");
   }
   const address = account(provider);
   const topic = provider.session?.topic;
   if (!address || !topic) {
+    walletLog("Session expired or missing the required Stellar account or signing method");
     await disconnectOwner();
     throw Error("Select Stellar " + stellar.name + " in Varial and reconnect.");
   }
+  walletLog("Stellar account and signing method verified");
   function check() {
     if (!active() || provider.session?.topic !== topic || account(provider) !== address)
       throw Error("Wallet account changed. Reconnect to continue.");

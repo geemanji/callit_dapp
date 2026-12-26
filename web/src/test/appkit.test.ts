@@ -25,7 +25,6 @@ const mocks = vi.hoisted(() => ({
   session: undefined as ReturnType<typeof session> | undefined,
 }));
 vi.mock("@reown/appkit/core", () => ({ createAppKit: mocks.create }));
-vi.mock("@reown/appkit/networks", () => ({ mainnet: { id: 1 } }));
 vi.mock("@walletconnect/universal-provider", () => ({ UniversalProvider: { init: mocks.init } }));
 const tx = { toXDR: () => "unsigned" } as Parameters<Signer["sign"]>[0];
 beforeEach(() => {
@@ -40,10 +39,36 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.doUnmock("../../../mobile/lib/stellar-config");
+  vi.restoreAllMocks();
   mocks.session = undefined;
   vi.resetModules();
   vi.resetAllMocks();
   vi.unstubAllEnvs();
+});
+it("logs connection progress and a safe failure without exposing pairing data", async () => {
+  const info = vi.spyOn(console, "info").mockImplementation(() => {});
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const failure = Object.assign(Error("Relay failed wc:private-link"), { code: 401 });
+  mocks.connect.mockImplementationOnce(async () => {
+    mocks.on.mock.calls[0]![1]("wc:private-link");
+    throw failure;
+  });
+  const { connectOwner } = await import("@/integrations/stellar/appkit");
+  await expect(connectOwner(() => true)).rejects.toBe(failure);
+  expect(info).toHaveBeenCalledWith(
+    "[Callit Wallet]",
+    stellar.name,
+    "Pairing URI received, opening AppKit",
+  );
+  expect(errors).toHaveBeenCalledWith(
+    "[Callit Wallet]",
+    stellar.name,
+    "WalletConnect pairing",
+    "network error",
+    expect.objectContaining({ code: 401 }),
+  );
+  expect(JSON.stringify([info.mock.calls, errors.mock.calls])).not.toContain("wc:private-link");
 });
 it("features Varial in AppKit and signs only on the configured Stellar chain", async () => {
   const { connectOwner, disconnectOwner } = await import("@/integrations/stellar/appkit");
@@ -52,7 +77,7 @@ it("features Varial in AppKit and signs only on the configured Stellar chain", a
     expect.objectContaining({
       manualWCControl: true,
       universalProvider: mocks,
-      networks: [{ id: 1 }],
+      networks: [expect.objectContaining({ chainNamespace: "stellar", caipNetworkId: chain })],
       featuredWalletIds: ["997a355c8f682468706a76cff1b004a7115f505fb962dac54b6e9b442dd1c380"],
     }),
   );
@@ -72,6 +97,18 @@ it("features Varial in AppKit and signs only on the configured Stellar chain", a
   expect(mocks.request).toHaveBeenCalledTimes(1);
   await disconnectOwner();
   expect(mocks.disconnect).toHaveBeenCalledOnce();
+});
+it.each(["testnet", "pubnet"])("uses Stellar %s for both AppKit and pairing", async (id) => {
+  vi.doMock("../../../mobile/lib/stellar-config", () => ({
+    stellar: { testnet: id === "testnet", name: id },
+  }));
+  mocks.connect.mockImplementationOnce(async () => (mocks.session = session("stellar:" + id)));
+  const { connectOwner } = await import("@/integrations/stellar/appkit");
+  await connectOwner(() => true);
+  expect(mocks.create.mock.calls[0]![0].networks).toEqual([
+    expect.objectContaining({ id, chainNamespace: "stellar", caipNetworkId: "stellar:" + id }),
+  ]);
+  expect(mocks.connect.mock.calls[0]![0].namespaces.stellar.chains).toEqual(["stellar:" + id]);
 });
 it("rejects a restored session for the wrong network", async () => {
   mocks.session = session("stellar:wrong");
