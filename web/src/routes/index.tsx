@@ -9,15 +9,15 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <Player title="Call it before it happens">
+    <Player title="Call it before it happens" supportsXlm>
       <Sportsbook />
       <Markets />
     </Player>
   );
 }
 function Sportsbook() {
-  const { asset, flags, launch, url, open } = useSportsbook();
-  if (asset.id !== "NGN" || !flags.data?.flags["sportsbook"]) return null;
+  const { asset, previewXlm, flags, launch, url, open } = useSportsbook();
+  if (previewXlm || asset.id !== "NGN" || !flags.data?.flags["sportsbook"]) return null;
   return (
     <article>
       <h2>Practice sportsbook</h2>

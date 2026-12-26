@@ -1,10 +1,13 @@
 import { stellar } from "../../../../mobile/lib/stellar-config";
 import type { Signer } from "../../../../mobile/lib/stellar";
+import { traceWallet } from "./diagnostics";
 export async function connectOwner(active: () => boolean) {
-  return (await import("./appkit")).connectOwner(active);
+  return traceWallet("Varial connection", async () =>
+    (await import("./appkit")).connectOwner(active),
+  );
 }
 export async function disconnectOwner() {
-  return (await import("./appkit")).disconnectOwner();
+  return traceWallet("Varial disconnect", async () => (await import("./appkit")).disconnectOwner());
 }
 export async function openWallet(signer: Signer) {
   const { StellarWallet, contractId } = await import("../../../../mobile/lib/stellar");
@@ -25,12 +28,14 @@ export async function openWallet(signer: Signer) {
 }
 
 export async function openSmart(owner: Signer, deploy = true) {
-  const { accountSigner, provisionSmartAccount } =
-    await import("../../../../mobile/lib/stellar-smart");
-  return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
+  return traceWallet(deploy ? "Smart account setup" : "Smart account lookup", async () => {
+    const { accountSigner, provisionSmartAccount } =
+      await import("../../../../mobile/lib/stellar-smart");
+    return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
+  });
 }
 
-export async function connectStakeWallet(smart: boolean) {
+export async function connectStakeWallet() {
   const owner = await connectOwner(() => true);
-  return smart ? openSmart(owner, false) : openWallet(owner);
+  return openSmart(owner, false);
 }

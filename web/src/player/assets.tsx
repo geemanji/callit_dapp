@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useAssetCatalog } from "@/hooks/useAssetCatalog";
 import { useWallet, WalletContext } from "@/hooks/useWallet";
 import { useNavigate } from "@tanstack/react-router";
-import { NGN, decimal, parseUnits } from "../../../mobile/lib/assets";
+import { NGN, XLM, decimal, parseUnits, formatAsset } from "../../../mobile/lib/assets";
 export function AssetProvider({
   owner,
   children,
@@ -79,7 +79,8 @@ export function AssetProvider({
       /* Storage can be disabled in private browsing. */
     }
   }
-  const asset = selected === NGN.id ? NGN : catalog.data?.find((a) => a.id === selected);
+  // Stellar markets use the common market list, never another token's market IDs.
+  const asset = preview || selected === NGN.id ? NGN : catalog.data?.find((a) => a.id === selected);
   if (!asset)
     return (
       <article>
@@ -87,7 +88,7 @@ export function AssetProvider({
         <button onClick={() => switchTo(NGN.id)}>Use NGN wallet</button>
       </article>
     );
-  const offerXlm = preview || !catalog.data?.some((a) => a.symbol === "XLM");
+  const offerXlm = allowPreview || !catalog.data?.some((a) => a.symbol === "XLM");
   const previewXlm = allowPreview && preview;
   const current = previewXlm ? "preview/xlm" : selected;
   const selector = (
@@ -132,11 +133,14 @@ export function AssetProvider({
 }
 
 export function StakeInput() {
-  const { asset, money } = useWallet();
+  const { asset: selected, previewXlm } = useWallet();
+  const asset = previewXlm ? XLM : selected;
   const min = decimal(asset.minStake, asset.decimals);
   return (
     <label>
-      Stake ({money(asset.minStake)} – {money(asset.maxStake)})
+      {previewXlm
+        ? "Stake (XLM)"
+        : `Stake (${formatAsset(asset.minStake, asset)} – ${formatAsset(asset.maxStake, asset)})`}
       <input
         name="amount"
         required

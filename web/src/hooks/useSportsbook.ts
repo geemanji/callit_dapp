@@ -3,7 +3,7 @@ import { request } from "@/player/client";
 import { useWallet } from "@/hooks/useWallet";
 import { useAction, useRead } from "./usePlayer";
 export function useSportsbook() {
-  const { asset } = useWallet();
+  const { asset, previewXlm } = useWallet();
   const flags = useRead<{ flags: Record<string, boolean> }>("features");
   const [url, setUrl] = useState("");
   const launch = useAction();
@@ -19,5 +19,5 @@ export function useSportsbook() {
       setUrl(result.url);
     });
   }
-  return { asset, flags, launch, url, open };
+  return { asset, previewXlm, flags, launch, url, open };
 }

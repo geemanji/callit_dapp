@@ -14,6 +14,10 @@ import { Route as Terms } from "@/routes/terms";
 import { Route as Home } from "@/routes/index";
 
 const auth = vi.hoisted(() => ({ signedIn: true, navigate: vi.fn(), signup: vi.fn() }));
+const stellarSubmit = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/stellar/wallet", () => ({
+  connectStakeWallet: async () => ({ balance: async () => 1234567n, submit: stellarSubmit }),
+}));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: object) => ({ options }),
   useNavigate: () => auth.navigate,
@@ -111,6 +115,49 @@ it("opens the Stellar wallet from the Calls navbar without changing the game cur
   expect(screen.getByLabelText("Wallet asset")).toHaveValue("preview/xlm");
   fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
   expect(await screen.findByText("Available balance")).toBeInTheDocument();
+});
+it("uses the same market form for XLM and NGN without crossing payment paths", async () => {
+  const id = "d8d89046-213f-407a-b6d7-347a89e31865";
+  responses["markets"] = {
+    markets: [
+      {
+        id,
+        topic: "Football",
+        question: "Who wins?",
+        status: "open",
+        closesAt: "2099-01-01T00:00:00Z",
+        poolCents: 10000,
+        options: [{ label: "Home", poolCents: 10000, myStakeCents: 0 }],
+      },
+    ],
+  };
+  responses["stellar"] = { id, decision: 0xffffffff, closes: 4070908800, count: 2 };
+  responses["stake"] = {};
+  const fetcher = mount(Home.options.component);
+  fireEvent.change(await screen.findByLabelText("Wallet asset"), {
+    target: { value: "preview/xlm" },
+  });
+  expect(auth.navigate).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByRole("button", { name: "Home" }));
+  expect(screen.queryByText("Stake XLM")).toBeNull();
+  expect(document.body.textContent).not.toContain("₦");
+  fireEvent.change(screen.getByLabelText("Stake (XLM)"), { target: { value: "0.1234567" } });
+  fireEvent.click(screen.getByRole("button", { name: "Back Home" }));
+  await screen.findByText("XLM stake confirmed.");
+  expect(stellarSubmit).toHaveBeenCalledWith("place_stake", "0.1234567", responses["stellar"], 0);
+  expect(fetcher.mock.calls.some(([url]) => url.endsWith("/stake"))).toBe(false);
+  await waitFor(() => expect(screen.getByLabelText("Wallet asset")).toBeEnabled());
+  fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });
+  fireEvent.click(await screen.findByRole("button", { name: /Home.*pool/ }));
+  expect(screen.queryByText("Stake XLM")).toBeNull();
+  expect(screen.getByRole("spinbutton")).toHaveValue(25);
+  fireEvent.click(screen.getByRole("button", { name: "Back Home" }));
+  await screen.findByText("Call recorded.");
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/public/markets/" + id + "/stake",
+    expect.objectContaining({ body: JSON.stringify({ optionIndex: 0, stakeCents: 2500 }) }),
+  );
+  expect(stellarSubmit).toHaveBeenCalledTimes(1);
 });
 it("links to personal notifications and keeps the XLM claim form off home", async () => {
   mount(Home.options.component);

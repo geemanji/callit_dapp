@@ -12,23 +12,16 @@ import {
   type xdr,
 } from "@stellar/stellar-sdk/base";
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
-import { decimal, parseUnits } from "./assets";
+import { decimal, parseUnits, XLM } from "./assets";
 
 import { stellar } from "./stellar-config";
 export const contractId = stellar.contractId;
 export const network = stellar.testnet ? Networks.TESTNET : Networks.PUBLIC;
 
 const native = Asset.native().contractId(network);
-const xlm = {
-  id: native,
-  symbol: "XLM",
-  decimals: 7,
-  minStake: "1",
-  maxStake: "9223372036854775807",
-};
 export function stroops(value: string) {
-  const amount = BigInt(parseUnits(value, xlm));
-  if (amount > BigInt(xlm.maxStake))
+  const amount = BigInt(parseUnits(value, XLM));
+  if (amount > BigInt(XLM.maxStake))
     throw Error("Amount exceeds the XLM limit.");
   return amount;
 }

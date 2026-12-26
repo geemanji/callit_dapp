@@ -21,7 +21,7 @@ import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
 import { Stake, Status } from "./ui";
 import { useWallet } from "@/hooks/useWallet";
-import { XlmStake } from "@/components/XlmStake";
+import { stellar } from "../../../mobile/lib/stellar-config";
 import "./markets.css";
 type Event = typeof Market._output;
 const pageSize = 6;
@@ -117,13 +117,13 @@ const closingTime = new Intl.DateTimeFormat(undefined, {
 });
 
 function MarketCard({ market: m }: { market: Event }) {
-  const { money, asset } = useWallet();
+  const { money, previewXlm } = useWallet();
   const [pick, choose] = useState<number>();
   const { action, stake } = useMarketStake(m.id);
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
   const status = m.status === "open" && !open ? "closed" : m.status;
   const Icon = topicIcons[m.topic.toLowerCase()] ?? Zap;
-  const pool = BigInt(m.poolCents);
+  const pool = previewXlm ? 0n : BigInt(m.poolCents);
   return (
     <article className="market-card" aria-labelledby={`market-${m.id}`}>
       <div className="market-meta">
@@ -166,24 +166,30 @@ function MarketCard({ market: m }: { market: Event }) {
                 <span>
                   {o.label}
                   {winner && <small>Winner</small>}
-                  {o.myStakeCents > 0 && <small>Your stake {money(o.myStakeCents)}</small>}
+                  {!previewXlm && o.myStakeCents > 0 && (
+                    <small>Your stake {money(o.myStakeCents)}</small>
+                  )}
                 </span>
               </span>
-              <span className="market-amount">
-                {money(o.poolCents)}
-                {pool > 0n && <small>{share}% of pool</small>}
-              </span>
+              {!previewXlm && (
+                <span className="market-amount">
+                  {money(o.poolCents)}
+                  {pool > 0n && <small>{share}% of pool</small>}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
-      <div className="market-total">
-        <span>
-          <Coins size={16} aria-hidden />
-          Total pool
-        </span>
-        <b>{money(m.poolCents)}</b>
-      </div>
+      {!previewXlm && (
+        <div className="market-total">
+          <span>
+            <Coins size={16} aria-hidden />
+            Total pool
+          </span>
+          <b>{money(m.poolCents)}</b>
+        </div>
+      )}
       {open && pick !== undefined && (
         <form
           onSubmit={(e) => {
@@ -192,15 +198,23 @@ function MarketCard({ market: m }: { market: Event }) {
           }}
         >
           <Stake />
+          {previewXlm && (
+            <small>
+              Smart account · Stellar {stellar.name}. If your Callit balance is low, approve a
+              deposit for the difference before approving the stake.
+            </small>
+          )}
           <button disabled={action.isPending}>Back {m.options[pick]?.label}</button>
         </form>
       )}
-      {asset.id === "NGN" && open && pick !== undefined && (
-        <XlmStake key={pick} pick={{ id: m.id, index: pick, label: m.options[pick]!.label }} />
-      )}
       <Status state={action} />
-      {action.isSuccess && <p role="status">Call recorded.</p>}
-      {m.status === "settled" && <strong>Paid {money(m.myPayoutCents)}</strong>}
+      {action.isSuccess && (
+        <p role="status">{previewXlm ? "XLM stake confirmed." : "Call recorded."}</p>
+      )}
+      {previewXlm && (action.isSuccess || !open) && (
+        <small style={{ overflowWrap: "anywhere" }}>Market ID for claims: {m.id}</small>
+      )}
+      {!previewXlm && m.status === "settled" && <strong>Paid {money(m.myPayoutCents)}</strong>}
     </article>
   );
 }

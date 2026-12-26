@@ -41,13 +41,21 @@ export function Topic() {
   );
 }
 
-export function Player({ title, children }: { title: string; children: ReactNode }) {
+export function Player({
+  title,
+  children,
+  supportsXlm = false,
+}: {
+  title: string;
+  children: ReactNode;
+  supportsXlm?: boolean;
+}) {
   const id = usePlayerId();
   if (!id) return <LoadingPage />;
   return (
     <div className="player">
       <div className="wrap">
-        <AssetProvider key={id} owner={id} allowPreview={title === "Wallet"}>
+        <AssetProvider key={id} owner={id} allowPreview={supportsXlm}>
           <Dashboard title={title}>{children}</Dashboard>
         </AssetProvider>
       </div>

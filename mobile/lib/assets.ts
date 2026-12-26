@@ -6,6 +6,13 @@ export interface Asset {
   minStake: string;
   maxStake: string;
 }
+export const XLM: Asset = {
+  id: "XLM",
+  symbol: "XLM",
+  decimals: 7,
+  minStake: "1",
+  maxStake: "9223372036854775807",
+};
 export const NGN: Asset = {
   id: "NGN",
   symbol: "NGN",

@@ -1,4 +1,4 @@
-import { usePaymentReturn, useDeposit } from "@/hooks/usePayments";
+﻿import { usePaymentReturn, useDeposit } from "@/hooks/usePayments";
 import { useMe } from "@/hooks/usePlayer";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useWallet } from "@/hooks/useWallet";
@@ -6,12 +6,12 @@ import { Player, Status } from "@/player/ui";
 import { useState } from "react";
 import { ArrowUpRight, History, Landmark } from "lucide-react";
 import { WalletBalance } from "@/components/WalletBalance";
-import { XlmStake } from "@/components/XlmStake";
+import { XlmClaim } from "@/components/XlmClaim";
 import { StellarPanel } from "@/components/StellarWallet";
 import { BankWithdrawal } from "@/components/BankWithdrawal";
 export const Route = createFileRoute("/wallet")({
   component: () => (
-    <Player title="Wallet">
+    <Player title="Wallet" supportsXlm>
       <Overview />
     </Player>
   ),
@@ -22,7 +22,7 @@ function Overview() {
     return (
       <article>
         <StellarPanel setupOwner={setupOwner} />
-        <XlmStake />
+        <XlmClaim />
       </article>
     );
   return <BalancePanel />;

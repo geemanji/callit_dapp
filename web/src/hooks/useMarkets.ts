@@ -1,16 +1,18 @@
 import { useWallet } from "@/hooks/useWallet";
 import { useAction, useRead } from "./usePlayer";
+import { submitXlmMarket } from "./useXlmMarket";
 import type { Market } from "@/lib/api-schemas/game";
 
 export function useMarkets(interval: number | false = 30000) {
   return useRead<{ isStaff: boolean; markets: (typeof Market._output)[] }>("markets", interval);
 }
 export function useMarketStake(id: string) {
-  const { request, cents } = useWallet();
+  const { request, cents, previewXlm } = useWallet();
   const action = useAction();
   function stake(optionIndex: number, form: FormData, onSuccess: () => void) {
     action.mutate(async () => {
-      await request("markets/" + id + "/stake", { optionIndex, stakeCents: cents(form) });
+      if (previewXlm) await submitXlmMarket(id, form, optionIndex);
+      else await request("markets/" + id + "/stake", { optionIndex, stakeCents: cents(form) });
       onSuccess();
     });
   }

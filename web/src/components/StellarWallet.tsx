@@ -9,7 +9,7 @@ import { decimal } from "../../../mobile/lib/assets";
 export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined } = {}) {
   const {
     wallet,
-    smart,
+    external,
     funds,
     varialFunds,
     balance,
@@ -25,7 +25,7 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
     setTransfer,
     disconnect,
   } = useStellarWallet(setupOwner);
-  const account = smart ? "Smart account" : "Varial wallet";
+  const account = "Smart account";
   const options = {
     deposit: ["Deposit XLM", account, "Callit"],
     withdraw: ["Withdraw XLM", "Callit", account],
@@ -54,28 +54,22 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
         <div className="xlm-card xlm-connect">
           <WalletCards aria-hidden size={36} />
           <button type="button" disabled={busy} onClick={() => void run()}>
-            {busy ? "Waiting for Varial…" : "Connect Varial"}
+            {busy ? "Waiting for Varial…" : pending ? "Check transaction" : "Connect Varial"}
           </button>
         </div>
       ) : (
         <div className="xlm-layout">
           <WalletBalance
-            label="Available in Callit"
-            value={display(balance)}
+            label="Smart account balance"
+            value={display(funds)}
             busy={busy}
             refresh={pending ? undefined : () => void run()}
           >
             <div className="xlm-breakdown">
               <div className="row">
-                <span>{account}</span>
-                <b>{display(funds)}</b>
+                <span>In Callit</span>
+                <b>{display(balance)}</b>
               </div>
-              {smart && (
-                <div className="row">
-                  <span>Varial wallet</span>
-                  <b>{display(varialFunds)}</b>
-                </div>
-              )}
             </div>
           </WalletBalance>
           {pending ? (
@@ -99,17 +93,14 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
                 >
                   <option value="deposit">Deposit XLM</option>
                   <option value="withdraw">Withdraw XLM</option>
-                  {smart && (
-                    <>
-                      <option value="topup">Fund smart account</option>
-                      <option value="return">Return to Varial</option>
-                    </>
-                  )}
+                  <option value="topup">Fund smart account</option>
+                  <option value="return">Return to Varial</option>
                 </select>
               </label>
               <small className="xlm-path">
                 {from} <ArrowRight size={15} aria-label="to" /> {to}
               </small>
+              {external && <small>Varial balance · {display(varialFunds)}</small>}
               <label>
                 Amount in XLM
                 <input
@@ -141,23 +132,13 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
               {account}
               <input readOnly value={wallet.address} onFocus={(e) => e.target.select()} />
             </label>
-            {smart && (
+            {external && (
               <label>
                 Varial wallet
                 <input readOnly value={wallet.source} onFocus={(e) => e.target.select()} />
               </label>
             )}
             <div className="chips">
-              <button
-                className="secondary"
-                disabled={busy || !!pending}
-                onClick={() => {
-                  setTransfer("deposit");
-                  void run("switch");
-                }}
-              >
-                {smart ? "Switch to Varial" : "Open smart account"}
-              </button>
               <button className="secondary" disabled={busy} onClick={disconnect}>
                 Disconnect
               </button>
