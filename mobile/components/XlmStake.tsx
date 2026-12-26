@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { poolQuote } from "@/lib/pool";
+import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { stellarStakeTerms } from "@/lib/api.gen";
 import { stellar } from "@/lib/stellar-config";
@@ -12,32 +13,49 @@ export function XlmStake({
   pick,
 }: {
   owner: string;
-  pick?: { id: string; index: number; label: string };
+  pick: { count: number; id: string; index: number; label: string };
 }) {
   const [expanded, toggle] = useState(false);
   const [smart, setSmart] = useState(true);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [quote, setQuote] = useState("");
+  const { id, count, index } = pick;
+  useEffect(() => {
+    if (!expanded) return;
+    let active = true;
+    async function refresh() {
+      try {
+        const { readXlmPool } = await import("@/lib/stellar");
+        const { total, amounts } = await readXlmPool(id, count);
+        const { share, multiplier } = poolQuote(total, amounts[index]);
+        if (active)
+          setQuote(
+            share +
+              "% of XLM pool" +
+              (multiplier ? " · Est. " + multiplier : ""),
+          );
+      } catch {
+        if (active) setQuote("XLM pool unavailable");
+      }
+    }
+    void refresh();
+    const timer = setInterval(refresh, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [expanded, id, count, index]);
   async function submit() {
-    const id = pick?.id ?? value.trim();
     setBusy(true);
     setNotice("");
     try {
       const terms = await stellarStakeTerms({ id });
       if (terms.id !== id.toLowerCase()) throw Error("Unexpected market.");
       const wallet = await deviceWallet(owner, smart, true);
-      await wallet.submit(
-        pick ? "place_stake" : "claim",
-        value,
-        terms,
-        pick?.index,
-      );
-      setNotice(
-        pick
-          ? "Stake confirmed. Save the market ID to claim: " + id
-          : "Claim confirmed.",
-      );
+      await wallet.submit("place_stake", value, terms, pick.index);
+      setNotice("Stake confirmed.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Check your wallet.");
     } finally {
@@ -47,10 +65,13 @@ export function XlmStake({
   return (
     <View className="gap-item">
       <Button variant="ghost" disabled={busy} onPress={() => toggle(!expanded)}>
-        {pick ? "Stake XLM" : "Claim XLM"}
+        Stake XLM
       </Button>
       {expanded && (
         <>
+          <Text variant="caption">
+            {quote} · 5% platform fee on settled XLM pools with winners
+          </Text>
           <Button
             variant="tinted"
             disabled={busy}
@@ -58,12 +79,11 @@ export function XlmStake({
           >
             {smart ? "Use device wallet instead" : "Use smart account instead"}
           </Button>
-          {pick && <Text selectable>Market ID for claims: {pick.id}</Text>}
           <Input
             value={value}
             onChangeText={setValue}
-            placeholder={pick ? "Amount in XLM" : "Market ID"}
-            keyboardType={pick ? "decimal-pad" : "default"}
+            placeholder="Amount in XLM"
+            keyboardType="decimal-pad"
             editable={!busy}
           />
           <Button
@@ -71,9 +91,10 @@ export function XlmStake({
             onPress={() =>
               Alert.alert(
                 "Stellar " + stellar.name,
-                (pick
-                  ? "Stake " + value + " XLM on " + pick.label
-                  : "Claim " + value) +
+                "Stake " +
+                  value +
+                  " XLM on " +
+                  pick.label +
                   " using your " +
                   (smart ? "smart account" : "device wallet") +
                   "? Network fees apply.",
@@ -84,7 +105,7 @@ export function XlmStake({
               )
             }
           >
-            {pick ? "Confirm XLM stake" : "Claim payout or refund"}
+            Confirm XLM stake
           </Button>
           {notice && <Text selectable>{notice}</Text>}
         </>

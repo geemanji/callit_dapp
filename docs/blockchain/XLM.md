@@ -83,17 +83,11 @@ any nested transfer. The fee payer may be a separate account.
 
 ## Predictions
 
-The admin calls `create_prediction(caller, question, outcome_count)` with
-a short Symbol identifier and 2–8 outcomes. A user calls
-`place_stake(caller, prediction_id, outcome_index, amount)` once, with a
-zero-based outcome. The amount leaves their available balance immediately.
+Each new stake records its beneficiary on chain. A final market result queues a settlement job in the same database transaction. After closing, the worker relays the signed result to `settle_next`. The contract selects the next recorded staker and credits their Callit balance once. A cancelled market or empty winning pool refunds principal. Otherwise each winner receives floor(total × stake / winning pool).
 
-The admin calls `settle_prediction(caller, prediction_id, winning_outcome)`
-or `cancel(prediction_id)`. Users call `claim(user, prediction_id)` once
-to credit available funds. Cancellation and an empty winning pool refund
-principal. Otherwise each winner receives floor(total × stake / winning pool).
-Losers receive zero. Rounding dust stays in the contract. There is no fee.
+### Rollout
 
-The admin controls resolution. There is no independent betting cutoff,
-oracle, dispute period or automatic timeout. An unavailable admin can leave
-stakes locked. Resolve these product decisions before using real funds.
+1. Stop new stakes on the previous contract and finish its outstanding claims before retiring the old client. Existing stakes have no participant index and cannot be processed by the new worker. Preserve access to old balances.
+2. Deploy the new contract with the market signing public key. Set the same network and contract ID in web, mobile and the worker. Apply `20261226091000_stellar_settlements.sql` before accepting new stakes.
+3. Give the worker the web server's Supabase and Stellar settings, including `STELLAR_MARKET_SIGNING_SECRET`, and a separate funded fee payer in `STELLAR_SETTLEMENT_FEE_SECRET`. Keep both secrets server-side.
+4. Schedule a single non-overlapping run of `bun scripts/settle-stellar.ts` every minute from `web/`. Each run selects up to 20 due markets and processes up to 10 positions per market. Failed jobs become eligible after five minutes. Monitor overdue rows with no `completed_at` and check RPC availability, archived storage and the fee payer balance. Verify a win and refund on testnet before enabling production stakes.

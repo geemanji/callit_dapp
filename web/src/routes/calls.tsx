@@ -1,11 +1,13 @@
 import { useQuiz } from "@/hooks/useQuiz";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Player, Status, Stake, Topic } from "@/player/ui";
+import { Player, CurrencyGuard, Status, Stake, Topic } from "@/player/ui";
 export const Route = createFileRoute("/calls")({
   component: () => (
     <Player title="Calls">
-      <Quiz />
+      <CurrencyGuard>
+        <Quiz />
+      </CurrencyGuard>
     </Player>
   ),
 });

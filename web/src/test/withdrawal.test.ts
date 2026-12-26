@@ -141,3 +141,15 @@ it("does not allow live withdrawals by enabling checkout alone", async () => {
   vi.stubEnv("PAYSTACK_LIVE_WITHDRAWALS_ENABLED", "false");
   await expect(options("player")).rejects.toThrow("disabled");
 });
+
+it("keeps valid banks if a directory entry has missing details", async () => {
+  db.maybeSingle.mockResolvedValueOnce({ data: null });
+  send.mockResolvedValueOnce(
+    ok([
+      { code: null },
+      { name: "Example", code: "044" },
+      { name: "Offline", code: "123", supports_transfer: false },
+    ]),
+  );
+  expect((await options("player")).banks).toEqual([{ name: "Example", code: "044" }]);
+});

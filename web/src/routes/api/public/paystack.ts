@@ -1,3 +1,4 @@
+import { NGN } from "../../../../../mobile/lib/assets";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/public/paystack")({
       }),
       apiPost({
         name: "startPaystackDeposit",
-        input: z.object({ amountCents: z.number().int().min(50000).max(100000000) }),
+        input: z.object({ amountCents: z.number().int().min(Number(NGN.minStake)).max(100000000) }),
         output: z.object({ url: z.string() }),
         handler: async ({ userId, input, request }) => {
           const { startPayment } = await import("@/integrations/paystack/paystack.server");

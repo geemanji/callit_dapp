@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { poolQuote } from "../../../mobile/lib/pool";
 import { useMarkets, useMarketStake } from "@/hooks/useMarkets";
 import { useRef, useState } from "react";
 import {
@@ -123,7 +125,15 @@ function MarketCard({ market: m }: { market: Event }) {
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
   const status = m.status === "open" && !open ? "closed" : m.status;
   const Icon = topicIcons[m.topic.toLowerCase()] ?? Zap;
-  const pool = previewXlm ? 0n : BigInt(m.poolCents);
+  const xlm = useQuery({
+    queryKey: ["xlm-pool", m.id, m.options.length],
+    enabled: previewXlm,
+    queryFn: async () =>
+      (await import("../../../mobile/lib/stellar")).readXlmPool(m.id, m.options.length),
+    refetchInterval: open ? 30000 : false,
+    retry: false,
+  });
+  const pool = previewXlm ? (xlm.data?.total ?? 0n) : BigInt(m.poolCents);
   return (
     <article className="market-card" aria-labelledby={`market-${m.id}`}>
       <div className="market-meta">
@@ -144,8 +154,8 @@ function MarketCard({ market: m }: { market: Event }) {
         {m.options.map((o, i) => {
           const selected = open && pick === i;
           const winner = status === "settled" && m.resultIndex === i;
-          const share =
-            pool > 0n ? Number((BigInt(o.poolCents) * 1000n + pool / 2n) / pool) / 10 : 0;
+          const backed = previewXlm ? (xlm.data?.amounts[i] ?? 0n) : BigInt(o.poolCents);
+          const { share, multiplier } = poolQuote(pool, backed);
           return (
             <button
               key={i}
@@ -171,9 +181,10 @@ function MarketCard({ market: m }: { market: Event }) {
                   )}
                 </span>
               </span>
-              {!previewXlm && (
+              {(!previewXlm || pool > 0n) && (
                 <span className="market-amount">
-                  {money(o.poolCents)}
+                  {open && multiplier && <strong>{multiplier}</strong>}
+                  {!previewXlm && <small>{money(o.poolCents)}</small>}
                   {pool > 0n && <small>{share}% of pool</small>}
                 </span>
               )}
@@ -190,11 +201,21 @@ function MarketCard({ market: m }: { market: Event }) {
           <b>{money(m.poolCents)}</b>
         </div>
       )}
+      {open && (
+        <small>
+          Estimated returns include your stake after a 5% platform fee. Multipliers change with the
+          pool.
+        </small>
+      )}
+      {previewXlm && xlm.isError && <small>XLM pool unavailable</small>}
       {open && pick !== undefined && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            stake(pick, new FormData(e.currentTarget), () => choose(undefined));
+            stake(pick, new FormData(e.currentTarget), () => {
+              choose(undefined);
+              if (previewXlm) void xlm.refetch();
+            });
           }}
         >
           <Stake />
@@ -211,9 +232,7 @@ function MarketCard({ market: m }: { market: Event }) {
       {action.isSuccess && (
         <p role="status">{previewXlm ? "XLM stake confirmed." : "Call recorded."}</p>
       )}
-      {previewXlm && (action.isSuccess || !open) && (
-        <small style={{ overflowWrap: "anywhere" }}>Market ID for claims: {m.id}</small>
-      )}
+
       {!previewXlm && m.status === "settled" && <strong>Paid {money(m.myPayoutCents)}</strong>}
     </article>
   );

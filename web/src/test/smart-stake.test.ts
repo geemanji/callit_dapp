@@ -32,10 +32,3 @@ it("does not fall back to Varial if the smart account is short", async () => {
   await expect(submitXlmMarket("market", form, 0)).rejects.toThrow(/Fund your smart account/);
   expect(wallet.submit).not.toHaveBeenCalled();
 });
-it("claims through the smart account without requesting balances", async () => {
-  await submitXlmMarket("market", form);
-  expect(connect).toHaveBeenCalledWith();
-  expect(wallet.submit).toHaveBeenCalledWith("claim", "", expect.any(Object));
-  expect(wallet.balance).not.toHaveBeenCalled();
-  expect(wallet.walletBalance).not.toHaveBeenCalled();
-});

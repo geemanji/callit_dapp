@@ -35,7 +35,7 @@ export async function openSmart(owner: Signer, deploy = true) {
   });
 }
 
-export async function connectStakeWallet() {
-  const owner = await connectOwner(() => true);
+export async function connectStakeWallet(active: () => boolean = () => true) {
+  const owner = await connectOwner(active);
   return openSmart(owner, false);
 }

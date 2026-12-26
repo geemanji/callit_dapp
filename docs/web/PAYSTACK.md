@@ -17,4 +17,8 @@ If a payment remains unconfirmed after a charge, contact support with the amount
 
 Obtain [Paystack approval for paid gaming](https://paystack.com/terms) before accepting live payments. Use HTTPS and a separate production database with reconciled balances. Set a live key and `PAYSTACK_LIVE_ENABLED=true` only in the approved environment.
 
-This integration covers deposits only. The existing withdrawal function debits the internal ledger without a bank payout. Resolve that flow before offering withdrawals to paying customers.
+Apply the Paystack deposit and withdrawal migrations and `20261226090000_base_stake_deposits.sql`. Players can fund one ₦25 stake through checkout. Bank withdrawals start at ₦500.
+
+The withdrawal form resolves the account and presents the name before confirmation. The server reserves funds once and checks the transfer reference with Paystack. For a pending withdrawal, check the reference in the Paystack dashboard, including any operator approval request. Never resend a pending transfer. Keep the transfer webhook active for late results and reversals.
+
+Test keys simulate transfers. Live checkout and bank withdrawals have separate switches. Only enable `PAYSTACK_LIVE_WITHDRAWALS_ENABLED` after configuring live checkout, funding the transfer balance and verifying the approval workflow.

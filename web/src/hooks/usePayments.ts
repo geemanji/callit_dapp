@@ -38,9 +38,9 @@ export function usePaymentReturn() {
 export function useDeposit() {
   const { request, cents } = useWallet();
   const action = useAction();
-  function deposit(form: FormData) {
+  function deposit(form: FormData | number) {
     action.mutate(async () => {
-      const amountCents = cents(form);
+      const amountCents = typeof form === "number" ? form : cents(form);
       const { url } = await request<{ url: string }>("paystack", { amountCents });
       window.location.assign(url);
     });

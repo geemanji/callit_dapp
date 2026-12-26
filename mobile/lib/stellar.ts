@@ -9,7 +9,7 @@ import {
   nativeToScVal,
   scValToNative,
   type Transaction,
-  type xdr,
+  xdr,
 } from "@stellar/stellar-sdk/base";
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
 import { decimal, parseUnits, XLM } from "./assets";
@@ -30,7 +30,7 @@ export function formatXlm(amount: bigint) {
 }
 
 export type Action =
-  "topup" | "return" | "deposit" | "withdraw" | "place_stake" | "claim";
+  "topup" | "return" | "deposit" | "withdraw" | "place_stake";
 export type StakeTerms = {
   id: string;
   closes: number;
@@ -59,6 +59,32 @@ export function predictionId(id: string) {
   )
     throw Error("Invalid market ID.");
   return nativeToScVal(BigInt("0x" + id.replaceAll("-", "")), { type: "u128" });
+}
+
+// Read all outcome balances from the same ledger without connecting a wallet.
+export async function readXlmPool(id: string, count: number) {
+  const rpc = new Server(stellar.rpcUrl, { timeout: 20000 });
+  const keys = Array.from({ length: count }, (_, index) =>
+    xdr.LedgerKey.contractData(
+      new xdr.LedgerKeyContractData({
+        contract: Address.fromString(contractId).toScAddress(),
+        durability: xdr.ContractDataDurability.persistent,
+        key: xdr.ScVal.scvVec([
+          xdr.ScVal.scvSymbol("Pool"),
+          predictionId(id),
+          xdr.ScVal.scvU32(index),
+        ]),
+      }),
+    ),
+  );
+  const { entries } = await rpc.getLedgerEntries(...keys);
+  const amounts = keys.map((key) => {
+    const entry = entries.find((item) => item.key.equals(key));
+    return entry?.val.type === "contractData"
+      ? BigInt(scValToNative(entry.val.contractData.val))
+      : 0n;
+  });
+  return { amounts, total: amounts.reduce((sum, amount) => sum + amount, 0n) };
 }
 
 function hashOf(tx: { hash(): Uint8Array }) {
@@ -159,34 +185,22 @@ export class StellarWallet {
       if (await this.pending())
         throw Error("Check the previous transaction first.");
       const args = [this.user];
-      if (action === "place_stake" || action === "claim") {
+      if (action === "place_stake") {
         if (!terms || !/^[a-f0-9]{128}$/.test(terms.signature))
           throw Error("Missing market authorization.");
         args.push(predictionId(terms.id));
-        if (action === "place_stake") {
-          if (
-            terms.decision !== 0xffffffff ||
-            Date.now() / 1000 >= terms.closes
-          )
-            throw Error("Market closed.");
-          if (
-            !Number.isInteger(outcome) ||
-            outcome < 0 ||
-            outcome >= terms.count
-          )
-            throw Error("Invalid outcome.");
-          args.push(
-            nativeToScVal(outcome, { type: "u32" }),
-            nativeToScVal(stroops(amount), { type: "i128" }),
-          );
-        } else if (terms.decision === 0xffffffff)
-          throw Error("Market has not settled.");
+        if (terms.decision !== 0xffffffff || Date.now() / 1000 >= terms.closes)
+          throw Error("Market closed.");
+        if (!Number.isInteger(outcome) || outcome < 0 || outcome >= terms.count)
+          throw Error("Invalid outcome.");
+        args.push(
+          nativeToScVal(outcome, { type: "u32" }),
+          nativeToScVal(stroops(amount), { type: "i128" }),
+        );
         args.push(
           nativeToScVal(BigInt(terms.closes), { type: "u64" }),
           nativeToScVal(terms.count, { type: "u32" }),
         );
-        if (action === "claim")
-          args.push(nativeToScVal(terms.decision, { type: "u32" }));
         args.push(
           nativeToScVal(
             Uint8Array.from(terms.signature.match(/../g)!, (v) =>

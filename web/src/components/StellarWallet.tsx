@@ -1,4 +1,4 @@
-import { useStellarWallet } from "@/hooks/useStellarWallet";
+import { useStellarSession, useStellarWallet } from "@/hooks/useStellarWallet";
 import { ArrowRight, Orbit, WalletCards } from "lucide-react";
 import { WalletBalance } from "./WalletBalance";
 
@@ -7,6 +7,13 @@ import { stellar } from "../../../mobile/lib/stellar-config";
 import { decimal } from "../../../mobile/lib/assets";
 
 export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined } = {}) {
+  const session = useStellarSession();
+  return session ? <Panel state={session} /> : <Standalone setupOwner={setupOwner} />;
+}
+function Standalone({ setupOwner }: { setupOwner?: string | undefined }) {
+  return <Panel state={useStellarWallet(setupOwner)} />;
+}
+function Panel({ state }: { state: ReturnType<typeof useStellarWallet> }) {
   const {
     wallet,
     external,
@@ -24,7 +31,7 @@ export function StellarPanel({ setupOwner }: { setupOwner?: string | undefined }
     transfer,
     setTransfer,
     disconnect,
-  } = useStellarWallet(setupOwner);
+  } = state;
   const account = "Smart account";
   const options = {
     deposit: ["Deposit XLM", account, "Callit"],

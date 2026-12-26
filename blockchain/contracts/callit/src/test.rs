@@ -113,15 +113,16 @@ fn escrow_and_withdrawal() {
     c.place_stake(&b, &id, &1, &50, &100, &2, &sig);
     assert!(c.try_place_stake(&a, &id, &1, &1, &100, &2, &sig).is_err());
     assert!(c.try_withdraw(&a, &11).is_err());
-    assert!(c.try_claim(&a, &id, &100, &2, &0, &result).is_err());
+    assert!(c.try_settle_next(&id, &100, &2, &0, &result).is_err());
     env.ledger().set_timestamp(100);
-    assert!(c.try_claim(&a, &id, &100, &2, &1, &result).is_err());
-    assert_eq!(c.claim(&a, &id, &100, &2, &0, &result), 140);
-    assert_eq!(c.claim(&b, &id, &100, &2, &0, &result), 0);
-    assert!(c.try_claim(&a, &id, &100, &2, &0, &result).is_err());
-    assert_eq!(c.withdraw(&a, &150), 0);
-    assert_eq!(token.balance(&a), 150);
-    assert_eq!(token.balance(&c.address), 0);
+    assert!(c.try_settle_next(&id, &100, &2, &1, &result).is_err());
+    assert_eq!(c.settle_next(&id, &100, &2, &0, &result), 0);
+    assert_eq!(c.settle_next(&id, &100, &2, &0, &result), 133);
+    assert_eq!(c.platform_fee(&id), 7);
+    assert_eq!(c.settle_next(&id, &100, &2, &0, &result), -1);
+    assert_eq!(c.withdraw(&a, &143), 0);
+    assert_eq!(token.balance(&a), 143);
+    assert_eq!(token.balance(&c.address), 7);
 }
 
 #[test]
@@ -136,9 +137,10 @@ fn refunds_and_auth() {
         let winner = if id == 1 { VOID } else { 1 };
         env.ledger().set_timestamp(100);
         assert_eq!(
-            c.claim(&a, &id, &100, &2, &winner, &proof(&env, &c, id, winner)),
+            c.settle_next(&id, &100, &2, &winner, &proof(&env, &c, id, winner)),
             10
         );
+        assert_eq!(c.platform_fee(&id), 0);
         env.ledger().set_timestamp(0);
     }
     env.mock_auths(&[]);

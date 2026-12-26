@@ -1,17 +1,20 @@
-import { useMutation } from "@tanstack/react-query";
 import { connectStakeWallet } from "@/integrations/stellar/wallet";
 import { request, withInput } from "@/player/client";
 import type { StakeTerms } from "../../../mobile/lib/stellar";
 import { decimal, parseUnits, XLM } from "../../../mobile/lib/assets";
 
-export async function submitXlmMarket(id: string, form: FormData, index?: number) {
+export async function submitXlmMarket(
+  id: string,
+  form: FormData,
+  index: number,
+  connected?: Awaited<ReturnType<typeof connectStakeWallet>>,
+) {
   const amount = String(form.get("amount") ?? "").trim();
-  const stake = index === undefined ? 0n : BigInt(parseUnits(amount, XLM));
+  const stake = BigInt(parseUnits(amount, XLM));
   if (stake > BigInt(XLM.maxStake)) throw Error("Amount exceeds the XLM limit.");
   const terms = await request<StakeTerms>(withInput("markets/stellar", { id }));
   if (terms.id !== id.toLowerCase()) throw Error("Unexpected market.");
-  const wallet = await connectStakeWallet();
-  if (index === undefined) return void (await wallet.submit("claim", "", terms));
+  const wallet = connected ?? (await connectStakeWallet());
   if (
     terms.decision !== 0xffffffff ||
     terms.closes <= Date.now() / 1000 ||
@@ -35,16 +38,4 @@ export async function submitXlmMarket(id: string, form: FormData, index?: number
         (error instanceof Error ? error.message : ""),
     );
   }
-}
-
-export function useXlmClaim() {
-  const claim = useMutation({
-    mutationFn: (form: FormData) => submitXlmMarket(String(form.get("market")).trim(), form),
-  });
-  return {
-    submit: claim.mutate,
-    isPending: claim.isPending,
-    error: claim.error,
-    isSuccess: claim.isSuccess,
-  };
 }

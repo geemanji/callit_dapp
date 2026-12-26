@@ -3,14 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Copy, Trophy, Users } from "lucide-react";
 
-import { Player, Status, Stake, Topic } from "@/player/ui";
+import { Player, CurrencyGuard, Status, Stake, Topic } from "@/player/ui";
 
 import { useWallet } from "@/hooks/useWallet";
 
 export const Route = createFileRoute("/multiplayer")({
   component: () => (
     <Player title="Multiplayer">
-      <WalletSessions />
+      <CurrencyGuard>
+        <WalletSessions />
+      </CurrencyGuard>
     </Player>
   ),
 });

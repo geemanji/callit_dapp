@@ -38,17 +38,22 @@ export function BankWithdrawal() {
               >
                 <label>
                   Bank
-                  <select name="bank" required defaultValue="" disabled={disabled || !!review}>
-                    <option value="" disabled>
-                      Select a Nigerian bank
-                    </option>
-                    {options.data.banks.map((b) => (
-                      <option value={b.code} key={b.code}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    name="bank"
+                    required
+                    list="withdrawal-banks"
+                    autoComplete="off"
+                    placeholder="Search by bank name"
+                    disabled={disabled || !!review}
+                  />
                 </label>
+                <datalist id="withdrawal-banks">
+                  {options.data.banks.map((b) => (
+                    <option key={b.code} value={b.name}>
+                      {b.code}
+                    </option>
+                  ))}
+                </datalist>
                 <label>
                   Account number
                   <input

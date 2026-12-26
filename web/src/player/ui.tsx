@@ -1,3 +1,5 @@
+import { useStellarSession } from "@/hooks/useStellarWallet";
+import { XLM, formatAsset } from "../../../mobile/lib/assets";
 import { usePlayerId, useMe } from "@/hooks/usePlayer";
 import { Bell, Eye, EyeOff } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
@@ -41,6 +43,14 @@ export function Topic() {
   );
 }
 
+export function CurrencyGuard({ children }: { children: ReactNode }) {
+  const { showXlm } = useWallet();
+  return showXlm ? (
+    <article>Switch to NGN to play here. XLM is available for live predictions.</article>
+  ) : (
+    children
+  );
+}
 export function Player({
   title,
   children,
@@ -63,28 +73,35 @@ export function Player({
   );
 }
 function Dashboard({ title, children }: { title: string; children: ReactNode }) {
-  const { balance, selector, hidden, toggleBalance, previewXlm } = useWallet();
+  const { balance, selector, hidden, toggleBalance, showXlm } = useWallet();
+  const smart = useStellarSession();
   const VisibilityIcon = hidden ? EyeOff : Eye;
   const me = useMe();
   return (
     <>
       <SiteHeader title={title}>
         {selector}
-        {!previewXlm && (
-          <div className="balance">
-            <Link to="/wallet" aria-label={hidden ? "Wallet, balance hidden" : undefined}>
-              {me.data ? balance(me.data.balanceCents) : "Wallet"}
-            </Link>
-            <button
-              type="button"
-              className="balance-toggle"
-              onClick={toggleBalance}
-              aria-label={hidden ? "Show balance" : "Hide balance"}
-            >
-              <VisibilityIcon size={18} aria-hidden />
-            </button>
-          </div>
-        )}
+        <div className="balance">
+          <Link to="/wallet" aria-label={hidden ? "Wallet, balance hidden" : undefined}>
+            {showXlm
+              ? hidden
+                ? "••••••"
+                : smart?.funds === undefined
+                  ? "XLM wallet"
+                  : formatAsset(String(smart.funds), XLM)
+              : me.data
+                ? balance(me.data.balanceCents)
+                : "Wallet"}
+          </Link>
+          <button
+            type="button"
+            className="balance-toggle"
+            onClick={toggleBalance}
+            aria-label={hidden ? "Show balance" : "Hide balance"}
+          >
+            <VisibilityIcon size={18} aria-hidden />
+          </button>
+        </div>
         <Link
           className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 hover:text-lime-300"
           to="/notifications"

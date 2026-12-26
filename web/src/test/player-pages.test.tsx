@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
+import { StellarSession } from "@/components/StellarSession";
 import { Route as Login } from "@/routes/sign-in";
 import { Route as Wallet } from "@/routes/wallet";
 import { Route as Transactions } from "@/routes/transactions";
@@ -16,7 +17,11 @@ import { Route as Home } from "@/routes/index";
 const auth = vi.hoisted(() => ({ signedIn: true, navigate: vi.fn(), signup: vi.fn() }));
 const stellarSubmit = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/stellar/wallet", () => ({
-  connectStakeWallet: async () => ({ balance: async () => 1234567n, submit: stellarSubmit }),
+  connectStakeWallet: async () => ({
+    balance: async () => 1234567n,
+    walletBalance: async () => 98765432n,
+    submit: stellarSubmit,
+  }),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: object) => ({ options }),
@@ -86,7 +91,9 @@ function mount(component: unknown) {
   vi.stubGlobal("fetch", fetcher);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Page />
+      <StellarSession>
+        <Page />
+      </StellarSession>
     </QueryClientProvider>,
   );
   return fetcher;
@@ -100,6 +107,23 @@ afterEach(() => {
   auth.signedIn = true;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+it("offers a single base stake deposit when the quiz wallet is short", async () => {
+  const previous = responses["me"];
+  responses["me"] = { balanceCents: 0 };
+  const fetcher = mount(Calls.options.component);
+  const fund = await screen.findByRole("button", { name: /Add ₦25.*Paystack/ });
+  responses["me"] = previous;
+  fetcher.mockResolvedValueOnce(Response.json({ error: "Checkout offline" }, { status: 503 }));
+  fireEvent.click(fund);
+  await screen.findByText("Checkout offline");
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/public/paystack",
+    expect.objectContaining({ body: JSON.stringify({ amountCents: 2500 }) }),
+  );
+  expect(
+    fetcher.mock.calls.some(([url, init]) => url.endsWith("/rounds") && init.method === "POST"),
+  ).toBe(false);
 });
 it("opens the Stellar wallet from the Calls navbar without changing the game currency", async () => {
   mount(Calls.options.component);
@@ -144,6 +168,7 @@ it("uses the same market form for XLM and NGN without crossing payment paths", a
   fireEvent.change(screen.getByLabelText("Stake (XLM)"), { target: { value: "0.1234567" } });
   fireEvent.click(screen.getByRole("button", { name: "Back Home" }));
   await screen.findByText("XLM stake confirmed.");
+  expect(await screen.findByText("9.8765432 XLM")).toBeInTheDocument();
   expect(stellarSubmit).toHaveBeenCalledWith("place_stake", "0.1234567", responses["stellar"], 0);
   expect(fetcher.mock.calls.some(([url]) => url.endsWith("/stake"))).toBe(false);
   await waitFor(() => expect(screen.getByLabelText("Wallet asset")).toBeEnabled());
@@ -186,7 +211,7 @@ it("previews XLM without presenting the naira balance or initiating a transfer",
   expect(screen.queryByRole("button", { name: "XLM" })).toBeNull();
   fireEvent.change(selector, { target: { value: "preview/xlm" } });
   expect(screen.getByRole("button", { name: "Connect Varial" })).toBeEnabled();
-  expect(screen.getByText("Claim an XLM payout or refund")).toBeInTheDocument();
+  expect(screen.queryByText("Claim an XLM payout or refund")).toBeNull();
   expect(screen.queryByRole("button", { name: "Deposit XLM" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Withdraw XLM" })).toBeNull();
   expect(screen.queryByText("₦123.45")).toBeNull();
@@ -348,7 +373,7 @@ it("reviews a Nigerian bank account before confirming only the reviewed withdraw
     });
   });
   fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
-  fireEvent.change(await screen.findByLabelText("Bank"), { target: { value: "044" } });
+  fireEvent.change(await screen.findByLabelText("Bank"), { target: { value: "Example Bank" } });
   fireEvent.change(screen.getByLabelText("Account number"), { target: { value: "0123456789" } });
   fireEvent.change(screen.getByLabelText(/Amount in naira/), { target: { value: "500.01" } });
   fireEvent.click(screen.getByText("Review withdrawal"));
@@ -362,16 +387,16 @@ it("reviews a Nigerian bank account before confirming only the reviewed withdraw
   expect(screen.queryByText("Confirm withdrawal")).toBeNull();
 });
 
-it("sends the preset deposit to Paystack in kobo", async () => {
+it.each([25, 5000])("sends the ₦%i preset deposit to Paystack in kobo", async (amount) => {
   const fetcher = mount(Wallet.options.component);
   fireEvent.click(await screen.findByRole("button", { name: "Add funds" }));
-  fireEvent.click(screen.getByRole("button", { name: "₦5,000" }));
+  fireEvent.click(screen.getByRole("button", { name: "₦" + amount.toLocaleString("en-NG") }));
   fetcher.mockResolvedValueOnce(Response.json({ error: "Checkout offline" }, { status: 503 }));
   fireEvent.click(screen.getByRole("button", { name: /Continue to Paystack/ }));
   expect(await screen.findByText("Checkout offline")).toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledWith(
     "/api/public/paystack",
-    expect.objectContaining({ body: JSON.stringify({ amountCents: 500000 }) }),
+    expect.objectContaining({ body: JSON.stringify({ amountCents: amount * 100 }) }),
   );
 });
 it("redirects signed-out visitors before requesting player data", async () => {
@@ -445,6 +470,9 @@ it("shows pool shares, stake and selection, and keeps expired predictions closed
   };
   mount(Home.options.component);
   const home = await screen.findByRole("button", { name: /Home.*Your stake.*75% of pool/ });
+  expect(home).toHaveTextContent("1.27×");
+  expect(home.querySelector(".market-fill")).toHaveStyle({ width: "75%" });
+  expect(screen.getByText("3.80×")).toBeInTheDocument();
   expect(screen.getByText("25% of pool")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Draw/ })).toBeDisabled();
   expect(screen.getByText("closed")).toBeInTheDocument();

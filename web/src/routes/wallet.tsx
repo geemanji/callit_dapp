@@ -6,9 +6,10 @@ import { Player, Status } from "@/player/ui";
 import { useState } from "react";
 import { ArrowUpRight, History, Landmark } from "lucide-react";
 import { WalletBalance } from "@/components/WalletBalance";
-import { XlmClaim } from "@/components/XlmClaim";
 import { StellarPanel } from "@/components/StellarWallet";
 import { BankWithdrawal } from "@/components/BankWithdrawal";
+import { NGN, decimal } from "../../../mobile/lib/assets";
+const baseDeposit = Number(decimal(NGN.minStake, NGN.decimals));
 export const Route = createFileRoute("/wallet")({
   component: () => (
     <Player title="Wallet" supportsXlm>
@@ -22,7 +23,6 @@ function Overview() {
     return (
       <article>
         <StellarPanel setupOwner={setupOwner} />
-        <XlmClaim />
       </article>
     );
   return <BalancePanel />;
@@ -116,15 +116,15 @@ function WalletActions() {
           }}
         >
           <label>
-            Amount in naira (₦500 – ₦1,000,000)
+            Amount in naira (₦{baseDeposit} – ₦1,000,000)
             <input
               name="amount"
               type="number"
-              min="500"
+              min={baseDeposit}
               max="1000000"
               step="0.01"
               required
-              placeholder="500.00"
+              placeholder={baseDeposit.toFixed(2)}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               disabled={action.isPending}
@@ -132,7 +132,7 @@ function WalletActions() {
           </label>
           {mode === "deposit" && (
             <div className="chips">
-              {[500, 1000, 5000, 10000].map((value) => (
+              {[baseDeposit, 500, 1000, 5000, 10000].map((value) => (
                 <button
                   type="button"
                   key={value}

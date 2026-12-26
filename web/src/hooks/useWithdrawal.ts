@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/player/client";
 import { useAction } from "./usePlayer";
@@ -16,9 +16,14 @@ export function useWithdrawal() {
     queryFn: () => request<Options>(path),
     retry: false,
     gcTime: 0,
+    refetchInterval: (query) => (query.state.data?.latest?.status === "pending" ? 10000 : false),
     refetchOnWindowFocus: false,
   });
   const latest = options.data?.latest;
+  useEffect(() => {
+    if (latest && latest.status !== "pending")
+      void client.invalidateQueries({ queryKey: ["player", "NGN", "me"] });
+  }, [client, latest]);
   const disabled = action.isPending || options.isFetching;
   async function refresh() {
     await options.refetch();
@@ -41,9 +46,14 @@ export function useWithdrawal() {
         return;
       }
       const amountCents = withdrawalAmount(String(form.get("amount")));
+      const name = String(form.get("bank")).trim().toLowerCase();
+      const matches = options.data?.banks.filter(
+        (b) => b.name.toLowerCase() === name || b.code === name,
+      );
+      if (matches?.length !== 1) throw Error("Select a bank from the search results.");
       const result = await request<{ accountName: string; reference: string }>(path, {
         amountCents,
-        bankCode: form.get("bank"),
+        bankCode: matches[0]!.code,
         accountNumber: form.get("account"),
       });
       setReview({

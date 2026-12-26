@@ -8,6 +8,11 @@ const db: SupabaseClient = supabaseAdmin;
 const table = "paystack_withdrawals";
 const state = z.enum(["pending", "success", "failed", "reversed"]);
 const bank = z.object({ name: z.string(), code: z.string() });
+const transferBank = bank.extend({
+  code: z.string().regex(/^\d{2,10}$/),
+  active: z.boolean().nullish(),
+  supports_transfer: z.boolean().nullish(),
+});
 const row = z.object({
   reference: z.string(),
   amount_kobo: z.number().int(),
@@ -43,6 +48,14 @@ async function call(path: string, body?: object) {
     ok: response.ok && result.status === true,
     data: result.data,
     next: result.meta?.next,
+    reason: [
+      "insufficient_balance",
+      "transfer_not_allowed",
+      "invalid_recipient",
+      "transfer_limit_exceeded",
+    ].includes(result.code ?? "")
+      ? result.code
+      : response.status,
     rejected:
       result.status === false &&
       [400, 401, 403, 422].includes(response.status) &&
@@ -117,13 +130,12 @@ async function listBanks() {
   do {
     const page = await call("bank?" + query);
     if (!page.ok) break;
-    for (const item of z
-      .array(
-        bank.extend({ active: z.boolean().nullish(), supports_transfer: z.boolean().nullish() }),
-      )
-      .parse(page.data)) {
-      if (item.active !== false && item.supports_transfer !== false && /^\d{2,10}$/.test(item.code))
-        banks.set(item.code, { name: item.name, code: item.code });
+    if (!Array.isArray(page.data)) break;
+    for (const entry of page.data) {
+      const parsed = transferBank.safeParse(entry);
+      if (!parsed.success) continue;
+      const { active, supports_transfer, name, code } = parsed.data;
+      if (active !== false && supports_transfer !== false) banks.set(code, { name, code });
     }
     if (!page.next || seen.has(page.next)) break;
     seen.add(page.next);
@@ -224,6 +236,8 @@ export async function withdraw(userId: string, input: Input) {
     p_amount: amountCents,
   });
   if (reserved.error) {
+    if (reserved.error.message.includes("REVIEW_EXPIRED"))
+      throw apiError(409, "Review expired. Edit details and review again.");
     if (reserved.error.code === "23505")
       throw apiError(409, "Check your pending withdrawal first.");
     if (reserved.error.message.includes("INSUFFICIENT_FUNDS"))
@@ -242,8 +256,15 @@ export async function withdraw(userId: string, input: Input) {
         recipient: w.recipient_code,
         reason: "Callit withdrawal",
       });
-      if (transfer.rejected) status = await settle(w, domain, "failed", null);
-      else if (transfer.ok) status = (await reconcileTransfer(reference, domain)) ?? "pending";
+      if (transfer.rejected) {
+        console.warn("Paystack rejected withdrawal", reference, transfer.reason);
+        status = await settle(w, domain, "failed", null);
+      } else if (
+        transfer.ok &&
+        z.object({ status: z.literal("otp") }).safeParse(transfer.data).success
+      ) {
+        console.warn("Withdrawal requires Paystack operator approval", reference);
+      } else if (transfer.ok) status = (await reconcileTransfer(reference, domain)) ?? "pending";
     } catch {
       // A timeout may occur after Paystack accepted the transfer. Never send a second payout.
       console.warn("Paystack withdrawal needs reconciliation", reference);

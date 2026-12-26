@@ -1,3 +1,4 @@
+import { poolQuote } from "@/lib/pool";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, View } from "react-native";
 
@@ -109,10 +110,20 @@ export function MarketStakeSheet({
             <Text variant="caption">{closesLabel(market.closesAt)}</Text>
           </View>
           <Text variant="subtitle">{market.question}</Text>
+          {accepting && (
+            <Text variant="caption">
+              Naira estimates include your stake after a 5% platform fee.
+              Multipliers change with the pool.
+            </Text>
+          )}
 
           <View className="gap-stack" accessibilityLabel="Outcomes">
             {market.options.map((option, index) => {
               const isSelected = selected === index;
+              const { share, multiplier } = poolQuote(
+                BigInt(market.poolCents),
+                BigInt(option.poolCents),
+              );
               const isWinner = settled && market.resultIndex === index;
               return (
                 <Pressable
@@ -126,10 +137,15 @@ export function MarketStakeSheet({
                     disabled: settled || !accepting,
                   }}
                   className={cn(
-                    "gap-stack rounded-control border border-border bg-secondary px-inset py-item active:bg-muted",
+                    "overflow-hidden gap-stack rounded-control border border-border bg-secondary px-inset py-item active:bg-muted",
                     (isSelected || isWinner) && "border-primary bg-primary/15",
                   )}
                 >
+                  <View
+                    pointerEvents="none"
+                    className="absolute inset-y-0 left-0 bg-primary/20"
+                    style={{ width: `${share}%` }}
+                  />
                   <View className="flex-row items-center justify-between gap-stack">
                     <Text
                       className={cn(
@@ -149,7 +165,8 @@ export function MarketStakeSheet({
                   </View>
                   <View className="flex-row flex-wrap gap-stack">
                     <Text variant="caption">
-                      Pool {formatCents(option.poolCents)}
+                      Pool {formatCents(option.poolCents)} · {share}%
+                      {accepting && multiplier ? " · " + multiplier : ""}
                     </Text>
                     {option.myStakeCents > 0 ? (
                       <Text variant="caption">
@@ -207,6 +224,7 @@ export function MarketStakeSheet({
                   key={selected}
                   owner={session.user.id}
                   pick={{
+                    count: market.options.length,
                     id: market.id,
                     index: selected,
                     label: market.options[selected]!.label,

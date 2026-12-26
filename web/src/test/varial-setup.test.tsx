@@ -1,3 +1,17 @@
+import { StellarSession } from "@/components/StellarSession";
+import { act } from "@testing-library/react";
+let changeOwner: (event: string, session: { user: { id: string } }) => void;
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: (cb: typeof changeOwner) => {
+        changeOwner = cb;
+        cb("INITIAL_SESSION", { user: { id: "player" } });
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      },
+    },
+  },
+}));
 import { StrictMode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -112,4 +126,28 @@ it("does not deploy over a pending transaction", async () => {
   fireEvent.click(screen.getByText("Connect Varial"));
   await screen.findByText("Check transaction");
   expect(mocks.provision).not.toHaveBeenCalled();
+});
+
+it("retains the smart account between routes and clears it when the player changes", async () => {
+  const view = render(
+    <StellarSession>
+      <StellarPanel />
+    </StellarSession>,
+  );
+  fireEvent.click(screen.getByText("Connect Varial"));
+  await screen.findByDisplayValue("CSMART");
+  view.rerender(
+    <StellarSession>
+      <div>Home</div>
+    </StellarSession>,
+  );
+  view.rerender(
+    <StellarSession>
+      <StellarPanel />
+    </StellarSession>,
+  );
+  expect(screen.getByDisplayValue("CSMART")).toBeInTheDocument();
+  expect(mocks.connectOwner).toHaveBeenCalledTimes(1);
+  act(() => changeOwner("SIGNED_IN", { user: { id: "other" } }));
+  expect(screen.getByText("Connect Varial")).toBeInTheDocument();
 });

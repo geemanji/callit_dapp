@@ -1,3 +1,5 @@
+import { useDeposit } from "@/hooks/usePayments";
+import { useMe } from "@/hooks/usePlayer";
 import { useState, type ReactNode } from "react";
 import { useAssetCatalog } from "@/hooks/useAssetCatalog";
 import { useWallet, WalletContext } from "@/hooks/useWallet";
@@ -24,7 +26,6 @@ export function AssetProvider({
   const navigate = useNavigate();
   const previewKey = "callit.stellarWallet." + owner;
   const [preview, setPreview] = useState(() => {
-    if (!allowPreview) return false;
     if (setupOwner) return true;
     try {
       return sessionStorage.getItem(previewKey) === "true";
@@ -88,9 +89,9 @@ export function AssetProvider({
         <button onClick={() => switchTo(NGN.id)}>Use NGN wallet</button>
       </article>
     );
-  const offerXlm = allowPreview || !catalog.data?.some((a) => a.symbol === "XLM");
+  const offerXlm = preview || allowPreview || !catalog.data?.some((a) => a.symbol === "XLM");
   const previewXlm = allowPreview && preview;
-  const current = previewXlm ? "preview/xlm" : selected;
+  const current = preview ? "preview/xlm" : selected;
   const selector = (
     <label>
       <span className="asset-label">Wallet asset</span>
@@ -118,6 +119,7 @@ export function AssetProvider({
     <WalletContext.Provider
       key={current}
       value={{
+        showXlm: preview,
         setupOwner,
         asset,
         selector,
@@ -135,38 +137,62 @@ export function AssetProvider({
 export function StakeInput() {
   const { asset: selected, previewXlm } = useWallet();
   const asset = previewXlm ? XLM : selected;
+  const me = useMe();
   const min = decimal(asset.minStake, asset.decimals);
   return (
-    <label>
-      {previewXlm
-        ? "Stake (XLM)"
-        : `Stake (${formatAsset(asset.minStake, asset)} – ${formatAsset(asset.maxStake, asset)})`}
-      <input
-        name="amount"
-        required
-        type={asset.id === "NGN" ? "number" : "text"}
-        inputMode="decimal"
-        min={min}
-        max={decimal(asset.maxStake, asset.decimals)}
-        step={decimal("1", asset.decimals)}
-        key={asset.id}
-        defaultValue={min}
-        placeholder={min}
-        onChange={(e) => {
-          const input = e.currentTarget;
-          input.setCustomValidity("");
-          if (!input.value) return;
-          try {
-            const n = BigInt(parseUnits(input.value, asset));
-            if (n < BigInt(asset.minStake) || n > BigInt(asset.maxStake))
-              input.setCustomValidity("Stake outside the allowed range.");
-          } catch {
-            input.setCustomValidity(
-              "Enter a positive amount with up to " + asset.decimals + " decimal places.",
-            );
-          }
-        }}
-      />
-    </label>
+    <>
+      {" "}
+      <label>
+        {previewXlm
+          ? "Stake (XLM)"
+          : `Stake (${formatAsset(asset.minStake, asset)} – ${formatAsset(asset.maxStake, asset)})`}
+        <input
+          name="amount"
+          required
+          type={asset.id === "NGN" ? "number" : "text"}
+          inputMode="decimal"
+          min={min}
+          max={decimal(asset.maxStake, asset.decimals)}
+          step={decimal("1", asset.decimals)}
+          key={asset.id}
+          defaultValue={min}
+          placeholder={min}
+          onChange={(e) => {
+            const input = e.currentTarget;
+            input.setCustomValidity("");
+            if (!input.value) return;
+            try {
+              const n = BigInt(parseUnits(input.value, asset));
+              if (n < BigInt(asset.minStake) || n > BigInt(asset.maxStake))
+                input.setCustomValidity("Stake outside the allowed range.");
+            } catch {
+              input.setCustomValidity(
+                "Enter a positive amount with up to " + asset.decimals + " decimal places.",
+              );
+            }
+          }}
+        />
+      </label>
+      {asset.id === NGN.id && me.data && BigInt(me.data.balanceCents) < BigInt(NGN.minStake) && (
+        <FundStake />
+      )}
+    </>
+  );
+}
+
+function FundStake() {
+  const { action, deposit } = useDeposit();
+  return (
+    <div>
+      <button
+        type="button"
+        className="secondary"
+        disabled={action.isPending}
+        onClick={() => deposit(Number(NGN.minStake))}
+      >
+        Add {formatAsset(NGN.minStake, NGN)} with Paystack
+      </button>
+      {action.error && <p role="alert">{action.error.message}</p>}
+    </div>
   );
 }

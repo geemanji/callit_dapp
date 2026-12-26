@@ -7,6 +7,7 @@ export const WalletContext = createContext<{
   setupOwner?: string | undefined;
   asset: Asset;
   selector: ReactNode;
+  showXlm: boolean;
   previewXlm: boolean;
   hidden: boolean;
   toggleBalance: () => void;
@@ -14,6 +15,7 @@ export const WalletContext = createContext<{
 }>({
   asset: NGN,
   selector: null,
+  showXlm: false,
   previewXlm: false,
   hidden: false,
   toggleBalance: () => {},
@@ -76,12 +78,13 @@ export function walletClient(asset: Asset) {
   return { asset, money, cents, request };
 }
 export function useWallet() {
-  const { setupOwner, asset, selector, previewXlm, setLocked, hidden, toggleBalance } =
+  const { showXlm, setupOwner, asset, selector, previewXlm, setLocked, hidden, toggleBalance } =
     useContext(WalletContext);
   const client = useMemo(() => walletClient(asset), [asset]);
   const balance = (value: string | number) => (hidden ? "••••••" : client.money(value));
   return {
     ...client,
+    showXlm,
     setupOwner,
     selector,
     previewXlm,

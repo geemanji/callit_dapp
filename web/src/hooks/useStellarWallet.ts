@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import {
   connectOwner,
+  connectStakeWallet,
   disconnectOwner,
   openWallet,
   openSmart,
@@ -125,7 +126,7 @@ export function useStellarWallet(setupOwner?: string) {
     };
   }, [setupOwner]);
 
-  async function run(action?: Exclude<Action, "claim" | "place_stake">) {
+  async function run(action?: Exclude<Action, "place_stake">) {
     if (busy) return;
     if (!wallet) return startConnection();
     setBusy(true);
@@ -157,6 +158,13 @@ export function useStellarWallet(setupOwner?: string) {
       setBusy(false);
     }
   }
+  async function forStake() {
+    if (wallet) return wallet;
+    const current = await connectStakeWallet(() => mounted.current);
+    if (!mounted.current) throw Error("Player session changed.");
+    setWallet(current);
+    return current;
+  }
   const disabled = busy || !wallet || !!pending || balance === undefined;
   function disconnect() {
     void disconnectOwner().catch(() => setNotice("Check connected apps in Varial."));
@@ -172,6 +180,8 @@ export function useStellarWallet(setupOwner?: string) {
   }
   return {
     wallet,
+    forStake,
+    refreshBalances,
     external,
     funds,
     varialFunds,
@@ -189,3 +199,6 @@ export function useStellarWallet(setupOwner?: string) {
     disconnect,
   };
 }
+
+export const StellarContext = createContext<ReturnType<typeof useStellarWallet> | null>(null);
+export const useStellarSession = () => useContext(StellarContext);

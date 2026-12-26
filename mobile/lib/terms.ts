@@ -1,4 +1,4 @@
-export const TERMS_VERSION = "1.1";
+export const TERMS_VERSION = "1.2";
 export const supportEmail = "callitdapp@gmail.com";
 export const sections = [
   [
@@ -12,6 +12,10 @@ export const sections = [
   [
     "Calls, stakes and winnings",
     "Review the rules, stake, deadline and payout shown before confirming a call. You can lose your entire stake. Winnings depend on the settled result and the rules for that activity.",
+  ],
+  [
+    "Live Predictions platform fee",
+    "When a Live Predictions pool has winning stakes, CALLIT deducts 5% of the total pool once at settlement. Winners share the remainder in proportion to their winning stakes. The fee and each payout round down to the smallest currency unit. Multipliers estimate the total return including your stake after the fee and can change until closing. Even a winning call can return less than you staked. If the pool is cancelled or nobody backed the winning outcome, everyone receives a full refund with no fee.",
   ],
   [
     "Deposits and withdrawals",

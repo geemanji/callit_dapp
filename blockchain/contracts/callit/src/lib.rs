@@ -11,6 +11,9 @@ pub enum DataKey {
     Stake(Address, u128),
     Balance(Address),
     Pool(u128, u32),
+    PlatformFee(u128),
+    Remaining(u128),
+    Participant(u128, u32),
 }
 
 // ── On-chain types ───────────────────────────────────────────────────────────
@@ -136,6 +139,11 @@ impl CallitContract {
             &DataKey::Pool(prediction_id, outcome_index),
             &pool.checked_add(amount).ok_or(Error::Overflow)?,
         );
+        let storage = env.storage().persistent();
+        let key = DataKey::Remaining(prediction_id);
+        let index: u32 = storage.get(&key).unwrap_or(0);
+        storage.set(&DataKey::Participant(prediction_id, index), &caller);
+        storage.set(&key, &index.checked_add(1).ok_or(Error::Overflow)?);
         let stake = Stake {
             user: caller.clone(),
             prediction_id,
@@ -155,16 +163,23 @@ impl CallitContract {
             .unwrap_or(0)
     }
 
-    pub fn claim(
+    pub fn platform_fee(env: Env, prediction_id: u128) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::PlatformFee(prediction_id))
+            .unwrap_or(0)
+    }
+
+    /// Relay one signed result. The caller cannot choose the beneficiary.
+    /// Returns -1 when the queue is empty, otherwise the credited amount.
+    pub fn settle_next(
         env: Env,
-        user: Address,
         prediction_id: u128,
         closes: u64,
         count: u32,
         winner: u32,
         signature: BytesN<64>,
     ) -> Result<i128, Error> {
-        user.require_auth();
         if env.ledger().timestamp() < closes {
             return Err(Error::NotFinal);
         }
@@ -172,6 +187,16 @@ impl CallitContract {
             return Err(Error::InvalidOutcome);
         }
         verify(&env, prediction_id, closes, count, winner, signature)?;
+        let storage = env.storage().persistent();
+        let key = DataKey::Remaining(prediction_id);
+        let remaining: u32 = storage.get(&key).unwrap_or(0);
+        if remaining == 0 {
+            return Ok(-1);
+        }
+        let participant = DataKey::Participant(prediction_id, remaining - 1);
+        let user: Address = storage.get(&participant).ok_or(Error::NoStake)?;
+        storage.remove(&participant);
+        storage.set(&key, &(remaining - 1));
         let stake =
             Self::get_stake(env.clone(), user.clone(), prediction_id).ok_or(Error::NoStake)?;
         let winners = Self::pool(env.clone(), prediction_id, winner);
@@ -187,6 +212,13 @@ impl CallitContract {
                     .checked_add(Self::pool(env.clone(), prediction_id, i))
                     .ok_or(Error::Overflow)?;
             }
+            // Record one fee per pool, independent of settlement order.
+            let fee = total / 20;
+            let fee_key = DataKey::PlatformFee(prediction_id);
+            if !storage.has(&fee_key) {
+                storage.set(&fee_key, &fee);
+            }
+            total -= fee;
             // XLM supply fits in i64, so its square fits in i128.
             total.checked_mul(stake.amount).ok_or(Error::Overflow)? / winners
         };

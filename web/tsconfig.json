@@ -1,6 +1,7 @@
 {
   "include": [
     "src/**/*.ts",
+    "scripts/settle-stellar.ts",
     "src/**/*.tsx",
     "vite.config.ts",
     "vitest.config.ts",
