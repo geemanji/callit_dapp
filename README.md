@@ -7,6 +7,7 @@ Callit is a prediction and quiz app for web and mobile. Players make calls, join
 | Directory | Contents |
 | --- | --- |
 | [web](web/) | React and TanStack Start app, API routes and Supabase migrations |
+| [cron-server](cron-server/) | Scheduled question generation and Stellar settlement |
 | [mobile](mobile/) | Expo app, shared wallet utilities and generated API client |
 | [blockchain](blockchain/) | Stellar Soroban contracts in a Rust workspace |
 | [docs](docs/) | [Roadmap](docs/roadmap.md), [wallet design](docs/ASSET_WALLETS.md) and [payment setup](docs/web/PAYSTACK.md) |
@@ -19,6 +20,8 @@ Install Bun and Node.js. Use a development Supabase project and apply the SQL fi
 cd web
 bun install
 cd ../mobile
+bun install
+cd ../cron-server
 bun install
 cd ..
 ```
