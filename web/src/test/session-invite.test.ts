@@ -3,7 +3,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { invitePlayer } from "@/lib/session-invite.server";
 
 const rpc = vi.fn();
-const send = vi.fn();
+const { send, createTransport } = vi.hoisted(() => ({
+  send: vi.fn(),
+  createTransport: vi.fn(),
+}));
+vi.mock("nodemailer", () => ({ default: { createTransport } }));
 const input = { id: "ac9de031-5267-4b4b-b25d-bcb8dc6f4a95", email: "Friend@example.org" };
 const session = {
   isCreator: true,
@@ -15,56 +19,64 @@ const invite = () =>
   invitePlayer({ input, supabase: { rpc } } as unknown as Parameters<typeof invitePlayer>[0]);
 
 beforeEach(() => {
-  vi.stubEnv("RESEND_API_KEY", "");
-  vi.stubGlobal("fetch", send);
+  vi.stubEnv("VITE_APP_URL", "https://callit.example");
+  vi.stubEnv("SMTP_HOST", "smtp.example.org");
+  vi.stubEnv("SMTP_PORT", "587");
+  vi.stubEnv("SMTP_USER", "mailer");
+  vi.stubEnv("SMTP_PASS", "test-only");
+  vi.stubEnv("SMTP_FROM", "Callit <invite@example.org>");
+  createTransport.mockReturnValue({ sendMail: send });
   rpc.mockResolvedValue({ data: session, error: null });
+  send.mockResolvedValue({ accepted: ["friend@example.org"] });
 });
 afterEach(() => {
   vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 
-function enableMail() {
-  vi.stubEnv("RESEND_API_KEY", "test-key");
-  vi.stubEnv("INVITE_FROM_EMAIL", "invite@callit.example");
-  vi.stubEnv("VITE_APP_URL", "https://callit.example");
-}
-
-it("emails a sign-in link and code without requiring an existing account", async () => {
-  enableMail();
-  send.mockResolvedValue({ ok: true });
+it("saves the normalized address before sending the code and sign-in link over SMTP", async () => {
   await expect(invite()).resolves.toEqual({ invited: true, emailSent: true });
-  const body = JSON.parse(send.mock.calls[0]![1].body);
-  expect(body.to).toEqual(["friend@example.org"]);
-  expect(body.text).toContain("https://callit.example/sign-in?invite=ABC234");
-  expect(body.text).toContain("code ABC234");
-});
-
-it("keeps the in-app invite when delivery fails", async () => {
-  enableMail();
-  send.mockResolvedValue({ ok: false, status: 503 });
-  await expect(invite()).resolves.toEqual({ invited: true, emailSent: false });
-});
-
-it("saves an in-app invitation without sending email", async () => {
-  await expect(invite()).resolves.toEqual({ invited: true });
-  expect(rpc).toHaveBeenNthCalledWith(1, "add_session_invite", {
+  expect(rpc).toHaveBeenCalledWith("add_session_invite", {
     p_session: input.id,
     p_email: "friend@example.org",
   });
-  expect(rpc).toHaveBeenCalledTimes(1);
-  expect(send).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledWith({
+    from: "Callit <invite@example.org>",
+    to: "friend@example.org",
+    subject: expect.stringContaining(session.code),
+    text: expect.stringContaining("https://callit.example/sign-in?invite=ABC234"),
+  });
+  expect(rpc).toHaveBeenCalledBefore(send);
 });
 
-it("accepts an existing invitation at capacity", async () => {
-  rpc.mockResolvedValueOnce({ error: { message: "SESSION_FULL" } });
-  await expect(invite()).resolves.toEqual({ invited: true });
-  expect(send).not.toHaveBeenCalled();
+it("keeps the invitation on SMTP rejection and network errors", async () => {
+  send.mockResolvedValueOnce({ accepted: [] }).mockRejectedValueOnce(new Error());
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await expect(invite()).resolves.toEqual({ invited: true, emailSent: false });
+  }
 });
 
-it("preserves the error if the database denies the invitation", async () => {
+it.each([{ isCreator: false }, { status: "live" }, { invites: [] }, { code: "invalid" }])(
+  "checks lobby state before sending %j",
+  async (changes) => {
+    rpc
+      .mockResolvedValueOnce({ error: null })
+      .mockResolvedValueOnce({ data: { ...session, ...changes } });
+    await expect(invite()).resolves.toEqual({ invited: true, emailSent: false });
+    expect(send).not.toHaveBeenCalled();
+  },
+);
+
+it("allows retries at capacity only for saved recipients", async () => {
+  const full = { error: { message: "SESSION_FULL" } };
+  rpc.mockResolvedValueOnce(full);
+  await expect(invite()).resolves.toEqual({ invited: true, emailSent: true });
+  rpc.mockResolvedValueOnce(full).mockResolvedValueOnce({ data: { ...session, invites: [] } });
+  await expect(invite()).rejects.toMatchObject({ status: 409 });
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("does not send if the database denies the invitation", async () => {
   rpc.mockResolvedValueOnce({ error: { message: "NOT_FOUND" } });
   await expect(invite()).rejects.toMatchObject({ status: 404 });
   expect(send).not.toHaveBeenCalled();

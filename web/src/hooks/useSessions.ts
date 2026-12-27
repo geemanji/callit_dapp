@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { withInput } from "@/player/client";
+import { request as apiRequest, withInput } from "@/player/client";
 import { useWallet } from "@/hooks/useWallet";
 import type { SessionState } from "@/lib/api-schemas/game";
 import { useAction, useRead } from "./usePlayer";
@@ -104,7 +104,9 @@ export function useRoom(id: string, close: () => void) {
   function invite(email: FormDataEntryValue | null) {
     setNotice("");
     action.mutate(async () => {
-      const result = await request<{ emailSent?: boolean }>(path + "/invites", { email });
+      const result = await apiRequest<{ emailSent: boolean }>(path + "/invites", {
+        email: String(email ?? "").trim(),
+      });
       setNotice(
         result.emailSent
           ? "Invite email queued. The invitation is also saved in Callit."

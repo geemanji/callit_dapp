@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { planMarkets, publishMarkets } from "../../scripts/seed-markets";
+import { planMarkets, publishMarkets } from "../../../cron-server/src/jobs/questions/markets";
 
 const candidate = {
   topic: "crypto",

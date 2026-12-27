@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, act, cleanup } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import { InstallModal } from "@/components/InstallModal";
-import { prepareBatch, complete } from "../../scripts/generate-questions";
+import { prepareBatch, complete } from "../../../cron-server/src/jobs/questions/generation";
 
 afterEach(() => {
   cleanup();
