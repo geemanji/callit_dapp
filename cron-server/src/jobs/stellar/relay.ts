@@ -3,6 +3,7 @@ import {
   Contract,
   Keypair,
   Networks,
+  StrKey,
   TransactionBuilder,
   nativeToScVal,
   scValToNative,
@@ -12,14 +13,21 @@ import { signTerms } from "./terms.ts";
 
 export function createStellarRelay(env = process.env) {
   const {
-    STELLAR_MARKET_SIGNING_SECRET: authority,
-    STELLAR_SETTLEMENT_FEE_SECRET: feeSecret,
     VITE_STELLAR_CONTRACT_ID: contractId,
     VITE_STELLAR_RPC_URL: rpcUrl,
     VITE_STELLAR_NETWORK: network,
   } = env;
-  if (!authority || !feeSecret || authority === feeSecret)
+  const authority = env.STELLAR_MARKET_SIGNING_SECRET?.trim() ?? "";
+  const feeSecret = env.STELLAR_SETTLEMENT_FEE_SECRET?.trim() ?? "";
+  if (authority && authority === feeSecret)
     throw Error("Configure separate signing and settlement keys.");
+  const invalid = [];
+  if (!StrKey.isValidEd25519SecretSeed(authority))
+    invalid.push("STELLAR_MARKET_SIGNING_SECRET");
+  if (!StrKey.isValidEd25519SecretSeed(feeSecret))
+    invalid.push("STELLAR_SETTLEMENT_FEE_SECRET");
+  if (invalid.length)
+    throw Error("Expected Stellar secret seeds for " + invalid.join(", "));
   if (network !== "testnet" && network !== "mainnet")
     throw Error("Specify testnet or mainnet.");
   if (!contractId || !rpcUrl || new URL(rpcUrl).protocol !== "https:")
@@ -30,7 +38,6 @@ export function createStellarRelay(env = process.env) {
       contractId === "CALHSMWRM7GTUWXHXY4TYTVY23O3FWBJKHAOQ4ZOW6SHAVIXWOY62RUQ")
   )
     throw Error("Set mainnet contract and RPC settings.");
-  Keypair.fromSecret(authority);
   const stellar = { testnet: network === "testnet", contractId, rpcUrl };
   const payer = Keypair.fromSecret(feeSecret);
   const rpc = new Server(stellar.rpcUrl, { timeout: 20000 });

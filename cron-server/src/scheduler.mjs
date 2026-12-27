@@ -31,18 +31,37 @@ export function createScheduler(env, seed = publishBatch) {
     questions &&
     (!env.OPENROUTER_API_KEY?.trim() || !env.CALLIT_STAFF_ID?.trim())
   )
-    throw Error("Set OPENROUTER_API_KEY and CALLIT_STAFF_ID for question generation");
-  const relay = stellar ? createStellarRelay(env) : null;
+    throw Error(
+      "Set OPENROUTER_API_KEY and CALLIT_STAFF_ID for question generation",
+    );
   const generation = schedule(
     "Question generation",
     env.QUESTION_CRON_SCHEDULE || "17 */6 * * *",
     questions ? () => seed(env, db) : null,
   );
-  const settlements = schedule(
-    "Stellar settlement",
-    env.STELLAR_SETTLEMENT_SCHEDULE || "* * * * *",
-    stellar ? () => settleMarkets(db, relay) : null,
-  );
+  let settlements = null;
+  if (stellar) {
+    try {
+      const relay = createStellarRelay(env);
+      settlements = schedule(
+        "Stellar settlement",
+        env.STELLAR_SETTLEMENT_SCHEDULE || "* * * * *",
+        () => settleMarkets(db, relay),
+      );
+    } catch (error) {
+      // Do not log SDK exceptions that might include configuration values.
+      const message = error instanceof Error ? error.message : "";
+      const fields = message.match(
+        /STELLAR_(MARKET_SIGNING|SETTLEMENT_FEE)_SECRET/g,
+      );
+      console.error(
+        "Stellar settlement paused.",
+        fields
+          ? "Invalid secret seeds: " + fields.join(", ")
+          : "Check the Stellar configuration and schedule.",
+      );
+    }
+  }
   const jobs = [generation, settlements].filter(Boolean);
   return {
     start: () => jobs.forEach((job) => job.start()),
@@ -51,8 +70,9 @@ export function createScheduler(env, seed = publishBatch) {
       enabled: questions,
       nextRun: generation?.getNextRun() ?? null,
       settlements: {
-        enabled: stellar,
+        enabled: Boolean(settlements),
         nextRun: settlements?.getNextRun() ?? null,
+        ...(stellar && !settlements ? { error: "invalid_configuration" } : {}),
       },
     }),
   };

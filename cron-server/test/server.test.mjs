@@ -52,24 +52,46 @@ test("disabled server exposes health and no trigger", async (t) => {
   }
 });
 
-test("cron seeds directly without a web API", { timeout: 7000 }, async (t) => {
-  const { promise, resolve } = Promise.withResolvers();
-  const server = startServer(
-    {
-      PORT: "0",
-      CALLIT_GENERATION: "enabled",
-      QUESTION_CRON_SCHEDULE: "* * * * * *",
-      OPENROUTER_API_KEY: "mock",
-      CALLIT_STAFF_ID: "mock",
-      SUPABASE_PROJECT_ID: "mock",
-      SUPABASE_URL: "https://mock.supabase.co",
-      SUPABASE_SERVICE_ROLE_KEY: "mock",
-    },
-    async () => {
-      resolve();
-      return { markets: 2, calls: 5 };
-    },
-  );
-  t.after(() => server.close());
-  await promise;
-});
+test(
+  "invalid Stellar keys pause only settlements and do not leak into logs",
+  { timeout: 7000 },
+  async (t) => {
+    const log = t.mock.method(console, "error", () => {});
+    const { promise, resolve } = Promise.withResolvers();
+    const server = startServer(
+      {
+        PORT: "0",
+        CALLIT_GENERATION: "enabled",
+        STELLAR_SETTLEMENTS: "enabled",
+        STELLAR_MARKET_SIGNING_SECRET: "invalid-signing-value",
+        STELLAR_SETTLEMENT_FEE_SECRET: "invalid-fee-value",
+        QUESTION_CRON_SCHEDULE: "* * * * * *",
+        OPENROUTER_API_KEY: "mock",
+        CALLIT_STAFF_ID: "mock",
+        SUPABASE_PROJECT_ID: "mock",
+        SUPABASE_URL: "https://mock.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY: "mock",
+      },
+      async () => {
+        resolve();
+        return { markets: 2, calls: 5 };
+      },
+    );
+    t.after(() => server.close());
+    await promise;
+    const response = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/health",
+    );
+    const status = await response.json();
+    assert.equal(status.enabled, true);
+    assert.deepEqual(status.settlements, {
+      enabled: false,
+      nextRun: null,
+      error: "invalid_configuration",
+    });
+    const output = log.mock.calls[0].arguments.join(" ");
+    assert.match(output, /STELLAR_MARKET_SIGNING_SECRET/);
+    assert.match(output, /STELLAR_SETTLEMENT_FEE_SECRET/);
+    assert.doesNotMatch(output, /invalid-signing-value|invalid-fee-value/);
+  },
+);
