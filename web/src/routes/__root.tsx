@@ -1,10 +1,12 @@
 import { StellarSession } from "@/components/StellarSession";
+import { InstallModal } from "@/components/InstallModal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -80,6 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
+      { name: "theme-color", content: "#000000" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "callit" },
       {
@@ -131,12 +134,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const home = useRouterState({ select: (state) => state.location.pathname === "/" });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <StellarSession>
         <Outlet />
+        <InstallModal active={home} />
       </StellarSession>
     </QueryClientProvider>
   );

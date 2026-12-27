@@ -52,7 +52,7 @@ function BalancePanel() {
             refresh={() => void me.refetch()}
           />
           <div className="xlm-transfer">
-            <WalletActions />
+            <WalletActions balanceCents={me.data?.balanceCents ?? 0} />
           </div>
         </div>
       </section>
@@ -80,7 +80,7 @@ function PaymentReturn() {
   );
 }
 
-function WalletActions() {
+function WalletActions({ balanceCents }: { balanceCents: number }) {
   const { asset } = useWallet();
   const [mode, setMode] = useState<"deposit" | "withdraw">();
   const [amount, setAmount] = useState("");
@@ -105,7 +105,7 @@ function WalletActions() {
           </button>
         ))}
       </div>
-      {mode === "withdraw" && <BankWithdrawal />}
+      {mode === "withdraw" && <BankWithdrawal balanceCents={balanceCents} />}
       {mode === "deposit" && (
         <form
           key={mode}

@@ -1,4 +1,5 @@
 import { useSignIn } from "@/hooks/useSignIn";
+import { inviteCode } from "@/lib/invite-link";
 import { LogoLoader } from "@/player/LoadingPage";
 
 import { AuthCard, authField, authSubmit } from "@/components/AuthCard";
@@ -23,9 +24,13 @@ function SignIn() {
     setNotice,
     submit,
   } = useSignIn();
+  const invite = typeof window !== "undefined" && inviteCode(window.location.search);
   return (
     <div className="flex h-dvh flex-col bg-[#05070b] [&>main]:overflow-y-auto [&>main]:items-start [&>main>div]:my-auto">
       <AuthCard title={step ? "Reset password" : create ? "Create account" : "Sign in"}>
+        {invite && (
+          <p>Multiplayer invite {invite}. Sign in or create an account to preview the lobby.</p>
+        )}
         <form
           className="flex flex-col gap-4"
           key={step ?? String(create)}

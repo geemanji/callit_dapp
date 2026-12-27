@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/sessions/$id/invites")({
         summary:
           "The creator invites someone by email; the invite shows in callit when they sign in with that address.",
         input: z.object({ id: z.uuid(), email: z.email().max(200) }),
-        output: z.object({ invited: z.boolean() }),
+        output: z.object({ invited: z.boolean(), emailSent: z.boolean().optional() }),
         handler: invitePlayer,
       }),
     ),

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/public/wallet/withdraw")({
       apiPost({
         name: "withdrawFunds",
         input: z.object({
-          amountCents: z.number().int().min(50000).max(100000000),
+          amountCents: z.number().int().positive(),
           bankCode: z
             .string()
             .regex(/^\d{2,10}$/)

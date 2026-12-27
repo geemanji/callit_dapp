@@ -127,7 +127,13 @@ export default function WalletScreen() {
         </View>
       </View>
 
-      {withdrawing && <BankWithdrawal key={session.user.id} refreshWallet={loadWallet} />}
+      {withdrawing && (
+        <BankWithdrawal
+          key={session.user.id}
+          refreshWallet={loadWallet}
+          balanceCents={balanceCents ?? 0}
+        />
+      )}
       {Platform.OS !== "web" && <StellarPanel key={session.user.id} owner={session.user.id} autoSetup={session.user.user_metadata?.setup_stellar === "device"} />}
       {/* Inline wallet error (Requirement 2.5): non-blocking, stale figures stay above it. */}
       {walletError !== null ? (

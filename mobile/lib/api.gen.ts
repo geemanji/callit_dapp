@@ -241,6 +241,7 @@ export interface InviteToSessionInput {
 }
 export interface InviteToSessionOutput {
   invited: boolean;
+  emailSent?: boolean;
 }
 /** The creator invites someone by email; the invite shows in callit when they sign in with that address. */
 export function inviteToSession(input: InviteToSessionInput): Promise<InviteToSessionOutput> {

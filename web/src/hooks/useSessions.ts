@@ -104,8 +104,12 @@ export function useRoom(id: string, close: () => void) {
   function invite(email: FormDataEntryValue | null) {
     setNotice("");
     action.mutate(async () => {
-      await request(path + "/invites", { email });
-      setNotice("Invitation saved. It will appear in the player’s Callit account.");
+      const result = await request<{ emailSent?: boolean }>(path + "/invites", { email });
+      setNotice(
+        result.emailSent
+          ? "Invite email queued. The invitation is also saved in Callit."
+          : "Invitation saved in Callit. Email wasn’t sent. Copy the invite link and share it directly.",
+      );
     });
   }
   function start() {

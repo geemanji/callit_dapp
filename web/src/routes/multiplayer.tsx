@@ -1,4 +1,5 @@
 import { useSessions, useRoom } from "@/hooks/useSessions";
+import { inviteCode, inviteLink } from "@/lib/invite-link";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Copy, Trophy, Users } from "lucide-react";
@@ -8,6 +9,10 @@ import { Player, CurrencyGuard, Status, Stake, Topic } from "@/player/ui";
 import { useWallet } from "@/hooks/useWallet";
 
 export const Route = createFileRoute("/multiplayer")({
+  validateSearch: (search): { invite?: string } => {
+    const invite = String(search["invite"] ?? "").toUpperCase();
+    return /^[A-Z0-9]{6}$/.test(invite) ? { invite } : {};
+  },
   component: () => (
     <Player title="Multiplayer">
       <CurrencyGuard>
@@ -79,6 +84,9 @@ function Sessions() {
               Invite code
               <input
                 name="code"
+                defaultValue={
+                  typeof window !== "undefined" ? inviteCode(window.location.search) : undefined
+                }
                 disabled={action.isPending}
                 required
                 minLength={4}
@@ -211,6 +219,23 @@ function Room({ id, close }: { id: string; close: () => void }) {
                   <Copy size={16} aria-hidden />
                   Copy code
                 </button>
+                <button
+                  className="secondary"
+                  onClick={async () => {
+                    const link = inviteLink(
+                      new URL("/sign-in", window.location.origin).href,
+                      s.code,
+                    );
+                    try {
+                      await navigator.clipboard.writeText(link);
+                      setNotice("Invite link copied. Friends can sign in or create an account.");
+                    } catch {
+                      setNotice(link);
+                    }
+                  }}
+                >
+                  Copy invite link
+                </button>
                 {s.isCreator ? (
                   <>
                     <form
@@ -221,7 +246,7 @@ function Room({ id, close }: { id: string; close: () => void }) {
                       }}
                     >
                       <label>
-                        Invite in Callit using the player’s email
+                        Invite by email
                         <input required type="email" name="email" />
                       </label>
                       <button className="secondary" disabled={action.isPending}>

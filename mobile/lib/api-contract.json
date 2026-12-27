@@ -778,6 +778,9 @@
         "properties": {
           "invited": {
             "type": "boolean"
+          },
+          "emailSent": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2047,8 +2050,8 @@
         "properties": {
           "amountCents": {
             "type": "integer",
-            "minimum": 50000,
-            "maximum": 100000000
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
           },
           "bankCode": {
             "type": "string",
@@ -2114,7 +2117,7 @@
     "src/routes/api/public/rounds.$id.answer.ts": "sha256:9f1f9796dc34ce291cb7523c3c781256e3831ba430abbfa1a750351449094ec5",
     "src/routes/api/public/rounds.ts": "sha256:2493a4520d3cd36cb19c671c718f82f28b752c3fd27e7eeba074e1861ca2d0ba",
     "src/routes/api/public/sessions.$id.answer.ts": "sha256:ea413fec7617fd6b9ce799c107b94e9cccb5c0868c66e3a46a52ac253fe929c6",
-    "src/routes/api/public/sessions.$id.invites.ts": "sha256:12b3004b804ac7c995bfc4166ba48635758bbe5a427249a6631d31ee1cafa264",
+    "src/routes/api/public/sessions.$id.invites.ts": "sha256:f7cd6d5e860c922fe5c65233d4210f7a1ba73ad606d520ce77b284be06688aa4",
     "src/routes/api/public/sessions.$id.leave.ts": "sha256:f9043cbbd6f2176d2104c2c9d05639f841368162bd28c4b6f490b8bea768be22",
     "src/routes/api/public/sessions.$id.start.ts": "sha256:e5a86c4cdf9d36e6277cf42699eff81e1384c350c84f35ba6935cd1de2a7ee1a",
     "src/routes/api/public/sessions.$id.ts": "sha256:bddaadd2d074460b06a81d95e547c6058c1745b1ccd1842945c73ce164d7909d",
@@ -2126,6 +2129,6 @@
     "src/routes/api/public/version.ts": "sha256:5dc17a7ed67ade81f27cbccdfa018862c653d0d7c10e6909d64c14e22bdfee89",
     "src/routes/api/public/wallet.deposit.ts": "sha256:dc1a90ec2e9bbc342c364933d0597cf6c1202377990e3b735a9d59d3384b3376",
     "src/routes/api/public/wallet.ts": "sha256:e14d7c8f3ed2dc12362fc8e4bf60e678013e973fbb6eb338f3f1acf8939accd7",
-    "src/routes/api/public/wallet.withdraw.ts": "sha256:db04f6d8b2a5bf6d40628aff30d56ceb2e006a0463a52e789fc8986f780cb304"
+    "src/routes/api/public/wallet.withdraw.ts": "sha256:1fa3d42180893d00e8e8db1caa24ad60a61317f134c7b63c4ec233b310b6f780"
   }
 }

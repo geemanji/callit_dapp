@@ -3,7 +3,8 @@ import { useWithdrawal } from "@/hooks/useWithdrawal";
 import { Status } from "@/player/ui";
 import { naira, transferNotice } from "@/utils/withdrawal";
 
-export function BankWithdrawal() {
+export function BankWithdrawal({ balanceCents }: { balanceCents: number }) {
+  const available = (balanceCents / 100).toFixed(2);
   const { action, options, latest, disabled, review, setReview, refresh, submit } = useWithdrawal();
   return (
     <div className="stack">
@@ -67,17 +68,30 @@ export function BankWithdrawal() {
                   />
                 </label>
                 <label>
-                  Amount in naira (₦500 – ₦1,000,000)
+                  Amount in naira
                   <input
                     name="amount"
                     type="number"
                     required
-                    min="500"
-                    max="1000000"
+                    min="0.01"
+                    max={available}
                     step="0.01"
                     disabled={disabled || !!review}
                   />
                 </label>
+                {!review && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={disabled || balanceCents <= 0}
+                    onClick={(event) => {
+                      const field = event.currentTarget.form?.elements.namedItem("amount");
+                      if (field instanceof HTMLInputElement) field.value = available;
+                    }}
+                  >
+                    Withdraw all
+                  </button>
+                )}
                 {review && (
                   <>
                     <p>

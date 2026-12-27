@@ -15,13 +15,37 @@ const invite = () =>
   invitePlayer({ input, supabase: { rpc } } as unknown as Parameters<typeof invitePlayer>[0]);
 
 beforeEach(() => {
+  vi.stubEnv("RESEND_API_KEY", "");
   vi.stubGlobal("fetch", send);
   rpc.mockResolvedValue({ data: session, error: null });
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.resetAllMocks();
+});
+
+function enableMail() {
+  vi.stubEnv("RESEND_API_KEY", "test-key");
+  vi.stubEnv("INVITE_FROM_EMAIL", "invite@callit.example");
+  vi.stubEnv("VITE_APP_URL", "https://callit.example");
+}
+
+it("emails a sign-in link and code without requiring an existing account", async () => {
+  enableMail();
+  send.mockResolvedValue({ ok: true });
+  await expect(invite()).resolves.toEqual({ invited: true, emailSent: true });
+  const body = JSON.parse(send.mock.calls[0]![1].body);
+  expect(body.to).toEqual(["friend@example.org"]);
+  expect(body.text).toContain("https://callit.example/sign-in?invite=ABC234");
+  expect(body.text).toContain("code ABC234");
+});
+
+it("keeps the in-app invite when delivery fails", async () => {
+  enableMail();
+  send.mockResolvedValue({ ok: false, status: 503 });
+  await expect(invite()).resolves.toEqual({ invited: true, emailSent: false });
 });
 
 it("saves an in-app invitation without sending email", async () => {

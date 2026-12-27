@@ -184,6 +184,9 @@ async function balance(userId: string) {
 export async function withdraw(userId: string, input: Input) {
   const domain = withdrawalDomain();
   const { amountCents, bankCode, accountNumber, reference } = input;
+  // Paystack's NGN single-transfer range. Reject before reserving wallet funds.
+  if (amountCents < 5000 || amountCents > 1_000_000_000)
+    throw apiError(400, "Paystack accepts ₦50 to ₦10,000,000 per bank transfer.");
   if (!reference) {
     if (!bankCode || !accountNumber)
       throw apiError(400, "Select a bank and enter the account number.");

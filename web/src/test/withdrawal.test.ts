@@ -54,9 +54,20 @@ afterEach(() => {
 });
 it("validates kobo amounts without rounding", () => {
   expect(withdrawalAmount("500.01")).toBe(50001);
-  for (const v of ["499.99", "500.009", "1e5", "1000000.01"])
+  expect(withdrawalAmount("123.45")).toBe(12345);
+  expect(withdrawalAmount("1000000.01")).toBe(100000001);
+  expect(withdrawalAmount("10000000")).toBe(1000000000);
+  for (const v of ["0", "-1", "500.009", "1e5", "9007199254740992"])
     expect(() => withdrawalAmount(v)).toThrow();
 });
+it.each([4999, 1000000001])(
+  "rejects unsupported Paystack amounts before reservation (%i)",
+  async (amountCents) => {
+    await expect(withdraw("player", { reference, amountCents })).rejects.toThrow("Paystack");
+    expect(db.rpc).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  },
+);
 it("resolves the named recipient without debiting or persisting the bank number", async () => {
   const details = { account_number: "0123456789", bank_code: "044" };
   send

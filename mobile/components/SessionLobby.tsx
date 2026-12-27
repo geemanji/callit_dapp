@@ -33,7 +33,7 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
   const [email, setEmail] = useState("");
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
-  const [invitedEmail, setInvitedEmail] = useState<string | null>(null);
+  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -45,16 +45,16 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
     const trimmed = email.trim();
     if (trimmed === "" || inviting) return;
     if (!EMAIL_LIKE.test(trimmed)) {
-      setInvitedEmail(null);
+      setInviteNotice(null);
       setInviteError("Enter the email your friend signs in with.");
       return;
     }
     setInviting(true);
     setInviteError(null);
-    setInvitedEmail(null);
+    setInviteNotice(null);
     try {
-      await inviteToSession({ id: session.id, email: trimmed });
-      setInvitedEmail(trimmed);
+      const result = await inviteToSession({ id: session.id, email: trimmed });
+      setInviteNotice(result.emailSent ? "Invite email queued for " + trimmed + "." : "Saved in Callit. Email wasn’t sent. Share the code above directly.");
       setEmail("");
     } catch (error) {
       setInviteError(apiErrorText(error, "The invite didn't send — try again."));
@@ -142,7 +142,7 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
       </View>
 
       <View className="gap-stack" accessibilityLabel="Invite a player">
-        <Text variant="subtitle">Invite in Callit</Text>
+        <Text variant="subtitle">Invite by email</Text>
         <Input
           value={email}
           onChangeText={(text) => setEmail(text)}
@@ -159,9 +159,9 @@ export function SessionLobby({ session, onStarted, onLeft }: SessionLobbyProps) 
         >
           {inviting ? "Saving…" : "Invite player"}
         </Button>
-        {invitedEmail !== null ? (
+        {inviteNotice !== null ? (
           <Text variant="caption" className="text-primary">
-            Invitation saved in Callit for {invitedEmail}.
+            {inviteNotice}
           </Text>
         ) : null}
         {inviteError !== null ? <Text className="text-destructive">{inviteError}</Text> : null}

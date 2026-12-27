@@ -64,6 +64,22 @@ const responses: Record<string, unknown> = {
     entries: [{ name: "Ada", isMe: true, rank: 1, wonCents: 20000, played: 2, correct: 1 }],
   },
 };
+it("returns a signed-in invite recipient to multiplayer with their code", async () => {
+  window.history.replaceState(null, "", "/sign-in?invite=abc234");
+  try {
+    mount(Login.options.component);
+    await waitFor(() =>
+      expect(auth.navigate).toHaveBeenCalledWith({
+        to: "/multiplayer",
+        search: { invite: "ABC234" },
+        replace: true,
+      }),
+    );
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});
+
 function mount(component: unknown) {
   const Page = component as ComponentType;
   const fetcher = vi.fn(async (url: string, init: RequestInit) => {
@@ -363,7 +379,7 @@ it("reviews a Nigerian bank account before confirming only the reviewed withdraw
       return Response.json(
         calls.length < 2
           ? options
-          : { ...options, latest: { reference, amountCents: 50001, status: "pending" } },
+          : { ...options, latest: { reference, amountCents: 12345, status: "pending" } },
       );
     calls.push(JSON.parse(String(init.body)));
     return Response.json({
@@ -375,15 +391,16 @@ it("reviews a Nigerian bank account before confirming only the reviewed withdraw
   fireEvent.click(await screen.findByRole("button", { name: "Withdraw" }));
   fireEvent.change(await screen.findByLabelText("Bank"), { target: { value: "Example Bank" } });
   fireEvent.change(screen.getByLabelText("Account number"), { target: { value: "0123456789" } });
-  fireEvent.change(screen.getByLabelText(/Amount in naira/), { target: { value: "500.01" } });
+  fireEvent.click(screen.getByRole("button", { name: "Withdraw all" }));
+  expect(screen.getByLabelText(/Amount in naira/)).toHaveValue(123.45);
   fireEvent.click(screen.getByText("Review withdrawal"));
   await screen.findByText("Ada Test");
-  expect(calls).toEqual([{ bankCode: "044", accountNumber: "0123456789", amountCents: 50001 }]);
+  expect(calls).toEqual([{ bankCode: "044", accountNumber: "0123456789", amountCents: 12345 }]);
   expect(screen.getByLabelText("Account number")).toBeDisabled();
   await waitFor(() => expect(screen.getByText("Confirm withdrawal")).toBeEnabled());
   fireEvent.click(screen.getByText("Confirm withdrawal"));
   await screen.findByText(/Funds are reserved/);
-  expect(calls[1]).toEqual({ reference, amountCents: 50001 });
+  expect(calls[1]).toEqual({ reference, amountCents: 12345 });
   expect(screen.queryByText("Confirm withdrawal")).toBeNull();
 });
 

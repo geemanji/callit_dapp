@@ -1,4 +1,4 @@
-export const TERMS_VERSION = "1.2";
+export const TERMS_VERSION = "1.3";
 export const supportEmail = "callitdapp@gmail.com";
 export const sections = [
   [
@@ -19,7 +19,7 @@ export const sections = [
   ],
   [
     "Deposits and withdrawals",
-    "Use only payment methods you are authorised to use. Check the amount, currency and any fees before confirming a transaction. Keep your transaction reference. A pending payment may take time to settle.",
+    "Use only payment methods you are authorised to use. Check the amount, currency and any fees before confirming a transaction. Keep your transaction reference. A pending payment may take time to settle. You may withdraw any part of your available naira balance or select Withdraw all to enter the full amount, including kobo. CALLIT sets no additional withdrawal limits. Paystack currently requires each bank transfer to be between ₦50 and ₦10,000,000. Review the amount and bank details before confirming. Funds reserved for a pending withdrawal are unavailable until the transfer succeeds, fails or is reversed. If it fails or is reversed, the reserved amount returns to your wallet.",
   ],
   [
     "Responsible play",

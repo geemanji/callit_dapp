@@ -1,12 +1,9 @@
 import { authEmailUrl } from "@/lib/auth-email-url";
+import { inviteCode, inviteLink } from "@/lib/invite-link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { TERMS_VERSION } from "@/utils/terms";
-import {
-  createRecovery,
-  recoveryPrompt,
-  recoverySuccess,
-} from "@/utils/password-recovery";
+import { createRecovery, recoveryPrompt, recoverySuccess } from "@/utils/password-recovery";
 import { useNavigate } from "@tanstack/react-router";
 export function useSignIn() {
   const navigate = useNavigate();
@@ -20,6 +17,11 @@ export function useSignIn() {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, s) => {
       if (!s) return;
+      const invite = inviteCode(window.location.search);
+      if (invite) {
+        void navigate({ to: "/multiplayer", search: { invite }, replace: true });
+        return;
+      }
       if (s.user.user_metadata?.["setup_stellar"] === "varial") {
         try {
           if (!localStorage.getItem("callit.varial.welcome." + s.user.id)) {
@@ -73,11 +75,14 @@ export function useSignIn() {
         setNotice(recoverySuccess);
         return;
       }
+      const invite = inviteCode(window.location.search);
       const result = create
         ? await supabase.auth.signUp({
             ...credentials,
             options: {
-              emailRedirectTo: authEmailUrl("sign-in"),
+              emailRedirectTo: invite
+                ? inviteLink(authEmailUrl("sign-in"), invite)
+                : authEmailUrl("sign-in"),
               data: {
                 setup_stellar: "varial",
                 age_18_plus_declared: true,

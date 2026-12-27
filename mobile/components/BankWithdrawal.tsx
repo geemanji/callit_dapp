@@ -13,7 +13,9 @@ import { naira, transferNotice, withdrawalAmount } from "@/utils/withdrawal";
 
 export function BankWithdrawal({
   refreshWallet,
+  balanceCents,
 }: {
+  balanceCents: number;
   refreshWallet: () => Promise<void>;
 }) {
   const [options, setOptions] = useState<WithdrawalOptionsOutput>();
@@ -89,6 +91,7 @@ export function BankWithdrawal({
         if (!/^\d{10}$/.test(number))
           throw Error("Enter your 10-digit account number.");
         const amountCents = withdrawalAmount(amount);
+        if (amountCents > balanceCents) throw Error("Insufficient wallet balance.");
         const result = await withdrawFunds({
           amountCents,
           bankCode: bank.code,
@@ -179,12 +182,21 @@ export function BankWithdrawal({
               />
               <Input
                 accessibilityLabel="Amount in naira"
-                placeholder="₦500 – ₦1,000,000"
+                placeholder="Amount in naira"
                 keyboardType="decimal-pad"
                 value={amount}
                 onChangeText={setAmount}
                 editable={!busy && !review}
               />
+              {!review && (
+                <Button
+                  variant="ghost"
+                  disabled={busy || balanceCents <= 0}
+                  onPress={() => setAmount((balanceCents / 100).toFixed(2))}
+                >
+                  Withdraw all
+                </Button>
+              )}
               {review && (
                 <>
                   <Text>

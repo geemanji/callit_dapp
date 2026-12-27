@@ -1,11 +1,11 @@
 export function withdrawalAmount(value: string) {
-  const match = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(value.trim());
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(value.trim());
   if (!match)
     throw Error("Enter a naira amount with up to two decimal places.");
   const amount =
     Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
-  if (amount < 50000 || amount > 100000000)
-    throw Error("Withdraw between ₦500 and ₦1,000,000.");
+  if (!Number.isSafeInteger(amount) || amount <= 0)
+    throw Error("Enter a positive withdrawal amount.");
   return amount;
 }
 
