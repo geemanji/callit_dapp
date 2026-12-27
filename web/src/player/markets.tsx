@@ -201,12 +201,6 @@ function MarketCard({ market: m }: { market: Event }) {
           <b>{money(m.poolCents)}</b>
         </div>
       )}
-      {open && (
-        <small>
-          Estimated returns include your stake after a 5% platform fee. Multipliers change with the
-          pool.
-        </small>
-      )}
       {previewXlm && xlm.isError && <small>XLM pool unavailable</small>}
       {open && pick !== undefined && (
         <form

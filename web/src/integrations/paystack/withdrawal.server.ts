@@ -205,6 +205,7 @@ export async function withdraw(userId: string, input: Input) {
       bank_code: bankCode,
       account_number: accountNumber,
     });
+
     const parsed = z
       .object({
         recipient_code: z.string().startsWith("RCP_"),
@@ -215,8 +216,10 @@ export async function withdraw(userId: string, input: Input) {
         }),
       })
       .safeParse(recipient.data);
-    if (!recipient.ok || !parsed.success)
+    if (!recipient.ok || !parsed.success) {
+      console.log(recipient);
       throw apiError(422, "Paystack could not verify this recipient.");
+    }
     const id = "wd-" + crypto.randomUUID();
     const { error } = await db.from(table).insert({
       reference: id,
@@ -225,7 +228,10 @@ export async function withdraw(userId: string, input: Input) {
       domain,
       recipient_code: parsed.data.recipient_code,
     });
-    if (error) throw apiError(409, "Unable to save withdrawal review. No funds were deducted.");
+    if (error) {
+      console.log(error);
+      throw apiError(409, "Unable to save withdrawal review. No funds were deducted.");
+    }
     return { balanceCents, reference: id, accountName, status: "review" as const };
   }
   if (bankCode || accountNumber) throw apiError(400, "Confirm only the reviewed withdrawal.");
