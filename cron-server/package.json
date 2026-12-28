@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env.local src/server.mjs",
+    "start": "node src/server.mjs",
     "preview": "node --env-file-if-exists=.env.local src/cli/preview.mjs",
     "test": "node --test"
   },
