@@ -67,12 +67,17 @@ test(
         STELLAR_SETTLEMENT_FEE_SECRET: "invalid-fee-value",
         QUESTION_CRON_SCHEDULE: "* * * * * *",
         OPENROUTER_API_KEY: "mock",
-        CALLIT_STAFF_ID: "mock",
+        CALLIT_STAFF_ID: "11111111-1111-4111-8111-111111111111",
         SUPABASE_PROJECT_ID: "mock",
         SUPABASE_URL: "https://mock.supabase.co",
         SUPABASE_SERVICE_ROLE_KEY: "mock",
       },
-      async () => {
+      async (settings) => {
+        assert.deepEqual(Object.keys(settings).sort(), [
+          "apiKey",
+          "model",
+          "staffId",
+        ]);
         resolve();
         return { markets: 2, calls: 5 };
       },
@@ -90,8 +95,9 @@ test(
       error: "invalid_configuration",
     });
     const output = log.mock.calls[0].arguments.join(" ");
-    assert.match(output, /STELLAR_MARKET_SIGNING_SECRET/);
-    assert.match(output, /STELLAR_SETTLEMENT_FEE_SECRET/);
+    assert.match(output, /STELLAR_MARKET_SIGNING_SECRET has 21 characters/);
+    assert.match(output, /STELLAR_SETTLEMENT_FEE_SECRET has 17 characters/);
+    assert.match(output, /56-character Stellar secret seeds starting with S/);
     assert.doesNotMatch(output, /invalid-signing-value|invalid-fee-value/);
   },
 );

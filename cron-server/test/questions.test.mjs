@@ -1,3 +1,5 @@
+import { readDatabase, readModel, readQuestions } from "../src/config.ts";
+import { createDatabase } from "../src/lib/supabase.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { publishBatch } from "../src/jobs/questions/publish.ts";
@@ -5,13 +7,18 @@ import { TOPIC_IDS } from "../src/jobs/questions/schemas.ts";
 import { generateBatch } from "../src/jobs/questions/generation.ts";
 
 test("preview requires a key and uses the configured OpenRouter model", async (t) => {
-  await assert.rejects(generateBatch({}), /Missing OPENROUTER_API_KEY/);
+  assert.throws(() => readModel({}), /Missing OPENROUTER_API_KEY/);
   t.mock.method(globalThis, "fetch", async (_, init) => {
     assert.equal(JSON.parse(init.body).model, "custom/model");
     return new Response(null, { status: 429 });
   });
   await assert.rejects(
-    generateBatch({ OPENROUTER_API_KEY: "mock", OPENROUTER_MODEL: "custom/model" }),
+    generateBatch(
+      readModel({
+        OPENROUTER_API_KEY: "mock",
+        OPENROUTER_MODEL: "custom/model",
+      }),
+    ),
     /OpenRouter returned HTTP 429/,
   );
 });
@@ -61,13 +68,17 @@ test("publishes the generated market and quiz to Supabase", async (t) => {
     writes[table] = rows[0];
     return Response.json(rows.map(({ id }) => ({ id })));
   });
-  const result = await publishBatch({
+  const env = {
     OPENROUTER_API_KEY: "mock",
     CALLIT_STAFF_ID: staff,
     SUPABASE_PROJECT_ID: "mock",
     SUPABASE_URL: "https://mock.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "mock",
-  });
+  };
+  const result = await publishBatch(
+    readQuestions(env),
+    createDatabase(readDatabase(env)),
+  );
   assert.deepEqual(result, { markets: 1, calls: 1 });
   assert.equal(writes.markets.created_by, staff);
   assert.equal(

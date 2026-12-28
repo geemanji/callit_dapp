@@ -7,8 +7,8 @@ test("requires separate fee and signing keys before accessing Stellar", () => {
   assert.throws(
     () =>
       createStellarRelay({
-        STELLAR_MARKET_SIGNING_SECRET: "same",
-        STELLAR_SETTLEMENT_FEE_SECRET: "same",
+        authority: "same",
+        feeSecret: "same",
       }),
     /separate/,
   );

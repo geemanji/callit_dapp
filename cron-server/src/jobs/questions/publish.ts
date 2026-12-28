@@ -1,14 +1,14 @@
-import { z } from "zod/v4";
-import { createDatabase } from "../../lib/supabase.ts";
+import type { readQuestions } from "../../config.ts";
+import type { createDatabase } from "../../lib/supabase.ts";
 import { generateBatch } from "./generation.ts";
 import { publishMarkets } from "./markets.ts";
 
 export async function publishBatch(
-  env = process.env,
-  db = createDatabase(env),
+  settings: ReturnType<typeof readQuestions>,
+  db: ReturnType<typeof createDatabase>,
 ) {
-  const staffId = z.uuid().parse(env["CALLIT_STAFF_ID"]);
-  const { calls, upcoming } = await generateBatch(env);
+  const { staffId } = settings;
+  const { calls, upcoming } = await generateBatch(settings);
   const inserted = await publishMarkets(db, staffId, upcoming);
   const { error, data } = await db
     .from("questions")

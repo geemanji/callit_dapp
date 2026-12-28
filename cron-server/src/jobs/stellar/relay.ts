@@ -1,3 +1,4 @@
+import { ConfigurationError, type readStellar } from "../../config.ts";
 // Run as a single scheduled worker. Never use the market authority as a fee payer.
 import {
   Contract,
@@ -11,33 +12,54 @@ import {
 import { Api, Server, assembleTransaction } from "@stellar/stellar-sdk/rpc";
 import { signTerms } from "./terms.ts";
 
-export function createStellarRelay(env = process.env) {
-  const {
-    VITE_STELLAR_CONTRACT_ID: contractId,
-    VITE_STELLAR_RPC_URL: rpcUrl,
-    VITE_STELLAR_NETWORK: network,
-  } = env;
-  const authority = env.STELLAR_MARKET_SIGNING_SECRET?.trim() ?? "";
-  const feeSecret = env.STELLAR_SETTLEMENT_FEE_SECRET?.trim() ?? "";
+function seedIssue(name: string, seed: string) {
+  if (!seed) return name + " is missing.";
+  if (StrKey.isValidEd25519SecretSeed(seed)) return null;
+  if (StrKey.isValidEd25519PublicKey(seed))
+    return name + " contains a public account address.";
+  const issues = [];
+  if (seed.length !== 56) issues.push("has " + seed.length + " characters");
+  if (!seed.startsWith("S")) issues.push("does not start with S");
+  if (!issues.length) issues.push("failed Stellar SDK validation");
+  return name + " " + issues.join(" and ") + ".";
+}
+
+export function createStellarRelay({
+  authority,
+  feeSecret,
+  contractId,
+  rpcUrl,
+  network,
+}: ReturnType<typeof readStellar>) {
   if (authority && authority === feeSecret)
-    throw Error("Configure separate signing and settlement keys.");
-  const invalid = [];
-  if (!StrKey.isValidEd25519SecretSeed(authority))
-    invalid.push("STELLAR_MARKET_SIGNING_SECRET");
-  if (!StrKey.isValidEd25519SecretSeed(feeSecret))
-    invalid.push("STELLAR_SETTLEMENT_FEE_SECRET");
+    throw new ConfigurationError(
+      "Configure separate signing and settlement keys.",
+    );
+  const invalid = [
+    seedIssue("STELLAR_MARKET_SIGNING_SECRET", authority),
+    seedIssue("STELLAR_SETTLEMENT_FEE_SECRET", feeSecret),
+  ].filter(Boolean);
   if (invalid.length)
-    throw Error("Expected Stellar secret seeds for " + invalid.join(", "));
+    throw new ConfigurationError(
+      invalid.join(" ") +
+        " Use 56-character Stellar secret seeds starting with S for the contract signer and a separate funded fee payer. Restart after updating the environment.",
+    );
   if (network !== "testnet" && network !== "mainnet")
-    throw Error("Specify testnet or mainnet.");
-  if (!contractId || !rpcUrl || new URL(rpcUrl).protocol !== "https:")
-    throw Error("Set a Stellar contract ID and HTTPS RPC URL.");
+    throw new ConfigurationError("Specify testnet or mainnet.");
+  if (
+    !StrKey.isValidContract(contractId) ||
+    !URL.canParse(rpcUrl) ||
+    new URL(rpcUrl).protocol !== "https:"
+  )
+    throw new ConfigurationError(
+      "Set a Stellar contract ID and HTTPS RPC URL.",
+    );
   if (
     network === "mainnet" &&
     (rpcUrl.includes("soroban-testnet.stellar.org") ||
       contractId === "CALHSMWRM7GTUWXHXY4TYTVY23O3FWBJKHAOQ4ZOW6SHAVIXWOY62RUQ")
   )
-    throw Error("Set mainnet contract and RPC settings.");
+    throw new ConfigurationError("Set mainnet contract and RPC settings.");
   const stellar = { testnet: network === "testnet", contractId, rpcUrl };
   const payer = Keypair.fromSecret(feeSecret);
   const rpc = new Server(stellar.rpcUrl, { timeout: 20000 });

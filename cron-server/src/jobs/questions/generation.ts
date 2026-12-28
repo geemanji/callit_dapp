@@ -1,3 +1,4 @@
+import type { readModel } from "../../config.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -64,10 +65,10 @@ export function prepareBatch(input: unknown, topic: string, now = Date.now()) {
   return { upcoming, calls };
 }
 
-export async function generateBatch(env = process.env) {
-  const apiKey = env["OPENROUTER_API_KEY"]?.trim();
-  const model = env["OPENROUTER_MODEL"]?.trim() || "openai/gpt-4o-mini";
-  if (!apiKey) throw Error("Missing OPENROUTER_API_KEY");
+export async function generateBatch({
+  apiKey,
+  model,
+}: ReturnType<typeof readModel>) {
   const now = new Date();
   const topic =
     TOPIC_IDS[Math.floor(now.getTime() / 21600000) % TOPIC_IDS.length]!;
