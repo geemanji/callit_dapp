@@ -19,11 +19,10 @@ export function startServer(env, seed) {
   server.listen(port, () => {
     scheduler.start();
     console.log("Callit cron server listening on port", server.address().port);
-    const { settlements, ngnSettlements, ...questions } = scheduler.status();
+    const { settlements, ...questions } = scheduler.status();
     for (const [name, job] of [
       ["Question generation", questions],
       ["Stellar settlement", settlements],
-      ["NGN prediction settlement", ngnSettlements],
     ]) {
       if (job.error) continue; // The scheduler already logged the configuration issue.
       console.log(

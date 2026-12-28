@@ -25,7 +25,7 @@ test("preview requires a key and uses the configured OpenRouter model", async (t
 
 test("publishes the generated market and quiz to Supabase", async (t) => {
   const staff = "11111111-1111-4111-8111-111111111111";
-  const writes = {};
+  const writes = { topics: [] };
   const batch = {
     markets: [
       {
@@ -35,14 +35,12 @@ test("publishes the generated market and quiz to Supabase", async (t) => {
         closesAt: new Date(Date.now() + 86400000).toISOString(),
       },
     ],
-    questions: [
-      {
-        question: "Which is a planet?",
-        options: ["Mars", "Sun", "Moon", "Io"],
-        correctIndex: 0,
-        difficulty: "easy",
-      },
-    ],
+    questions: Array.from({ length: 10 }, (_, i) => ({
+      question: "Which is a planet? " + i,
+      options: ["Mars", "Sun", "Moon", "Io"],
+      correctIndex: 0,
+      difficulty: "easy",
+    })),
   };
   t.mock.method(globalThis, "fetch", async (input, init) => {
     const url = new URL(input);
@@ -65,6 +63,13 @@ test("publishes the generated market and quiz to Supabase", async (t) => {
     if (table === "user_roles") return Response.json([{ user_id: staff }]);
     if (init.method === "GET") return Response.json([]);
     const rows = JSON.parse(init.body);
+    if (table === "refresh_quiz_topic") {
+      assert.equal(rows.p_questions.length, 10);
+      assert.ok(rows.p_questions.every((row) => row.topic === rows.p_topic));
+      writes.topics.push(rows.p_topic);
+      writes.questions = rows.p_questions[0];
+      return Response.json(rows.p_questions.length);
+    }
     writes[table] = rows[0];
     return Response.json(rows.map(({ id }) => ({ id })));
   });
@@ -79,10 +84,54 @@ test("publishes the generated market and quiz to Supabase", async (t) => {
     readQuestions(env),
     createDatabase(readDatabase(env)),
   );
-  assert.deepEqual(result, { markets: 1, calls: 1 });
+  assert.deepEqual(result, { markets: 1, calls: 100, failures: [] });
+  assert.deepEqual(writes.topics, TOPIC_IDS);
   assert.equal(writes.markets.created_by, staff);
   assert.equal(
     writes.questions.options[writes.questions.correct_index],
     "Mars",
   );
+});
+
+test("invalid topics retain their bank and market failure cannot block quiz writes", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const written = [];
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    const prompt = JSON.parse(init.body).messages[0].content;
+    const questions = Array.from({ length: 10 }, (_, i) => ({
+      question:
+        "Which planet is red? " +
+        (prompt.includes("on science in a questions") ? 0 : i),
+      options: ["Mars", "Venus", "Mercury", "Earth"],
+      correctIndex: 0,
+      difficulty: "easy",
+    }));
+    if (prompt.includes("on music in a questions")) questions.pop();
+    return Response.json({
+      choices: [{ message: { content: JSON.stringify({ questions }) } }],
+    });
+  });
+  const result = await publishBatch(
+    { model: "mock", apiKey: "mock", staffId: "mock" },
+    {
+      async rpc(name, { p_topic }) {
+        assert.equal(name, "refresh_quiz_topic");
+        written.push(p_topic);
+        if (p_topic === "tech") return { error: { code: "42501" } };
+        return { data: p_topic === "history" ? 0 : 10 };
+      },
+    },
+  );
+  assert.deepEqual(
+    written,
+    TOPIC_IDS.filter((id) => !["music", "science"].includes(id)),
+  );
+  assert.equal(result.calls, 60);
+  assert.equal(result.markets, 0);
+  assert.deepEqual(result.failures, [
+    "music: generation failed",
+    "science: generation failed",
+    "tech: refresh_quiz_topic 42501",
+    "market publication failed",
+  ]);
 });

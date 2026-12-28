@@ -21,7 +21,6 @@ export function useStellarWallet(setupOwner?: string) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<string | null>(null);
   const [transfer, setTransfer] = useState<"deposit" | "withdraw" | "topup" | "return">("deposit");
   const external = transfer === "topup" || transfer === "return";
   useEffect(() => {
@@ -42,6 +41,7 @@ export function useStellarWallet(setupOwner?: string) {
   }, [wallet, external, pending, busy]);
 
   const refreshBalances = useCallback(async (current: StellarWallet) => {
+    setPending(await current.pending());
     setBalance(undefined);
     setFunds(undefined);
     const [callit, active] = await Promise.allSettled([current.balance(), current.walletBalance()]);
@@ -126,7 +126,7 @@ export function useStellarWallet(setupOwner?: string) {
     };
   }, [setupOwner]);
 
-  async function run(action?: Exclude<Action, "place_stake">) {
+  async function run(action?: Exclude<Action, "place_stake" | "change_pick">) {
     if (busy) return;
     if (!wallet) return startConnection();
     setBusy(true);
@@ -134,12 +134,11 @@ export function useStellarWallet(setupOwner?: string) {
     const current = wallet;
     try {
       if (action) {
-        setReceipt(null);
-        setReceipt(await current.submit(action, amount));
+        await current.submit(action, amount);
         setAmount("");
         setNotice("Transaction confirmed.");
       } else if (await current.pending()) {
-        setReceipt(await current.confirm());
+        await current.confirm();
         setNotice("Transaction confirmed.");
       }
       await refreshBalances(current);
@@ -172,7 +171,6 @@ export function useStellarWallet(setupOwner?: string) {
     setFunds(undefined);
     setVarialFunds(undefined);
     setBalance(undefined);
-    setReceipt(null);
     setPending(null);
     setNotice("");
     setAmount("");
@@ -191,7 +189,6 @@ export function useStellarWallet(setupOwner?: string) {
     busy,
     notice,
     pending,
-    receipt,
     run,
     disabled,
     transfer,

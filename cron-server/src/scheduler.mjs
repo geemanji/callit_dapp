@@ -10,7 +10,6 @@ import { createDatabase } from "./lib/supabase.ts";
 import { publishBatch } from "./jobs/questions/publish.ts";
 import { createStellarRelay } from "./jobs/stellar/relay.ts";
 import { settleMarkets } from "./jobs/stellar/settle.mjs";
-import { settleNgnPredictions } from "./jobs/ngn/settle.mjs";
 
 function schedule(name, expression, prepare) {
   if (!expression) return null;
@@ -54,7 +53,7 @@ function jobStatus(expression, job) {
 export function createScheduler(env, seed = publishBatch) {
   const schedules = readSchedules(env);
   const db =
-    schedules.questions || schedules.settlements || schedules.ngnSettlements
+    schedules.questions || schedules.settlements
       ? createDatabase(readDatabase(env))
       : null;
   const generation = schedule(
@@ -73,19 +72,13 @@ export function createScheduler(env, seed = publishBatch) {
       return () => settleMarkets(db, relay);
     },
   );
-  const ngnSettlements = schedule(
-    "NGN prediction settlement",
-    schedules.ngnSettlements,
-    () => () => settleNgnPredictions(db),
-  );
-  const jobs = [generation, settlements, ngnSettlements].filter(Boolean);
+  const jobs = [generation, settlements].filter(Boolean);
   return {
     start: () => jobs.forEach((job) => job.start()),
     stop: () => jobs.forEach((job) => job.destroy()),
     status: () => ({
       ...jobStatus(schedules.questions, generation),
       settlements: jobStatus(schedules.settlements, settlements),
-      ngnSettlements: jobStatus(schedules.ngnSettlements, ngnSettlements),
     }),
   };
 }

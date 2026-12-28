@@ -225,6 +225,6 @@ export async function provisionSmartAccount(
   if (sent.status !== "PENDING" && sent.status !== "DUPLICATE")
     throw Error("Smart account deployment rejected.");
   if ((await rpc.pollTransaction(sent.hash)).status !== "SUCCESS")
-    throw Error("Check deployment " + sent.hash);
+    throw Error("Smart account setup is unconfirmed. Reopen Wallet to check before retrying.");
   return id;
 }

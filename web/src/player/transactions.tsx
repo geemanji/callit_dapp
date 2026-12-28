@@ -1,3 +1,6 @@
+import { useStellarSession } from "@/hooks/useStellarWallet";
+import { useQuery } from "@tanstack/react-query";
+import { XLM, formatAsset } from "@/utils/assets";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowUpRight, Clock3, History, ReceiptText, Wallet } from "lucide-react";
 import { usePendingDeposits, useTransactions, type Transaction } from "@/hooks/useTransactions";
@@ -24,7 +27,7 @@ function ActivityRow({
   amount: Transaction["amountCents"];
   pending?: boolean;
 }) {
-  const { money } = useWallet();
+  const { money, previewXlm } = useWallet();
   const direction = pending
     ? "pending"
     : Number(amount) < 0
@@ -46,7 +49,7 @@ function ActivityRow({
       </div>
       <b>
         {direction === "in" && "+"}
-        {money(amount)}
+        {previewXlm ? formatAsset(amount, XLM) : money(amount)}
       </b>
     </li>
   );
@@ -58,6 +61,39 @@ function transactionTitle(t: Transaction) {
 }
 
 export function Transactions() {
+  return useWallet().previewXlm ? <XlmActivity /> : <AccountActivity />;
+}
+function XlmActivity() {
+  const session = useStellarSession();
+  const wallet = session?.wallet;
+  const history = useQuery({
+    queryKey: ["xlm-history", wallet?.address],
+    enabled: !!wallet,
+    queryFn: () => wallet!.history(),
+    refetchInterval: 10000,
+  });
+  return (
+    <article className="activity-panel">
+      <div className="row">
+        <h2>XLM activity</h2>
+        <Link to="/wallet">Wallet</Link>
+      </div>
+      {!wallet ? (
+        <p>Connect your smart account in Wallet to see its activity.</p>
+      ) : (
+        <>
+          <p>Latest 50 confirmations on this device.</p>
+          {session?.pending && (
+            <p role="status">Transaction pending. Check confirmation in Wallet.</p>
+          )}
+          <Status state={history} />
+          {history.data && <HistoryList rows={history.data} symbol="XLM" />}
+        </>
+      )}
+    </article>
+  );
+}
+function AccountActivity() {
   const { asset } = useWallet();
   const wallet = useTransactions();
   const naira = asset.id === "NGN";
@@ -101,13 +137,20 @@ export function Transactions() {
           </ul>
         </section>
       )}
-      {empty && (
+      {rows && (rows.length > 0 || empty) && <HistoryList rows={rows} symbol={asset.symbol} />}
+    </article>
+  );
+}
+function HistoryList({ rows, symbol }: { rows: Transaction[]; symbol: string }) {
+  return (
+    <>
+      {!rows.length && (
         <div className="activity-empty">
           <span className="activity-icon">
             <ReceiptText size={32} aria-hidden />
           </span>
           <h3>No transactions yet.</h3>
-          <p>Your {asset.symbol} deposits, withdrawals and call results will appear here.</p>
+          <p>Your {symbol} deposits, withdrawals and predictions will appear here.</p>
         </div>
       )}
       {!!rows?.length && (
@@ -122,6 +165,6 @@ export function Transactions() {
           ))}
         </ul>
       )}
-    </article>
+    </>
   );
 }

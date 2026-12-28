@@ -6,7 +6,7 @@ Both jobs use the same Supabase project ID, URL and server-only service role key
 
 | Job | Enable | Schedule | Default UTC |
 | --- | --- | --- | --- |
-| [Question generation](../docs/web/question-generation.md) | `CALLIT_GENERATION=enabled` | `QUESTION_CRON_SCHEDULE` | `17 */6 * * *` |
+| [Question generation](../docs/web/question-generation.md) | `CALLIT_GENERATION=enabled` | `QUESTION_CRON_SCHEDULE` | `17 0 * * 1` (Monday 00:17 UTC) |
 | [Stellar settlement](../docs/blockchain/XLM.md) | `STELLAR_SETTLEMENTS=enabled` | `STELLAR_SETTLEMENT_SCHEDULE` | `* * * * *` |
 
 ## Render deployment

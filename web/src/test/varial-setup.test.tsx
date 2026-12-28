@@ -32,6 +32,7 @@ vi.mock("@/utils/stellar-smart", () => ({
   }),
 }));
 vi.mock("@/utils/stellar", () => ({
+  xlmLedger: vi.fn(),
   contractId: "test",
   network: "test network",
   StellarWallet: class {

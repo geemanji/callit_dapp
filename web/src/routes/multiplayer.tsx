@@ -27,6 +27,7 @@ function WalletSessions() {
   return <Sessions key={asset.id} />;
 }
 function Sessions() {
+  const { asset } = useWallet();
   const { money, id, open, preview, show, list, action, inspect, create, join } = useSessions();
   if (id)
     return (
@@ -65,6 +66,11 @@ function Sessions() {
                 <option value="creator">I fund the pot</option>
               </select>
             </label>
+            {asset.id === "NGN" && (
+              <label>
+                <input type="checkbox" name="publicRoom" /> Public room · anyone can join
+              </label>
+            )}
             <button disabled={action.isPending}>Create session</button>
             <small>
               Your wallet is charged when you create the lobby. At least two players are needed to
@@ -109,6 +115,23 @@ function Sessions() {
               {invite.hostName} invited you · {invite.topic}
             </button>
           ))}
+          {asset.id === "NGN" && (
+            <>
+              <h3>Public rooms</h3>
+              {list.data && !list.data.publicRooms?.length && <p>No open rooms yet.</p>}
+              {list.data?.publicRooms?.map((room) => (
+                <button
+                  key={room.code}
+                  className="secondary"
+                  disabled={action.isPending}
+                  onClick={() => inspect(room.code)}
+                >
+                  {room.topic} · {room.hostName} · {room.players} players ·{" "}
+                  {room.funding === "each" ? money(room.stakeCents) : "Free to join"}
+                </button>
+              ))}
+            </>
+          )}
           {preview && (
             <>
               <p>

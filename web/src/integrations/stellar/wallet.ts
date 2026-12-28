@@ -10,13 +10,17 @@ export async function disconnectOwner() {
   return traceWallet("Varial disconnect", async () => (await import("./appkit")).disconnectOwner());
 }
 export async function openWallet(signer: Signer) {
-  const { StellarWallet, contractId } = await import("@/utils/stellar");
+  const { StellarWallet, contractId, xlmLedger } = await import("@/utils/stellar");
   const key =
     (stellar.testnet ? "callit.pending." : "callit.pending.mainnet.") +
     contractId +
     "." +
     signer.address;
   return new StellarWallet(signer, {
+    ledger: xlmLedger(
+      async (id) => localStorage.getItem(key + ".ledger." + id),
+      async (id, value) => localStorage.setItem(key + ".ledger." + id, value),
+    ),
     async read() {
       return localStorage.getItem(key);
     },
@@ -29,8 +33,7 @@ export async function openWallet(signer: Signer) {
 
 export async function openSmart(owner: Signer, deploy = true) {
   return traceWallet(deploy ? "Smart account setup" : "Smart account lookup", async () => {
-    const { accountSigner, provisionSmartAccount } =
-      await import("@/utils/stellar-smart");
+    const { accountSigner, provisionSmartAccount } = await import("@/utils/stellar-smart");
     return openWallet(accountSigner(await provisionSmartAccount(owner, undefined, deploy), owner));
   });
 }

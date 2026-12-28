@@ -278,6 +278,9 @@
             "minimum": 2500,
             "maximum": 10000000
           },
+          "publicRoom": {
+            "type": "boolean"
+          },
           "funding": {
             "type": "string",
             "enum": [
@@ -1099,6 +1102,45 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "publicRooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "hostName": {
+                  "type": "string"
+                },
+                "players": {
+                  "type": "number"
+                },
+                "stakeCents": {
+                  "type": "number"
+                },
+                "funding": {
+                  "type": "string",
+                  "enum": [
+                    "creator",
+                    "each"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "topic",
+                "hostName",
+                "players",
+                "stakeCents",
+                "funding"
+              ],
+              "additionalProperties": false
+            }
+          },
           "sessions": {
             "type": "array",
             "items": {
@@ -2123,7 +2165,7 @@
     "src/routes/api/public/sessions.$id.ts": "sha256:bddaadd2d074460b06a81d95e547c6058c1745b1ccd1842945c73ce164d7909d",
     "src/routes/api/public/sessions.join.ts": "sha256:5268c7b43db6ca4ee7fa4ecbbbc62e5c448c8087fd1e376885a370b41c5e72d5",
     "src/routes/api/public/sessions.preview.ts": "sha256:1da3fb387cbdc7fcb2587cdf50d3b5da1707e9aae2e74fc16696355ad949680a",
-    "src/routes/api/public/sessions.ts": "sha256:3d4f0bdf1960c8e9e3d1d2f7485ca4f466b9bb621e7a4dc4bb8789e89b044d3b",
+    "src/routes/api/public/sessions.ts": "sha256:be6cff7f4e8b240a09b4ee48450b5c85f6992747609844be4233f4baa7197d84",
     "src/routes/api/public/sportsbook.ts": "sha256:bc80ca6b992994af04d677c543eab73bd12ccfd82c11bf45cfae5e41c3f4f3a6",
     "src/routes/api/public/staff.transactions.ts": "sha256:e7208371e6403e1b76c7098e7377729b084cd7374b2a60e6f41ae20a3905b8b1",
     "src/routes/api/public/version.ts": "sha256:5dc17a7ed67ade81f27cbccdfa018862c653d0d7c10e6909d64c14e22bdfee89",

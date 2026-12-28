@@ -62,15 +62,11 @@ export function readSchedules(env: Env = process.env) {
   return {
     questions:
       read(env, "CALLIT_GENERATION") === "enabled"
-        ? read(env, "QUESTION_CRON_SCHEDULE", "17 */6 * * *")
+        ? read(env, "QUESTION_CRON_SCHEDULE", "17 0 * * 1")
         : null,
     settlements:
       read(env, "STELLAR_SETTLEMENTS") === "enabled"
         ? read(env, "STELLAR_SETTLEMENT_SCHEDULE", "* * * * *")
-        : null,
-    ngnSettlements:
-      read(env, "NGN_SETTLEMENTS") === "enabled"
-        ? read(env, "NGN_SETTLEMENT_SCHEDULE", "* * * * *")
         : null,
   };
 }

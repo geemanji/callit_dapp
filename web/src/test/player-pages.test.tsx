@@ -18,6 +18,8 @@ const auth = vi.hoisted(() => ({ signedIn: true, navigate: vi.fn(), signup: vi.f
 const stellarSubmit = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/stellar/wallet", () => ({
   connectStakeWallet: async () => ({
+    pending: async () => null,
+    position: async () => null,
     balance: async () => 1234567n,
     walletBalance: async () => 98765432n,
     submit: stellarSubmit,
@@ -185,7 +187,15 @@ it("uses the same market form for XLM and NGN without crossing payment paths", a
   fireEvent.click(screen.getByRole("button", { name: "Back Home" }));
   await screen.findByText("XLM stake confirmed.");
   expect(await screen.findByText("9.8765432 XLM")).toBeInTheDocument();
-  expect(stellarSubmit).toHaveBeenCalledWith("place_stake", "0.1234567", responses["stellar"], 0);
+  expect(stellarSubmit).toHaveBeenCalledWith(
+    "place_stake",
+    "0.1234567",
+    {
+      ...(responses["stellar"] as object),
+      activityLabel: "Who wins? · Home",
+    },
+    0,
+  );
   expect(fetcher.mock.calls.some(([url]) => url.endsWith("/stake"))).toBe(false);
   await waitFor(() => expect(screen.getByLabelText("Wallet asset")).toBeEnabled());
   fireEvent.change(screen.getByLabelText("Wallet asset"), { target: { value: "NGN" } });

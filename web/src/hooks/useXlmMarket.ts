@@ -8,11 +8,16 @@ export async function submitXlmMarket(
   form: FormData,
   index: number,
   connected?: Awaited<ReturnType<typeof connectStakeWallet>>,
+  activityLabel?: string,
 ) {
   const amount = String(form.get("amount") ?? "").trim();
-  const stake = BigInt(parseUnits(amount, XLM));
+  const changing = form.get("intent") === "change";
+  const stake = changing ? 0n : BigInt(parseUnits(amount, XLM));
   if (stake > BigInt(XLM.maxStake)) throw Error("Amount exceeds the XLM limit.");
-  const terms = await request<StakeTerms>(withInput("markets/stellar", { id }));
+  const terms = {
+    ...(await request<StakeTerms>(withInput("markets/stellar", { id }))),
+    ...(activityLabel && { activityLabel }),
+  };
   if (terms.id !== id.toLowerCase()) throw Error("Unexpected market.");
   const wallet = connected ?? (await connectStakeWallet());
   if (
@@ -22,6 +27,12 @@ export async function submitXlmMarket(
     index >= terms.count
   )
     throw Error("Market closed or outcome unavailable.");
+  if (changing) {
+    await wallet.submit("change_pick", "", terms, index);
+    return;
+  }
+  if (await wallet.position(id))
+    throw Error("You already have a stake here. Select a different outcome and sign the change.");
   // The contract debits the smart account's Callit credit before recording a stake.
   const shortfall = stake - (await wallet.balance());
   if (shortfall > 0n) {

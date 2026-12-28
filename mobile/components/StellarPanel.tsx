@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { stellar } from "@/utils/stellar-config";
-import { Alert, Linking, View } from "react-native";
+import { Alert, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import {
   deviceKey,
@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import {
   StellarWallet,
+  xlmLedger,
+  type XlmEntry,
   contractId,
   formatXlm,
   type Action,
@@ -59,6 +61,10 @@ export async function deviceWallet(
           },
         },
     {
+      ledger: xlmLedger(
+        (id) => SecureStore.getItemAsync(pending + ".ledger." + id),
+        (id, data) => SecureStore.setItemAsync(pending + ".ledger." + id, data),
+      ),
       read: () => SecureStore.getItemAsync(pending),
       save: (hash) =>
         hash
@@ -81,7 +87,7 @@ export function StellarPanel({
   const [funds, setFunds] = useState<bigint>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [hash, setHash] = useState<string | null>(null);
+  const [rows, setRows] = useState<XlmEntry[]>([]);
   const [pending, setPending] = useState(false);
   const smart = wallet?.address.startsWith("C");
   async function run(action?: Action | "fund" | "switch" | "topup") {
@@ -93,7 +99,6 @@ export function StellarPanel({
       if (action === "switch") {
         current = await deviceWallet(owner, !smart);
         setBalance(undefined);
-        setHash(null);
         setAmount("");
         action = undefined;
       }
@@ -108,6 +113,7 @@ export function StellarPanel({
         }
       }
       current ??= await deviceWallet(owner);
+      if (current !== wallet) setRows([]);
       setWallet(current);
       if (action === "fund") {
         if (!stellar.testnet) throw Error("Friendbot requires testnet.");
@@ -122,12 +128,11 @@ export function StellarPanel({
         return;
       }
       if (action) {
-        setHash(null);
-        setHash(await current.submit(action, amount));
+        await current.submit(action, amount);
         setAmount("");
         setNotice("Transaction confirmed.");
       } else if (await current.pending()) {
-        setHash(await current.confirm());
+        await current.confirm();
         setNotice("Transaction confirmed.");
       }
       setBalance(undefined);
@@ -144,7 +149,7 @@ export function StellarPanel({
       try {
         const saved = await current?.pending();
         setPending(!!saved);
-        if (saved) setHash(saved);
+        setRows((await current?.history()) ?? []);
       } catch {
         setNotice("Cannot read this device’s transaction history.");
       }
@@ -236,13 +241,21 @@ export function StellarPanel({
         </Button>
       )}
       {notice && <Text accessibilityLiveRegion="polite">{notice}</Text>}
-      {hash && (
-        <Button
-          variant="ghost"
-          onPress={() => void Linking.openURL(stellar.explorer + hash)}
-        >
-          View transaction
-        </Button>
+      {wallet && (
+        <View className="gap-item">
+          <Text className="font-bold">XLM activity on this device</Text>
+          {!rows.length && <Text>No confirmed transactions yet.</Text>}
+          {rows.map((row) => (
+            <View key={row.id}>
+              <Text>
+                {row.note} · {formatXlm(BigInt(row.amountCents))}
+              </Text>
+              <Text variant="caption">
+                {new Date(row.createdAt).toLocaleString()}
+              </Text>
+            </View>
+          ))}
+        </View>
       )}
       {stellar.testnet &&
         wallet &&

@@ -7,7 +7,7 @@ import type { Market } from "@/lib/api-schemas/game";
 export function useMarkets(interval: number | false = 30000) {
   return useRead<{ isStaff: boolean; markets: (typeof Market._output)[] }>("markets", interval);
 }
-export function useMarketStake(id: string) {
+export function useMarketStake({ id, question, options }: typeof Market._output) {
   const smart = useStellarSession();
   const { request, cents, previewXlm } = useWallet();
   const action = useAction();
@@ -16,7 +16,13 @@ export function useMarketStake(id: string) {
       if (previewXlm) {
         const current = await smart?.forStake();
         try {
-          await submitXlmMarket(id, form, optionIndex, current);
+          await submitXlmMarket(
+            id,
+            form,
+            optionIndex,
+            current,
+            question + " · " + options[optionIndex]!.label,
+          );
         } finally {
           if (smart && current) await smart.refreshBalances(current).catch(() => undefined);
         }

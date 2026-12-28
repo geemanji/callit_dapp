@@ -23,6 +23,7 @@ function Overview() {
     return (
       <article>
         <StellarPanel setupOwner={setupOwner} />
+        <Link to="/transactions">View XLM activity</Link>
       </article>
     );
   return <BalancePanel />;

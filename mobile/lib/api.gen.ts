@@ -115,6 +115,7 @@ export function createMarket(input: CreateMarketInput): Promise<CreateMarketOutp
 export interface CreateSessionInput {
   topic: string;
   stakeCents: number;
+  publicRoom?: boolean;
   funding: "creator" | "each";
 }
 export interface CreateSessionOutput {
@@ -325,6 +326,14 @@ export function listRounds(): Promise<ListRoundsOutput> {
 }
 
 export interface ListSessionsOutput {
+  publicRooms?: {
+    code: string;
+    topic: string;
+    hostName: string;
+    players: number;
+    stakeCents: number;
+    funding: "creator" | "each" | "__unknown__";
+  }[];
   sessions: {
     id: string;
     code: string;
@@ -347,7 +356,7 @@ export interface ListSessionsOutput {
 }
 /** Sessions the player is in, and sessions they have been invited to by email. */
 export function listSessions(): Promise<ListSessionsOutput> {
-  return api.get<ListSessionsOutput>(`/api/public/sessions`).then((data) => _knownEnums(data, {"props":{"sessions":{"items":{"props":{"funding":{"enum":["creator","each"]},"status":{"enum":["lobby","live","finished"]}}}},"invites":{"items":{"props":{"funding":{"enum":["creator","each"]}}}}}}) as ListSessionsOutput);
+  return api.get<ListSessionsOutput>(`/api/public/sessions`).then((data) => _knownEnums(data, {"props":{"publicRooms":{"items":{"props":{"funding":{"enum":["creator","each"]}}}},"sessions":{"items":{"props":{"funding":{"enum":["creator","each"]},"status":{"enum":["lobby","live","finished"]}}}},"invites":{"items":{"props":{"funding":{"enum":["creator","each"]}}}}}}) as ListSessionsOutput);
 }
 
 export interface ListStaffTransactionsInput {

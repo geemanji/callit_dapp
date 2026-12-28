@@ -156,6 +156,44 @@ impl CallitContract {
         Ok(())
     }
 
+    /// Move an existing position without a second debit or settlement queue entry.
+    pub fn change_pick(
+        env: Env,
+        caller: Address,
+        prediction_id: u128,
+        outcome_index: u32,
+        closes: u64,
+        count: u32,
+        signature: BytesN<64>,
+    ) -> Result<(), Error> {
+        caller.require_auth();
+        if env.ledger().timestamp() >= closes {
+            return Err(Error::PredictionNotOpen);
+        }
+        verify(&env, prediction_id, closes, count, OPEN, signature)?;
+        let mut stake =
+            Self::get_stake(env.clone(), caller.clone(), prediction_id).ok_or(Error::NoStake)?;
+        if outcome_index >= count || outcome_index == stake.outcome_index {
+            return Err(Error::InvalidOutcome);
+        }
+        let previous = Self::pool(env.clone(), prediction_id, stake.outcome_index);
+        if previous < stake.amount {
+            return Err(Error::NoStake);
+        }
+        let next = Self::pool(env.clone(), prediction_id, outcome_index)
+            .checked_add(stake.amount)
+            .ok_or(Error::Overflow)?;
+        let storage = env.storage().persistent();
+        storage.set(
+            &DataKey::Pool(prediction_id, stake.outcome_index),
+            &(previous - stake.amount),
+        );
+        storage.set(&DataKey::Pool(prediction_id, outcome_index), &next);
+        stake.outcome_index = outcome_index;
+        storage.set(&DataKey::Stake(caller, prediction_id), &stake);
+        Ok(())
+    }
+
     pub fn pool(env: Env, prediction_id: u128, outcome: u32) -> i128 {
         env.storage()
             .persistent()

@@ -224,6 +224,8 @@ export function MarketStakeSheet({
                   key={selected}
                   owner={session.user.id}
                   pick={{
+                    question: market.question,
+                    labels: market.options.map((option) => option.label),
                     count: market.options.length,
                     id: market.id,
                     index: selected,

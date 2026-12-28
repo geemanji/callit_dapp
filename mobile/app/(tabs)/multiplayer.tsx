@@ -50,6 +50,7 @@ export default function MultiplayerScreen() {
   // Sessions list (Requirement 3.2): the player's sessions and their pending invites.
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
   const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [rooms, setRooms] = useState<(InviteRow & { players: number })[]>([]);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -89,6 +90,7 @@ export default function MultiplayerScreen() {
       const list = await listSessions();
       setSessions(list.sessions);
       setInvites(list.invites);
+      setRooms(list.publicRooms ?? []);
     } catch (error) {
       // Non-blocking (Requirement 3.2): keep whatever was loaded before and offer a retry.
       setListError(apiErrorText(error, "Your sessions didn't load — try again."));
@@ -167,12 +169,13 @@ export default function MultiplayerScreen() {
     topic: string,
     stakeCents: number,
     funding: "creator" | "each",
+    publicRoom: boolean,
   ): Promise<void> {
     if (!startableSession(topic, stakeCents) || creating) return;
     setCreating(true);
     setCreateError(null);
     try {
-      const created = await createSession({ topic, stakeCents, funding });
+      const created = await createSession({ topic, stakeCents, funding, ...(publicRoom && {publicRoom}) });
       // Success closes the sheet and drops the creator straight into their lobby.
       setSheet("none");
       await enterSession(created.id);
@@ -346,6 +349,13 @@ export default function MultiplayerScreen() {
               </Pressable>
             ))}
 
+            <Text variant="subtitle">Public rooms</Text>
+            {!rooms.length && <Text variant="caption">No open rooms yet.</Text>}
+            {rooms.map(room => (
+              <Button key={room.code} variant="tinted" onPress={() => void invitePressed(room)}>
+                {`${topicLabel(room.topic)} · ${room.hostName} · ${room.players} players`}
+              </Button>
+            ))}
             {/* Pending invites (Requirements 3.2, 3.5): each row previews then joins. */}
             <Text className="mt-group text-[13px] font-semibold uppercase tracking-widest text-muted-foreground">
               Invites
@@ -403,7 +413,7 @@ export default function MultiplayerScreen() {
           setSheet("none");
           setCreateError(null);
         }}
-        onConfirm={(topic, stakeCents, funding) => void createConfirmed(topic, stakeCents, funding)}
+        onConfirm={(topic, stakeCents, funding, publicRoom) => void createConfirmed(topic, stakeCents, funding, publicRoom)}
         submitting={creating}
         error={createError}
       />

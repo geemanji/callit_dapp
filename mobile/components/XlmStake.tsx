@@ -1,4 +1,5 @@
 import { poolQuote } from "@/utils/pool";
+import { formatXlm } from "@/utils/stellar";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 import { stellarStakeTerms } from "@/lib/api.gen";
@@ -13,7 +14,14 @@ export function XlmStake({
   pick,
 }: {
   owner: string;
-  pick: { count: number; id: string; index: number; label: string };
+  pick: {
+    count: number;
+    id: string;
+    index: number;
+    label: string;
+    question: string;
+    labels: string[];
+  };
 }) {
   const [expanded, toggle] = useState(false);
   const [smart, setSmart] = useState(true);
@@ -22,6 +30,26 @@ export function XlmStake({
   const [notice, setNotice] = useState("");
   const [quote, setQuote] = useState("");
   const { id, count, index } = pick;
+  const [position, setPosition] = useState<{
+    amount: bigint;
+    outcome_index: number;
+  } | null>();
+  useEffect(() => {
+    setPosition(undefined);
+    if (!expanded) return;
+    let active = true;
+    void deviceWallet(owner, smart, true)
+      .then((wallet) => wallet.position(id))
+      .then((value) => {
+        if (active) setPosition(value);
+      })
+      .catch(() => {
+        if (active) setNotice("Could not check your current pick.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [owner, smart, expanded, id]);
   useEffect(() => {
     if (!expanded) return;
     let active = true;
@@ -47,15 +75,21 @@ export function XlmStake({
       clearInterval(timer);
     };
   }, [expanded, id, count, index]);
-  async function submit() {
+  async function submit(change = false) {
     setBusy(true);
     setNotice("");
     try {
       const terms = await stellarStakeTerms({ id });
       if (terms.id !== id.toLowerCase()) throw Error("Unexpected market.");
       const wallet = await deviceWallet(owner, smart, true);
-      await wallet.submit("place_stake", value, terms, pick.index);
-      setNotice("Stake confirmed.");
+      await wallet.submit(
+        change ? "change_pick" : "place_stake",
+        change ? "" : value,
+        { ...terms, activityLabel: pick.question + " · " + pick.label },
+        pick.index,
+      );
+      setNotice(change ? "Pick changed." : "Stake confirmed.");
+      setPosition(await wallet.position(id).catch(() => undefined));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Check your wallet.");
     } finally {
@@ -79,34 +113,64 @@ export function XlmStake({
           >
             {smart ? "Use device wallet instead" : "Use smart account instead"}
           </Button>
-          <Input
-            value={value}
-            onChangeText={setValue}
-            placeholder="Amount in XLM"
-            keyboardType="decimal-pad"
-            editable={!busy}
-          />
-          <Button
-            disabled={busy || !value}
-            onPress={() =>
-              Alert.alert(
-                "Stellar " + stellar.name,
-                "Stake " +
-                  value +
-                  " XLM on " +
-                  pick.label +
-                  " using your " +
-                  (smart ? "smart account" : "device wallet") +
-                  "? Network fees apply.",
-                [
-                  { text: "Cancel", style: "cancel" },
-                  { text: "Confirm", onPress: () => void submit() },
-                ],
-              )
-            }
-          >
-            Confirm XLM stake
-          </Button>
+          {position && (
+            <Text>
+              Your stake · {formatXlm(position.amount)} on{" "}
+              {pick.labels[position.outcome_index]}
+            </Text>
+          )}
+          {!position && (
+            <>
+              <Input
+                value={value}
+                onChangeText={setValue}
+                placeholder="Amount in XLM"
+                keyboardType="decimal-pad"
+                editable={!busy}
+              />
+              <Button
+                disabled={busy || !value}
+                onPress={() =>
+                  Alert.alert(
+                    "Stellar " + stellar.name,
+                    "Stake " +
+                      value +
+                      " XLM on " +
+                      pick.label +
+                      " using your " +
+                      (smart ? "smart account" : "device wallet") +
+                      "? Network fees apply.",
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      { text: "Confirm", onPress: () => void submit() },
+                    ],
+                  )
+                }
+              >
+                Confirm XLM stake
+              </Button>
+            </>
+          )}
+          {position !== null && (
+            <Button
+              variant="ghost"
+              disabled={busy || position?.outcome_index === index}
+              onPress={() =>
+                Alert.alert(
+                  "Change existing pick",
+                  "Move your existing stake to " +
+                    pick.label +
+                    "? Network fees apply.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    { text: "Sign change", onPress: () => void submit(true) },
+                  ],
+                )
+              }
+            >
+              Change existing pick
+            </Button>
+          )}
           {notice && <Text selectable>{notice}</Text>}
         </>
       )}

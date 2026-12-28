@@ -147,3 +147,23 @@ fn refunds_and_auth() {
     assert!(c.try_withdraw(&a, &10).is_err());
     assert_eq!(c.balance(&a), 10);
 }
+
+#[test]
+fn change_moves_one_position_until_close() {
+    let (env, c, _) = setup();
+    let a = Address::generate(&env);
+    fund(&env, &c, &a, 20);
+    let sig = proof(&env, &c, 1, OPEN);
+    assert!(c.try_change_pick(&a, &1, &1, &100, &2, &sig).is_err());
+    c.place_stake(&a, &1, &0, &10, &100, &2, &sig);
+    c.change_pick(&a, &1, &1, &100, &2, &sig);
+    assert_eq!(c.pool(&1, &0), 0);
+    assert_eq!(c.pool(&1, &1), 10);
+    assert_eq!(c.balance(&a), 10);
+    assert!(c.try_change_pick(&a, &1, &1, &100, &2, &sig).is_err());
+    env.ledger().set_timestamp(100);
+    assert!(c.try_change_pick(&a, &1, &0, &100, &2, &sig).is_err());
+    let result = proof(&env, &c, 1, 1);
+    assert_eq!(c.settle_next(&1, &100, &2, &1, &result), 10);
+    assert_eq!(c.settle_next(&1, &100, &2, &1, &result), -1);
+}

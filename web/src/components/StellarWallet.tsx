@@ -25,7 +25,7 @@ function Panel({ state }: { state: ReturnType<typeof useStellarWallet> }) {
     busy,
     notice,
     pending,
-    receipt,
+
     run,
     disabled,
     transfer,
@@ -126,11 +126,6 @@ function Panel({ state }: { state: ReturnType<typeof useStellarWallet> }) {
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
-      {(pending || receipt) && (
-        <a href={stellar.explorer + (pending || receipt)} target="_blank" rel="noreferrer">
-          View {pending ? "pending" : "confirmed"} transaction ↗
-        </a>
-      )}
       {wallet && (
         <details className="xlm-details" key={wallet.address}>
           <summary>Account details</summary>

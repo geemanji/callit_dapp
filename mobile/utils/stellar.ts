@@ -30,8 +30,10 @@ export function formatXlm(amount: bigint) {
 }
 
 export type Action =
-  "topup" | "return" | "deposit" | "withdraw" | "place_stake";
+  "topup" | "return" | "deposit" | "withdraw" | "place_stake" | "change_pick";
 export type StakeTerms = {
+  /** Local receipt text only. The contract identifies the market by ID. */
+  activityLabel?: string;
   id: string;
   closes: number;
   count: number;
@@ -50,9 +52,46 @@ export type Signer = {
   sign: (tx: Transaction) => Promise<string>;
 };
 export type PendingStore = {
+  ledger?: ReturnType<typeof xlmLedger>;
   read: () => Promise<string | null>;
   save: (hash: string | null) => Promise<void>;
 };
+export type XlmEntry = {
+  id: string;
+  kind: Action;
+  amountCents: string;
+  createdAt: string;
+  note: string;
+  market?: string;
+  outcome?: number;
+};
+
+// One record per key keeps individual device secure-store values small.
+export function xlmLedger(
+  read: (key: string) => Promise<string | null>,
+  write: (key: string, value: string) => Promise<void>,
+) {
+  return {
+    async append(entry: XlmEntry) {
+      const head = await read("head");
+      if (head === entry.id) return;
+      await write(entry.id, JSON.stringify({ entry, previous: head }));
+      await write("head", entry.id);
+    },
+    async list(limit = 50) {
+      const rows: XlmEntry[] = [];
+      let key = await read("head");
+      while (key && rows.length < limit) {
+        const value = await read(key);
+        if (!value) break;
+        const record = JSON.parse(value);
+        rows.push(record.entry);
+        key = record.previous;
+      }
+      return rows;
+    },
+  };
+}
 export function predictionId(id: string) {
   if (
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
@@ -157,11 +196,17 @@ export class StellarWallet {
       throw Error("Unexpected Stellar asset.");
     return this.read("balance", this.user);
   }
+  async position(
+    id: string,
+  ): Promise<{ amount: bigint; outcome_index: number } | null> {
+    return (await this.read("get_stake", this.user, predictionId(id))) ?? null;
+  }
   async pending() {
     return (await this.store.read())?.split(":")[0] ?? null;
   }
   async confirm() {
-    const [hash, expiry] = (await this.store.read())?.split(":") ?? [];
+    const [hash, expiry, ...metadata] =
+      (await this.store.read())?.split(":") ?? [];
     if (!hash) return null;
     const result = await this.rpc.pollTransaction(hash);
     if (result.status === "NOT_FOUND") {
@@ -173,10 +218,20 @@ export class StellarWallet {
       }
       throw Error("Confirmation pending. Check again before retrying.");
     }
+    if (result.status === "SUCCESS" && metadata.length && this.store.ledger) {
+      await this.store.ledger.append({
+        ...JSON.parse(metadata.join(":")),
+        id: hash,
+        createdAt: new Date(result.createdAt * 1000).toISOString(),
+      });
+    }
     await this.store.save(null);
     if (result.status !== "SUCCESS")
       throw Error("Transaction failed on " + stellar.name + ".");
     return hash;
+  }
+  history() {
+    return this.store.ledger?.list() ?? Promise.resolve([]);
   }
   async submit(action: Action, amount = "", terms?: StakeTerms, outcome = 0) {
     if (this.busy) throw Error("Transaction already in progress.");
@@ -185,7 +240,7 @@ export class StellarWallet {
       if (await this.pending())
         throw Error("Check the previous transaction first.");
       const args = [this.user];
-      if (action === "place_stake") {
+      if (action === "place_stake" || action === "change_pick") {
         if (!terms || !/^[a-f0-9]{128}$/.test(terms.signature))
           throw Error("Missing market authorization.");
         args.push(predictionId(terms.id));
@@ -193,10 +248,9 @@ export class StellarWallet {
           throw Error("Market closed.");
         if (!Number.isInteger(outcome) || outcome < 0 || outcome >= terms.count)
           throw Error("Invalid outcome.");
-        args.push(
-          nativeToScVal(outcome, { type: "u32" }),
-          nativeToScVal(stroops(amount), { type: "i128" }),
-        );
+        args.push(nativeToScVal(outcome, { type: "u32" }));
+        if (action === "place_stake")
+          args.push(nativeToScVal(stroops(amount), { type: "i128" }));
         args.push(
           nativeToScVal(BigInt(terms.closes), { type: "u64" }),
           nativeToScVal(terms.count, { type: "u32" }),
@@ -240,7 +294,30 @@ export class StellarWallet {
       );
       if (hashOf(signed) !== hash || !signed.signatures.length)
         throw Error("Wallet returned a different or unsigned transaction.");
-      await this.store.save(hash + ":" + tx.timeBounds!.maxTime);
+      const label = terms?.activityLabel || "Option " + (outcome + 1);
+      const notes = {
+        topup: "Smart account funded",
+        return: "Returned to source wallet",
+        deposit: "Deposit to Callit",
+        withdraw: "Withdrawal from Callit",
+        change_pick: "Pick changed · " + label,
+        place_stake: "Prediction · " + label,
+      };
+      const entry = {
+        kind: action,
+        note: notes[action],
+        amountCents:
+          action === "change_pick"
+            ? "0"
+            : String(
+                stroops(amount) *
+                  (action === "deposit" || action === "topup" ? 1n : -1n),
+              ),
+        ...(terms && { market: terms.id, outcome }),
+      };
+      await this.store.save(
+        hash + ":" + tx.timeBounds!.maxTime + ":" + JSON.stringify(entry),
+      );
       const reply = await this.rpc.sendTransaction(signed);
       if (reply.status === "ERROR" || reply.status === "TRY_AGAIN_LATER") {
         await this.store.save(null);

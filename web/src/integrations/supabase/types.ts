@@ -270,6 +270,8 @@ export type Database = {
       questions: {
         Row: {
           body: string
+          retired_at: string | null
+          rotation_week: string | null
           correct_index: number
           created_at: string
           difficulty: string
@@ -280,6 +282,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           body: string
+          retired_at?: string | null
+          rotation_week?: string | null
           correct_index: number
           created_at?: string
           difficulty?: string
@@ -289,6 +293,8 @@ export type Database = {
         }
         Update: {
           body?: string
+          retired_at?: string | null
+          rotation_week?: string | null
           correct_index?: number
           created_at?: string
           difficulty?: string
@@ -552,6 +558,12 @@ export type Database = {
         }
         Returns: string
       }
+      create_public_room: {
+        Args: { p_funding: string; p_stake: number; p_topic: string }
+        Returns: string
+      }
+      list_player_rooms: { Args: Record<PropertyKey, never>; Returns: Json }
+      refresh_quiz_topic: { Args: { p_topic: string; p_questions: Json }; Returns: number }
       create_session: {
         Args: { p_funding: string; p_stake: number; p_topic: string }
         Returns: string

@@ -20,6 +20,7 @@ export function useSessions() {
   const [id, open] = useState(""),
     [preview, show] = useState<Preview>();
   const list = useRead<{
+    publicRooms?: Omit<Preview, "id" | "joined" | "status">[];
     sessions: {
       id: string;
       topic: string;
@@ -51,6 +52,7 @@ export function useSessions() {
             topic: data.get("topic"),
             stakeCents: cents(data),
             funding: data.get("funding"),
+            ...(data.get("publicRoom") && { publicRoom: true }),
           })
         ).id,
       );

@@ -23,6 +23,8 @@ import { Link } from "@tanstack/react-router";
 import type { Market } from "@/lib/api-schemas/game";
 import { Stake, Status } from "./ui";
 import { useWallet } from "@/hooks/useWallet";
+import { useStellarSession } from "@/hooks/useStellarWallet";
+import { formatAsset, XLM } from "@/utils/assets";
 import { stellar } from "@/utils/stellar-config";
 import "./markets.css";
 type Event = typeof Market._output;
@@ -121,15 +123,23 @@ const closingTime = new Intl.DateTimeFormat(undefined, {
 function MarketCard({ market: m }: { market: Event }) {
   const { money, previewXlm } = useWallet();
   const [pick, choose] = useState<number>();
-  const { action, stake } = useMarketStake(m.id);
+  const { action, stake } = useMarketStake(m);
+  const wallet = useStellarSession()?.wallet;
+  const position = useQuery({
+    queryKey: ["xlm-position", wallet?.address, m.id],
+    enabled: previewXlm && !!wallet,
+    queryFn: () => wallet!.position(m.id),
+    refetchInterval: 30000,
+    retry: false,
+  });
+  const backedPick = previewXlm ? position.data : null;
   const open = m.status === "open" && Date.parse(m.closesAt) > Date.now();
   const status = m.status === "open" && !open ? "closed" : m.status;
   const Icon = topicIcons[m.topic.toLowerCase()] ?? Zap;
   const xlm = useQuery({
     queryKey: ["xlm-pool", m.id, m.options.length],
     enabled: previewXlm,
-    queryFn: async () =>
-      (await import("@/utils/stellar")).readXlmPool(m.id, m.options.length),
+    queryFn: async () => (await import("@/utils/stellar")).readXlmPool(m.id, m.options.length),
     refetchInterval: open ? 30000 : false,
     retry: false,
   });
@@ -176,6 +186,9 @@ function MarketCard({ market: m }: { market: Event }) {
                 <span>
                   {o.label}
                   {winner && <small>Winner</small>}
+                  {backedPick?.outcome_index === i && (
+                    <small>Your stake {formatAsset(String(backedPick.amount), XLM)}</small>
+                  )}
                   {!previewXlm && o.myStakeCents > 0 && (
                     <small>Your stake {money(o.myStakeCents)}</small>
                   )}
@@ -208,18 +221,41 @@ function MarketCard({ market: m }: { market: Event }) {
             e.preventDefault();
             stake(pick, new FormData(e.currentTarget), () => {
               choose(undefined);
-              if (previewXlm) void xlm.refetch();
+              if (previewXlm) {
+                void xlm.refetch();
+                if (wallet) void position.refetch();
+              }
             });
           }}
         >
-          <Stake />
-          {previewXlm && (
+          {!backedPick && <Stake />}
+          {previewXlm && !backedPick && (
             <small>
               Smart account · Stellar {stellar.name}. If your Callit balance is low, approve a
               deposit for the difference before approving the stake.
             </small>
           )}
-          <button disabled={action.isPending}>Back {m.options[pick]?.label}</button>
+          {!backedPick && (
+            <button disabled={action.isPending}>Back {m.options[pick]?.label}</button>
+          )}
+          {previewXlm && position.data !== null && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={action.isPending || backedPick?.outcome_index === pick}
+              onClick={() => {
+                const form = new FormData();
+                form.set("intent", "change");
+                stake(pick, form, () => {
+                  choose(undefined);
+                  void xlm.refetch();
+                  if (wallet) void position.refetch();
+                });
+              }}
+            >
+              Sign change to {m.options[pick]?.label} · keep existing stake
+            </button>
+          )}
         </form>
       )}
       <Status state={action} />

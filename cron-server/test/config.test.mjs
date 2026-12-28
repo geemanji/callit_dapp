@@ -26,7 +26,7 @@ test("optional settings are trimmed and blank values use the documented defaults
       QUESTION_CRON_SCHEDULE: " ",
       STELLAR_SETTLEMENTS: "enabled",
     }),
-    { questions: "17 */6 * * *", settlements: "* * * * *" },
+    { questions: "17 0 * * 1", settlements: "* * * * *" },
   );
 });
 
